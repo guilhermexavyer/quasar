@@ -440,9 +440,9 @@ export default function AtivoFormView({
               <div className="sm:col-span-4 group">
                 {renderFieldLabel('nr_seq_localizacao', 'Localização')}
                 <Select
-                  // Só no cadastro: depois, a troca é feita por "Transferir" (menu de contexto),
-                  // que registra a transferência no histórico do ativo.
-                  disabled={statusDe('nr_seq_localizacao') === 'D' || !!editingId}
+                  // Na edição, trocar a localização gera uma transferência (aba Transferências),
+                  // como o "Transferir" do menu de contexto, só que sem motivo.
+                  disabled={statusDe('nr_seq_localizacao') === 'D'}
                   error={campoErros.includes('nr_seq_localizacao')}
                   value={form.nr_seq_localizacao ? String(form.nr_seq_localizacao) : ''}
                   onChange={(v) => setForm({ ...form, nr_seq_localizacao: v ? Number(v) : undefined })}

@@ -439,7 +439,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.102.0";
+const SYSTEM_VERSION = "0.102.1";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -8542,8 +8542,12 @@ export default function Home() {
           return;
         }
 
-        await atualizarAtivo(ativoEditingId, ativoForm, auditAutor);
-        setMessage("Atualizado com sucesso!");
+        // Localização trocada no formulário: o log desta alteração vira uma transferência
+        // (aba Transferências); o motivo vai vazio para não herdar o da transferência anterior.
+        const trocouLocalizacao = !!currentAtivo
+          && String(currentAtivo.nr_seq_localizacao ?? '') !== String(ativoForm.nr_seq_localizacao ?? '');
+        await atualizarAtivo(ativoEditingId, trocouLocalizacao ? { ...ativoForm, ds_motivo_transferencia: '' } : ativoForm, auditAutor);
+        setMessage(trocouLocalizacao ? "Atualizado com sucesso! A troca de localização foi registrada em Transferências." : "Atualizado com sucesso!");
       } else {
         registrarCriado(await criarAtivo(ativoForm, auditAutor));
         setMessage("Cadastrado com sucesso!");

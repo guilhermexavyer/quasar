@@ -235,6 +235,15 @@ export default function AtivoDetalheView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ativo.nr_sequencia]);
 
+  // Localização trocada (pelo formulário ou pelo "Transferir"): lê a auditoria de novo.
+  const localizacaoAtual = ativo.nr_seq_localizacao;
+  const localizacaoLida = useRef(localizacaoAtual);
+  useEffect(() => {
+    if (localizacaoLida.current === localizacaoAtual) return;
+    localizacaoLida.current = localizacaoAtual;
+    setLogsAtivo(null);
+  }, [localizacaoAtual]);
+
   // Transferências: auditoria do ativo, lida só quando a aba é aberta.
   useEffect(() => {
     if (aba !== 'transferencias' || logsAtivo !== null || !ativo.id) return;
