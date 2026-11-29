@@ -240,7 +240,7 @@ export default function LookupModal<T extends { nr_sequencia: number }>({
             )}
             {multipla && (
               <div className="flex-shrink-0 flex items-center justify-end gap-2 p-[15px] pt-0">
-                <span className="mr-auto text-sm text-slate-600">{marcados.size} selecionado(s)</span>
+                <span className="mr-auto text-sm text-slate-600">{marcados.size} registro(s) selecionado(s)</span>
                 <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-black transition rounded-[3px] border-b button-cancel cursor-pointer min-w-[96px] justify-center" style={{ backgroundColor: "#bdbdbd", borderBottomColor: "#000" }}>Cancelar</button>
                 <button
                   type="button"

@@ -408,7 +408,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     vl_padrao: "Valor usado quando o usuário não informar outro.",
     ie_perguntar: "Marque para perguntar o valor do parâmetro ao gerar o relatório.",
     ie_obrigatorio: "Marque para exigir o preenchimento do parâmetro ao gerar o relatório.",
-    ie_tipo: "Como o valor é informado ao gerar o relatório: Input (campo de texto) ou Dropdown (opções vindas do SQL do parâmetro).",
+    ie_tipo: "Como o valor é informado ao gerar o relatório: Input (campo de texto), Dropdown (opções vindas do SQL do parâmetro) ou Data (campo DD/MM/AAAA, como as outras datas do sistema; no SQL do relatório o valor chega como AAAA-MM-DD, então :nome::date funciona).",
     ds_sql: "Só no tipo Dropdown: consulta das opções. A coluna cd é o valor passado ao :nome do SQL do relatório e a coluna ds é o texto exibido. Ex.: select nr_sequencia cd, ds_sexo ds from sexo",
   },
 };

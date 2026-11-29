@@ -115,6 +115,8 @@ export default function PeriodoLetivoFeriadosView({
   const formRef = useRef<HTMLFormElement | null>(null);
   /** "Salvar e adicionar": depois de gravar, abre um feriado novo. */
   const novoAposSalvarRef = useRef(false);
+  /** Ctrl+Shift+S: grava e continua no formulário do registro (lido e zerado a cada envio). */
+  const continuarAposSalvarRef = useRef(false);
 
   // Feriados do período em tempo real.
   useEffect(() => {
@@ -136,7 +138,9 @@ export default function PeriodoLetivoFeriadosView({
       const f = formRef.current;
       if (!f || !elementoVisivel(f)) return;
       e.preventDefault();
-      if (!salvando) f.requestSubmit();
+      if (salvando) return;
+      continuarAposSalvarRef.current = e.shiftKey;
+      f.requestSubmit();
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -210,6 +214,8 @@ export default function PeriodoLetivoFeriadosView({
     // Lido e zerado já no início: se a validação barrar, o próximo Salvar não abre um novo.
     const novoAposSalvar = novoAposSalvarRef.current;
     novoAposSalvarRef.current = false;
+    const continuar = continuarAposSalvarRef.current;
+    continuarAposSalvarRef.current = false;
     if (!form || salvando) return;
     if (bloqueado) { onMessage('O período letivo está encerrado.'); return; }
     const faltando = (['dt_feriado', 'ds_feriado', 'ie_tipo_feriado'] as CampoFeriado[])
@@ -233,10 +239,11 @@ export default function PeriodoLetivoFeriadosView({
       } else {
         const id = await criarFeriado({ ...dados, nr_seq_periodo_letivo: periodo.nr_sequencia }, auditAutor);
         setSelecionadoId(id);
+        if (continuar) setForm((f) => (f ? { ...f, id } : f));
         onMessage('Registro criado com sucesso!');
       }
       if (novoAposSalvar) novoFeriado();
-      else fecharFormulario();
+      else if (!continuar) fecharFormulario();
     } catch {
       onMessage('Erro ao salvar.');
     } finally {

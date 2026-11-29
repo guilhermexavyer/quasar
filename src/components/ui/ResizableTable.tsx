@@ -248,6 +248,9 @@ export default function ResizableTable<T>({
     if (!table) return;
     const ths = table.querySelectorAll<HTMLElement>("thead tr th");
     if (ths.length === 0) return;
+    // Colunas acabaram de mudar e a ordem ainda é a das antigas: espera a ordem nova (o
+    // efeito roda de novo). Medir agora gravaria a largura de uma coluna no nome de outra.
+    if (ths.length !== columnOrder.length || columnOrder.some((k) => !columns.some((c) => c.key === k))) return;
 
     if (Object.keys(minWidthsRef.current).length === 0) {
       ths.forEach((th, domIdx) => {

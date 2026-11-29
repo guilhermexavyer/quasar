@@ -44,6 +44,8 @@ interface ImagemFormViewProps {
   campoRegras?: Record<string, CampoStatus>;
   /** Campos obrigatórios vazios no último submit (borda vermelha). */
   campoErros?: string[];
+  /** Imagem do sistema (logo): só visualização, com todos os campos desabilitados. */
+  readOnly?: boolean;
 }
 
 export default function ImagemFormView({
@@ -69,6 +71,7 @@ export default function ImagemFormView({
   allowedSubmodulos = ['camposFormularios', 'camposModais', 'perfis', 'usuarios', 'imagens'],
   campoRegras = {},
   campoErros = [],
+  readOnly = false,
 }: ImagemFormViewProps) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -140,7 +143,7 @@ export default function ImagemFormView({
     function onKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (submitting) return;
+        if (submitting || readOnly) return;
         const f = formRef.current;
         // Funções abertas ficam montadas, porém escondidas: só o formulário na tela salva.
         if (!f || !elementoVisivel(f)) return;
@@ -155,7 +158,7 @@ export default function ImagemFormView({
 
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [submitting]);
+  }, [submitting, readOnly]);
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -231,7 +234,7 @@ export default function ImagemFormView({
               type="text"
               value={imagem.ds_imagem ?? ''}
               onChange={(e) => setImagem((prev) => ({ ...prev, ds_imagem: e.target.value }))}
-              disabled={campoRegras.ds_imagem === 'D'}
+              disabled={readOnly || campoRegras.ds_imagem === 'D'}
               className={`${inputClass} ${campoErros.includes('ds_imagem') ? '!border-red-500' : ''} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}
             />
           </div>
@@ -300,7 +303,7 @@ export default function ImagemFormView({
             <div className="flex items-center gap-3 ml-auto">
               {onSalvarEAdicionar && (
                 <BotaoSalvarEAdicionar
-                  disabled={submitting}
+                  disabled={submitting || readOnly}
                   onClick={() => {
                     // Mesma validação do "Salvar" (campos obrigatórios do navegador) antes de salvar.
                     if (formRef.current && !formRef.current.reportValidity()) return;
@@ -318,7 +321,7 @@ export default function ImagemFormView({
               </button>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || readOnly}
                 className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center disabled:cursor-default disabled:opacity-40"
                 style={{ backgroundColor: '#003056', borderBottomColor: '#000' } as React.CSSProperties}
               >

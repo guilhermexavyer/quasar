@@ -131,19 +131,21 @@ function RodapeFormulario({
   );
 }
 
-/** Ctrl+S envia o formulário visível. */
-function useCtrlS(formRef: React.RefObject<HTMLFormElement | null>, salvando: boolean) {
+/** Ctrl+S envia o formulário visível; com Shift (Ctrl+Shift+S), marca para continuar no formulário. */
+function useCtrlS(formRef: React.RefObject<HTMLFormElement | null>, salvando: boolean, continuarRef: React.RefObject<boolean>) {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
       const f = formRef.current;
       if (!f || !elementoVisivel(f)) return;
       e.preventDefault();
-      if (!salvando) f.requestSubmit();
+      if (salvando) return;
+      continuarRef.current = e.shiftKey;
+      f.requestSubmit();
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [formRef, salvando]);
+  }, [formRef, salvando, continuarRef]);
 }
 
 /** Vazio sempre no fim; números como números; o resto como texto. */
@@ -278,9 +280,11 @@ export default function EquipeView(props: EquipeViewProps) {
   const [salvando, setSalvando] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
   const novoAposSalvarRef = useRef(false);
+  /** Ctrl+Shift+S: grava e continua no formulário do registro (lido e zerado a cada envio). */
+  const continuarAposSalvarRef = useRef(false);
 
   useEffect(() => { onSavingChange?.(salvando); }, [salvando, onSavingChange]);
-  useCtrlS(formRef, salvando);
+  useCtrlS(formRef, salvando, continuarAposSalvarRef);
 
   const filtradas = useMemo(() => registros.filter((e) => passaFiltroEquipe(e, filtro)), [registros, filtro]);
 
@@ -387,6 +391,8 @@ export default function EquipeView(props: EquipeViewProps) {
     // "Salvar e adicionar": lido e zerado já no início (se a validação barrar, o próximo Salvar não abre um novo).
     const novoAposSalvar = novoAposSalvarRef.current;
     novoAposSalvarRef.current = false;
+    const continuar = continuarAposSalvarRef.current;
+    continuarAposSalvarRef.current = false;
     if (!aberto || salvando) return;
     if (aberto.id && !permissoes.editar) {
       onAviso("Você não tem permissão para editar este registro.");
@@ -407,10 +413,11 @@ export default function EquipeView(props: EquipeViewProps) {
       } else {
         const criada = await criarEquipe(dados);
         setSelecionadoId(criada.id ?? null);
+        if (continuar) setAberto({ id: criada.id });
         onMessage("Registro criado com sucesso!");
       }
       if (novoAposSalvar) novaEquipe();
-      else fecharFormulario();
+      else if (!continuar) fecharFormulario();
     } catch (err) {
       onMessage(err instanceof Error && err.message ? `Erro ao salvar: ${err.message}` : "Erro ao salvar.");
     } finally {
@@ -733,6 +740,8 @@ function MembrosDaEquipe({
   const [lookup, setLookup] = useState<CampoMembro | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
   const novoAposSalvarRef = useRef(false);
+  /** Ctrl+Shift+S: grava e continua no formulário do registro (lido e zerado a cada envio). */
+  const continuarAposSalvarRef = useRef(false);
 
   useEffect(() => {
     return observarMembrosDaEquipe(
@@ -745,7 +754,7 @@ function MembrosDaEquipe({
   }, [equipe.nr_sequencia]);
 
   useEffect(() => { onSavingChange?.(salvando); }, [salvando, onSavingChange]);
-  useCtrlS(formRef, salvando);
+  useCtrlS(formRef, salvando, continuarAposSalvarRef);
 
   const nomeDe = (campo: CampoMembro, nr?: number) =>
     nr ? opcoesMembro[campo].find((o) => o.nr_sequencia === nr)?.descricao ?? "" : "";
@@ -828,6 +837,8 @@ function MembrosDaEquipe({
     // "Salvar e adicionar": lido e zerado já no início (se a validação barrar, o próximo Salvar não abre um novo).
     const novoAposSalvar = novoAposSalvarRef.current;
     novoAposSalvarRef.current = false;
+    const continuar = continuarAposSalvarRef.current;
+    continuarAposSalvarRef.current = false;
     if (!aberto || salvando) return;
     // Obrigatório só o que estiver configurado em Campos x Formulários.
     const faltando = TIPOS_MEMBRO.filter(({ campo }) => statusDe(campo) === "O" && !form[campo]).map(({ campo }) => campo);
@@ -859,10 +870,11 @@ function MembrosDaEquipe({
       } else {
         const criado = await criarMembro({ ...dados, nr_seq_equipe: equipe.nr_sequencia });
         setSelecionadoId(criado.id ?? null);
+        if (continuar) setAberto({ id: criado.id });
         onMessage("Registro criado com sucesso!");
       }
       if (novoAposSalvar) novoMembro();
-      else fecharFormulario();
+      else if (!continuar) fecharFormulario();
     } catch (err) {
       onMessage(err instanceof Error && err.message ? `Erro ao salvar: ${err.message}` : "Erro ao salvar.");
     } finally {

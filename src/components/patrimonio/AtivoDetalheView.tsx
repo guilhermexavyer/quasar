@@ -220,6 +220,8 @@ export default function AtivoDetalheView({
   const formRef = useRef<HTMLFormElement | null>(null);
   /** "Salvar e adicionar": depois de gravar, abre um responsável novo. */
   const novoAposSalvarRef = useRef(false);
+  /** Ctrl+Shift+S: grava e continua no formulário do registro (lido e zerado a cada envio). */
+  const continuarAposSalvarRef = useRef(false);
 
   // Responsáveis do ativo em tempo real.
   useEffect(() => {
@@ -257,7 +259,9 @@ export default function AtivoDetalheView({
       const f = formRef.current;
       if (!f || !elementoVisivel(f)) return;
       e.preventDefault();
-      if (!salvando) f.requestSubmit();
+      if (salvando) return;
+      continuarAposSalvarRef.current = e.shiftKey;
+      f.requestSubmit();
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -449,6 +453,8 @@ export default function AtivoDetalheView({
     // Lido e zerado já no início: se a validação barrar, o próximo Salvar não abre um novo.
     const novoAposSalvar = novoAposSalvarRef.current;
     novoAposSalvarRef.current = false;
+    const continuar = continuarAposSalvarRef.current;
+    continuarAposSalvarRef.current = false;
     if (!form || salvando) return;
     // O responsável é um colaborador OU uma equipe (preenchido um, o outro fica desabilitado).
     const nrColaborador = Number(form.nr_seq_colaborador) || 0;
@@ -489,10 +495,11 @@ export default function AtivoDetalheView({
       } else {
         const id = await criarAtivoResponsavel({ nr_seq_ativo: ativo.nr_sequencia, ...dados }, auditAutor);
         setSelecionadoId(id);
+        if (continuar) setForm((f) => (f ? { ...f, id } : f));
         onMessage('Registro criado com sucesso!');
       }
       if (novoAposSalvar) novoResponsavel();
-      else fecharFormulario();
+      else if (!continuar) fecharFormulario();
     } catch {
       onMessage('Erro ao salvar.');
     } finally {

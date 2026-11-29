@@ -13,8 +13,9 @@ import RequiredAsterisk from "@/components/ui/RequiredAsterisk";
 import ResizableTable, { useOrdenacaoTabela, type ConfigColunasTabela, type ResizableTableColumn } from "@/components/ui/ResizableTable";
 import type { CampoStatus } from "@/lib/camposConfigUtils";
 import { elementoVisivel } from "@/lib/visibilidade";
-import { formatDate } from "@/lib/pessoaFisicaUtils";
+import { applyDateMask, formatDate, parseDateInput } from "@/lib/pessoaFisicaUtils";
 import { nomeDoParametro } from "@/lib/relatorioSql";
+import { abrirMenuDoRegistroSelecionado, cliqueEmCampoEditavel, repassandoMenu } from "@/lib/menuContextoArea";
 import { formatarMedida, mascararMedida, medidaParaBanco } from "@/lib/cadastroGeralUtils";
 import {
   excluirBandaSql,
@@ -40,6 +41,7 @@ import {
   salvarParametroSql,
   TIPOS_BANDA,
   TIPOS_PARAMETRO,
+  tipoDoParametro,
   CAMPOS_BORDA,
   OPCOES_DETALHE,
   bandaEhDetalhe,
@@ -182,7 +184,12 @@ const LINHAS_SQL = 6;
 
 type Detalhe ={ tipo: "banda"; banda: BandaSql } | { tipo: "parametro"; parametro: ParametroSql } | { tipo: "elemento"; elemento: ElementoBanda } | null;
 /** Linha em edição na lista: o rascunho da banda ou do elemento. */
-type EdicaoLinha = { tipo: "banda"; item: BandaSql } | { tipo: "elemento"; item: ElementoBanda } | null;
+type EdicaoLinha = { tipo: "banda"; item: BandaSql } | { tipo: "elemento"; item: ElementoBanda } | { tipo: "parametro"; item: ParametroSql } | null;
+type TipoLinha = "banda" | "elemento" | "parametro";
+type ItemLinha = BandaSql | ElementoBanda | ParametroSql;
+/** Estado da edição na lista para o item (cópia, para não alterar a lista até gravar). */
+const edicaoDe = (tipo: TipoLinha, item: ItemLinha): EdicaoLinha =>
+  tipo === "banda" ? { tipo, item: { ...(item as BandaSql) } } : tipo === "elemento" ? { tipo, item: { ...(item as ElementoBanda) } } : { tipo, item: { ...(item as ParametroSql) } };
 
 /** Campos da edição na lista: mais baixos que os do formulário, para caber na linha. */
 const INPUT_LINHA = "w-full rounded-[3px] border border-slate-300 bg-white px-1.5 py-0 text-sm leading-[22px] transition focus:border-[#003056] focus:outline-none disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500";
@@ -199,10 +206,6 @@ function mascararPx(texto: string, minimo1: boolean): string {
 function textoParaOrdem(texto: string): number | null {
   const digitos = texto.replace(/\D/g, "").slice(0, 5);
   return digitos === "" ? null : Number(digitos);
-}
-
-function simNao(v: unknown): string {
-  return v === "S" ? "Sim" : v === "N" ? "Não" : "";
 }
 
 export default function RelatorioBuilder({
@@ -329,7 +332,7 @@ export default function RelatorioBuilder({
   );
   const { ordenados: parametrosOrdenados, props: ordenacaoParametros } = useOrdenacaoTabela("builder.parametros", parametros);
   // Saiu da lista da linha (Ver, Adicionar, outra aba, elementos da banda): a edição é descartada.
-  const edicaoNaTela = !edicaoLinha || (!detalhe && (edicaoLinha.tipo === "banda" ? !bandaElementos && aba === "bandas" : !!bandaElementos));
+  const edicaoNaTela = !edicaoLinha || (!detalhe && (edicaoLinha.tipo === "elemento" ? !!bandaElementos : !bandaElementos && aba === (edicaoLinha.tipo === "banda" ? "bandas" : "parametros")));
   if (!edicaoNaTela) {
     setEdicaoLinha(null);
     setErrosLinha([]);
@@ -502,6 +505,27 @@ export default function RelatorioBuilder({
     const faltantes = CAMPOS_ELEMENTO.filter((c) => !elementoDesabilitado(el, c) && statusDe(elementoCampoRegras, c) === "O" && !String(el[c] ?? "").trim());
     return faltantes.length > 0 ? { campos: faltantes, mensagem: "Preencha os campos obrigatórios." } : null;
   }
+  /** Validação do parâmetro (formulário e edição na lista). */
+  function problemaDoParametro(p: ParametroSql): ProblemaGravacao | null {
+    // O SQL (só habilitado no Dropdown) segue a regra do campo, como os demais.
+    const faltantes = ["ds_parametro", "cd_atributo", "ds_label", "nr_ordem", "vl_padrao", "ie_tipo", ...(p.ie_tipo === "D" ? ["ds_sql"] : [])].filter(
+      (c) => statusDe(parametroCampoRegras, c) === "O" && String(p[c as keyof ParametroSql] ?? "").trim() === "",
+    );
+    if (faltantes.length > 0) return { campos: faltantes, mensagem: "Preencha os campos obrigatórios." };
+    // Preenchido, o Atributo precisa ser um nome válido de parâmetro (o :nome do SQL).
+    const nome = nomeDoParametro(p.cd_atributo);
+    if (nome && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(nome)) {
+      return { campos: ["cd_atributo"], mensagem: "O Atributo deve ser o nome usado no SQL (letras, números e _, sem espaços)." };
+    }
+    if (nome && parametros.some((x) => x.id !== p.id && nomeDoParametro(x.cd_atributo).toLowerCase() === nome.toLowerCase())) {
+      return { campos: ["cd_atributo"], mensagem: `Já existe o parâmetro :${nome} neste relatório.` };
+    }
+    // Data: o Valor padrão, se preenchido, precisa ser uma data válida.
+    if (p.ie_tipo === "DT" && (p.vl_padrao ?? "").trim() !== "" && parseDateInput(p.vl_padrao ?? "") === null) {
+      return { campos: ["vl_padrao"], mensagem: "Informe o Valor padrão como uma data válida (DD/MM/AAAA)." };
+    }
+    return null;
+  }
   /** Banda como é gravada: Tipo, Altura, bordas, Banda superior e opções só existem no PDF. */
   function bandaParaGravar(b: BandaSql): BandaSql {
     const banda = relatorioPdf
@@ -513,8 +537,12 @@ export default function RelatorioBuilder({
     return { ...banda, nr_seq_relatorio: nrRelatorio ?? undefined };
   }
 
-  /** Grava a banda, o elemento ou o parâmetro aberto; com `novoAposSalvar` ("Salvar e adicionar"), abre um novo do mesmo tipo. */
-  async function salvarDetalhe(novoAposSalvar = false) {
+  /**
+   * Grava a banda, o elemento ou o parâmetro aberto. Depois: "fechar" volta à lista; "novo"
+   * ("Salvar e adicionar") abre um novo do mesmo tipo; "continuar" (Ctrl+Shift+S) fica no
+   * formulário do item gravado.
+   */
+  async function salvarDetalhe(depois: "fechar" | "novo" | "continuar" = "fechar") {
     if (!detalhe || nrRelatorio == null) return;
     if (detalhe.tipo === "banda" || detalhe.tipo === "elemento") {
       const problema = detalhe.tipo === "banda" ? problemaDaBanda(detalhe.banda) : problemaDoElemento(elementoNormalizado(detalhe.elemento));
@@ -524,27 +552,10 @@ export default function RelatorioBuilder({
         return;
       }
     } else {
-      const p = detalhe.parametro;
-      const faltantes = ["ds_parametro", "cd_atributo", "ds_label", "nr_ordem", "vl_padrao", "ie_tipo", ...(p.ie_tipo === "D" ? ["ds_sql"] : [])].filter((c) => {
-        const vazio = String(p[c as keyof ParametroSql] ?? "").trim() === "";
-        // Dropdown: o SQL das opções é sempre obrigatório.
-        return vazio && (statusDe(parametroCampoRegras, c) === "O" || (c === "ds_sql" && p.ie_tipo === "D"));
-      });
-      if (faltantes.length > 0) {
-        setErrosDetalhe(faltantes);
-        onToast?.("Preencha os campos obrigatórios.", "error");
-        return;
-      }
-      // Preenchido, o Atributo precisa ser um nome válido de parâmetro (o :nome do SQL).
-      const nome = nomeDoParametro(p.cd_atributo);
-      if (nome && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(nome)) {
-        setErrosDetalhe(["cd_atributo"]);
-        onToast?.("O Atributo deve ser o nome usado no SQL (letras, números e _, sem espaços).", "error");
-        return;
-      }
-      if (nome && parametros.some((x) => x.id !== p.id && nomeDoParametro(x.cd_atributo).toLowerCase() === nome.toLowerCase())) {
-        setErrosDetalhe(["cd_atributo"]);
-        onToast?.(`Já existe o parâmetro :${nome} neste relatório.`, "error");
+      const problema = problemaDoParametro(detalhe.parametro);
+      if (problema) {
+        setErrosDetalhe(problema.campos);
+        onToast?.(problema.mensagem, "error");
         return;
       }
     }
@@ -555,21 +566,24 @@ export default function RelatorioBuilder({
         const salva = await salvarBandaSql(bandaParaGravar(detalhe.banda));
         setBandas((lista) => (detalhe.banda.id ? lista.map((b) => (b.id === salva.id ? salva : b)) : [...lista, salva]));
         setSelecionadoId(salva.id ?? null);
+        if (depois === "continuar") setDetalhe({ tipo: "banda", banda: { ...salva } });
         onToast?.(detalhe.banda.id ? "Banda atualizada com sucesso!" : "Banda cadastrada com sucesso!", "success");
       } else if (detalhe.tipo === "elemento") {
         if (!bandaElementos?.nr_sequencia) return;
         const salvo = await salvarElementoBanda({ ...elementoNormalizado(detalhe.elemento), nr_seq_banda: Number(bandaElementos.nr_sequencia), nr_seq_relatorio: nrRelatorio });
         setElementos((lista) => (detalhe.elemento.id ? lista.map((x) => (x.id === salvo.id ? salvo : x)) : [...lista, salvo]));
         setSelecionadoId(salvo.id ?? null);
+        if (depois === "continuar") setDetalhe({ tipo: "elemento", elemento: { ...salvo } });
         onToast?.(detalhe.elemento.id ? "Elemento atualizado com sucesso!" : "Elemento cadastrado com sucesso!", "success");
       } else {
         const salvo = await salvarParametroSql({ ...detalhe.parametro, nr_seq_relatorio: nrRelatorio });
         setParametros((lista) => ordenarParametros(detalhe.parametro.id ? lista.map((p) => (p.id === salvo.id ? salvo : p)) : [...lista, salvo]));
         setSelecionadoId(salvo.id ?? null);
+        if (depois === "continuar") setDetalhe({ tipo: "parametro", parametro: { ...salvo } });
         onToast?.(detalhe.parametro.id ? "Parâmetro atualizado com sucesso!" : "Parâmetro cadastrado com sucesso!", "success");
       }
-      if (novoAposSalvar) adicionar();
-      else setDetalhe(null);
+      if (depois === "novo") adicionar();
+      else if (depois === "fechar") setDetalhe(null);
     } catch (e) {
       onToast?.(e instanceof Error && e.message ? e.message : "Erro ao salvar.", "error");
     } finally {
@@ -614,13 +628,13 @@ export default function RelatorioBuilder({
     else if (window.confirm(mensagem)) void acao();
   }
 
-  // Ctrl+S salva o que estiver aberto.
-  const salvarRef = useRef<() => void>(() => {});
+  // Ctrl+S salva o que estiver aberto; Ctrl+Shift+S salva e continua no formulário do item.
+  const salvarRef = useRef<(continuar: boolean) => void>(() => {});
   useEffect(() => {
-    salvarRef.current = () => {
+    salvarRef.current = (continuar) => {
       if (somenteLeitura) return;
       if (ehBandas) {
-        if (detalhe) { if (!gravando) void salvarDetalhe(); }
+        if (detalhe) { if (!gravando) void salvarDetalhe(continuar ? "continuar" : "fechar"); }
         // Linha em edição na lista: grava sem passar para a de baixo.
         else if (edicaoLinha) void salvarLinha();
       }
@@ -632,7 +646,7 @@ export default function RelatorioBuilder({
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         if (!elementoVisivel(formRef.current)) return;
         e.preventDefault();
-        salvarRef.current();
+        salvarRef.current(e.shiftKey);
       }
     }
     document.addEventListener("keydown", onKeyDown);
@@ -792,16 +806,88 @@ export default function RelatorioBuilder({
     colunaElemento("qt_altura", "Altura", (e) => px(e.qt_altura)),
     ...colunasAuditoria<ElementoBanda>(),
   ];
+  // Colunas de Parâmetros: na linha em edição (lápis), os campos editáveis (o SQL das opções só no formulário).
+  const desParametro = (campo: string) => statusDe(parametroCampoRegras, campo) === "D";
+  const colunaParametroTexto = (key: "ds_parametro" | "cd_atributo" | "ds_label", label: string): ResizableTableColumn<ParametroSql> => ({
+    key,
+    label,
+    render: (p) => {
+      const e = parametroEmEdicao(p);
+      return e ? inputLinha(key, e[key], (t) => alterarLinha({ [key]: t }), desParametro(key)) : p[key] ?? "";
+    },
+  });
+  /** Perguntar e Obrigatório: checkbox (só marcável na linha em edição). */
+  const colunaParametroCheck = (key: "ie_perguntar" | "ie_obrigatorio", label: string): ResizableTableColumn<ParametroSql> => ({
+    key,
+    label,
+    render: (p) => {
+      const e = parametroEmEdicao(p);
+      if (!e) return <input type="checkbox" className="cg-checkbox align-middle" checked={p[key] === "S"} disabled readOnly aria-label={label} />;
+      return campoLinha(key, (
+        <input
+          type="checkbox"
+          className="cg-checkbox align-middle"
+          checked={e[key] === "S"}
+          onChange={(ev) => alterarLinha({ [key]: ev.target.checked ? "S" : "N" })}
+          disabled={desParametro(key)}
+          aria-label={label}
+        />
+      ));
+    },
+  });
   const colunasDeParametro: ResizableTableColumn<ParametroSql>[] = [
     { key: "nr_sequencia", label: "#", render: (p) => String(p.nr_sequencia ?? "") },
-    { key: "ds_parametro", label: "Descrição", render: (p) => p.ds_parametro ?? "" },
-    { key: "cd_atributo", label: "Atributo", render: (p) => p.cd_atributo ?? "" },
-    { key: "ds_label", label: "Label", render: (p) => p.ds_label ?? "" },
-    { key: "nr_ordem", label: "Ordem", render: (p) => (p.nr_ordem ?? "") === "" ? "" : String(p.nr_ordem ?? "") },
-    { key: "vl_padrao", label: "Valor padrão", render: (p) => p.vl_padrao ?? "" },
-    { key: "ie_tipo", label: "Tipo", render: (p) => TIPOS_PARAMETRO.find((t) => t.value === (p.ie_tipo || "I"))?.label ?? "" },
-    { key: "ie_perguntar", label: "Perguntar", render: (p) => simNao(p.ie_perguntar) },
-    { key: "ie_obrigatorio", label: "Obrigatório", render: (p) => simNao(p.ie_obrigatorio) },
+    colunaParametroTexto("ds_parametro", "Descrição"),
+    colunaParametroTexto("cd_atributo", "Atributo"),
+    colunaParametroTexto("ds_label", "Label"),
+    {
+      key: "nr_ordem",
+      label: "Ordem",
+      render: (p) => {
+        const e = parametroEmEdicao(p);
+        if (e) {
+          return inputLinha("nr_ordem", e.nr_ordem, (t) => {
+            const digitos = t.replace(/\D/g, "").slice(0, 6);
+            alterarLinha({ nr_ordem: digitos === "" ? null : Number(digitos) });
+          }, desParametro("nr_ordem"));
+        }
+        return (p.nr_ordem ?? "") === "" ? "" : String(p.nr_ordem ?? "");
+      },
+    },
+    {
+      key: "vl_padrao",
+      label: "Valor padrão",
+      render: (p) => {
+        const e = parametroEmEdicao(p);
+        if (!e) return p.vl_padrao ?? "";
+        // Data: mesma máscara do formulário.
+        return inputLinha("vl_padrao", e.vl_padrao, (t) => alterarLinha({ vl_padrao: e.ie_tipo === "DT" ? applyDateMask(t) : t }), desParametro("vl_padrao"));
+      },
+    },
+    {
+      key: "ie_tipo",
+      label: "Tipo",
+      render: (p) => {
+        const e = parametroEmEdicao(p);
+        if (!e) return TIPOS_PARAMETRO.find((t) => t.value === tipoDoParametro(p.ie_tipo))?.label ?? "";
+        return campoLinha("ie_tipo", (
+          <Select
+            value={tipoDoParametro(e.ie_tipo)}
+            onChange={(v) => {
+              const tipo = tipoDoParametro(v);
+              alterarLinha(tipo === "DT" ? { ie_tipo: tipo, vl_padrao: applyDateMask(e.vl_padrao ?? "") } : { ie_tipo: tipo });
+            }}
+            options={TIPOS_PARAMETRO}
+            showPlaceholder={false}
+            disabled={desParametro("ie_tipo")}
+            error={errosLinha.includes("ie_tipo")}
+            className={SELECT_LINHA}
+          />
+        ));
+      },
+    },
+    colunaParametroCheck("ie_perguntar", "Perguntar"),
+    colunaParametroCheck("ie_obrigatorio", "Obrigatório"),
     ...colunasAuditoria<ParametroSql>(),
   ];
 
@@ -920,12 +1006,13 @@ export default function RelatorioBuilder({
     const atual = edicaoLinha;
     if (!atual || nrRelatorio == null || gravandoLinhaRef.current) return false;
     // Na ordem em que a lista aparece (Enter passa para a linha de baixo).
-    const lista: { id?: string }[] = atual.tipo === "banda" ? bandasOrdenadas : elementosOrdenados;
+    const lista: ItemLinha[] = atual.tipo === "banda" ? bandasOrdenadas : atual.tipo === "elemento" ? elementosOrdenados : parametrosOrdenados;
     const indice = lista.findIndex((x) => x.id === atual.item.id);
     const original = lista[indice];
     const proxima = abaixo && indice >= 0 ? lista[indice + 1] : undefined;
     if (!original || JSON.stringify(original) !== JSON.stringify(atual.item)) {
-      const problema = atual.tipo === "banda" ? problemaDaBanda(atual.item) : problemaDoElemento(elementoNormalizado(atual.item));
+      const problema =
+        atual.tipo === "banda" ? problemaDaBanda(atual.item) : atual.tipo === "elemento" ? problemaDoElemento(elementoNormalizado(atual.item)) : problemaDoParametro(atual.item);
       if (problema) {
         setErrosLinha(problema.campos);
         onToast?.(problema.mensagem, "error");
@@ -937,6 +1024,10 @@ export default function RelatorioBuilder({
           const salva = await salvarBandaSql(bandaParaGravar(atual.item));
           setBandas((l) => l.map((b) => (b.id === salva.id ? salva : b)));
           onToast?.("Banda atualizada com sucesso!", "success");
+        } else if (atual.tipo === "parametro") {
+          const salvo = await salvarParametroSql({ ...atual.item, nr_seq_relatorio: nrRelatorio });
+          setParametros((l) => ordenarParametros(l.map((x) => (x.id === salvo.id ? salvo : x))));
+          onToast?.("Parâmetro atualizado com sucesso!", "success");
         } else {
           if (!bandaElementos?.nr_sequencia) return false;
           const salvo = await salvarElementoBanda({ ...elementoNormalizado(atual.item), nr_seq_banda: Number(bandaElementos.nr_sequencia), nr_seq_relatorio: nrRelatorio });
@@ -953,13 +1044,13 @@ export default function RelatorioBuilder({
     setErrosLinha([]);
     if (proxima?.id) {
       // Linha de baixo em outra página: a lista vai para a página dela.
-      const paginacao = atual.tipo === "banda" ? paginacaoBandas : paginacaoElementos;
+      const paginacao = atual.tipo === "banda" ? paginacaoBandas : atual.tipo === "elemento" ? paginacaoElementos : paginacaoParametros;
       if (paginacao.pageSize !== "all") {
         const pagina = Math.floor((indice + 1) / paginacao.pageSize) + 1;
         if (pagina !== paginacao.currentPage) paginacao.setCurrentPage(pagina);
       }
       setSelecionadoId(proxima.id);
-      setEdicaoLinha(atual.tipo === "banda" ? { tipo: "banda", item: { ...(proxima as BandaSql) } } : { tipo: "elemento", item: { ...(proxima as ElementoBanda) } });
+      setEdicaoLinha(edicaoDe(atual.tipo, proxima));
     } else {
       focoLinhaRef.current = null;
       setEdicaoLinha(null);
@@ -967,7 +1058,7 @@ export default function RelatorioBuilder({
     return true;
   }
   /** Lápis: começa a editar a linha (a que estava em edição é gravada antes). */
-  async function iniciarEdicaoLinha(tipo: "banda" | "elemento", item: BandaSql | ElementoBanda) {
+  async function iniciarEdicaoLinha(tipo: TipoLinha, item: ItemLinha) {
     if (somenteLeitura || !item.id) return;
     if (edicaoLinha) {
       if (edicaoLinha.item.id === item.id) return;
@@ -976,14 +1067,14 @@ export default function RelatorioBuilder({
     focoLinhaRef.current = null;
     setErrosLinha([]);
     setSelecionadoId(item.id);
-    setEdicaoLinha(tipo === "banda" ? { tipo: "banda", item: { ...(item as BandaSql) } } : { tipo: "elemento", item: { ...(item as ElementoBanda) } });
+    setEdicaoLinha(edicaoDe(tipo, item));
   }
   function cancelarEdicaoLinha() {
     focoLinhaRef.current = null;
     setErrosLinha([]);
     setEdicaoLinha(null);
   }
-  const alterarLinha = (mudanca: Partial<BandaSql> | Partial<ElementoBanda>) =>
+  const alterarLinha = (mudanca: Partial<BandaSql> | Partial<ElementoBanda> | Partial<ParametroSql>) =>
     setEdicaoLinha((e) => (e ? ({ ...e, item: { ...e.item, ...mudanca } } as EdicaoLinha) : e));
   // Linha nova em edição: o foco vai para o mesmo campo da linha anterior (Enter) ou para o primeiro.
   const idEmEdicao = edicaoLinha?.item.id;
@@ -1032,11 +1123,12 @@ export default function RelatorioBuilder({
     );
   const bandaEmEdicao = (b: BandaSql) => (edicaoLinha?.tipo === "banda" && edicaoLinha.item.id === b.id ? edicaoLinha.item : null);
   const elementoEmEdicao = (el: ElementoBanda) => (edicaoLinha?.tipo === "elemento" && edicaoLinha.item.id === el.id ? edicaoLinha.item : null);
+  const parametroEmEdicao = (p: ParametroSql) => (edicaoLinha?.tipo === "parametro" && edicaoLinha.item.id === p.id ? edicaoLinha.item : null);
   /**
    * Lápis da linha: sobreposto à 1ª coluna (com fundo desfocado), aparece com o cursor sobre
    * a linha. Na linha em edição não aparece (gravar e cancelar ficam no rodapé).
    */
-  function lapisDaLinha(tipo: "banda" | "elemento", row: BandaSql | ElementoBanda): ReactNode {
+  function lapisDaLinha(tipo: TipoLinha, row: ItemLinha): ReactNode {
     if (somenteLeitura || !row.id) return null;
     if (edicaoLinha?.tipo === tipo && edicaoLinha.item.id === row.id) return null;
     return (
@@ -1164,6 +1256,7 @@ export default function RelatorioBuilder({
     <div
       className="flex-1 flex flex-col min-h-0"
       onContextMenu={(e) => {
+        if (repassandoMenu() || e.defaultPrevented || cliqueEmCampoEditavel(e.target)) return;
         // "Ver" de uma banda, elemento ou parâmetro: o menu do item (o mesmo da lista, sem o Ver).
         if (ehBandas && detalhe) {
           const item = detalhe.tipo === "banda" ? detalhe.banda : detalhe.tipo === "elemento" ? detalhe.elemento : detalhe.parametro;
@@ -1172,9 +1265,16 @@ export default function RelatorioBuilder({
           setMenu({ x: e.clientX, y: e.clientY, acoes: acoesDoItem(detalhe.tipo, item).filter((a) => a.label !== "Ver") });
           return;
         }
-        // Menu do relatório só no "Ver" dele. Nas listas de Bandas, Elementos e Parâmetros não
-        // (o menu de cada item tem o Gerar relatório).
-        if (ehBandas || contextMenuItems.length === 0) return;
+        // Listas de Bandas, Elementos e Parâmetros, fora das linhas: o menu do item selecionado
+        // (o último clicado); sem ele, só o que não depende de item (Gerar relatório).
+        if (ehBandas) {
+          if (abrirMenuDoRegistroSelecionado(e, e.currentTarget)) return;
+          e.preventDefault();
+          if (onGerarRelatorio) setMenu({ x: e.clientX, y: e.clientY, acoes: [{ label: "Gerar relatório", onClick: onGerarRelatorio }] });
+          return;
+        }
+        // Menu do relatório no "Ver" dele.
+        if (contextMenuItems.length === 0) return;
         e.preventDefault();
         setMenu({ x: e.clientX, y: e.clientY, acoes: contextMenuItems });
       }}
@@ -1286,7 +1386,7 @@ export default function RelatorioBuilder({
           // "Salvar e adicionar": lido e zerado a cada envio (o Salvar e o Ctrl+S não abrem um novo).
           const novoAposSalvar = novoAposSalvarRef.current;
           novoAposSalvarRef.current = false;
-          if (ehBandas) void salvarDetalhe(novoAposSalvar);
+          if (ehBandas) void salvarDetalhe(novoAposSalvar ? "novo" : "fechar");
           else salvarRelatorio(novoAposSalvar);
         }}
         className="mt-6 flex-1 flex flex-col min-h-0"
@@ -1445,6 +1545,9 @@ export default function RelatorioBuilder({
                 <>
                 <div className="min-h-0 flex-1 overflow-auto">
                 <ResizableTable<BandaSql>
+                  // Chaves próprias: sem elas, trocar de aba reaproveitaria a mesma tabela
+                  // (mesma posição na tela) e misturaria as larguras das duas listas.
+                  key="tabela-bandas"
                   {...colunasBandas}
                   {...ordenacaoBandas}
                   columns={colunasDeBanda}
@@ -1470,14 +1573,16 @@ export default function RelatorioBuilder({
                 <>
                 <div className="min-h-0 flex-1 overflow-auto">
                 <ResizableTable<ParametroSql>
+                  key="tabela-parametros"
                   {...colunasParametros}
                   {...ordenacaoParametros}
                   columns={colunasDeParametro}
                   rows={paginacaoParametros.slice(parametrosOrdenados)}
                   rowKey={(p) => String(p.id ?? p.nr_sequencia)}
                   onRowClick={(p) => setSelecionadoId(p.id ?? null)}
-                  onRowDoubleClick={abrir}
+                  onRowDoubleClick={(p) => { if (!parametroEmEdicao(p)) abrir(p); }}
                   rowClassName={classeDaLinha}
+                  rowOverlay={(p) => lapisDaLinha("parametro", p)}
                   onRowContextMenu={(p, e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1486,7 +1591,7 @@ export default function RelatorioBuilder({
                   }}
                 />
                 </div>
-                {rodapeDaLista(parametros.length, paginacaoParametros, false)}
+                {rodapeDaLista(parametros.length, paginacaoParametros, true)}
                 </>
               )}
             </section>
@@ -1793,34 +1898,12 @@ export default function RelatorioBuilder({
               <section>
                 <h2 className="mb-3 border-b border-slate-200 pb-1 text-sm font-semibold text-slate-900">Parâmetro</h2>
                 <div className="space-y-[15px]">
-                  {/* Linha 1: Sequência, Descrição, Label e Atributo. */}
+                  {/* Linha 1: Sequência, Ordem, Tipo e Descrição. */}
                   <div className="grid gap-[15px] sm:grid-cols-12">
                     <div className="sm:col-span-2">
                       {r("Sequência", "nr_sequencia")}
                       <input disabled value={String(p.nr_sequencia ?? "")} className={INPUT} />
                     </div>
-                    <div className="sm:col-span-4">
-                      {r("Descrição", "ds_parametro")}
-                      <input value={p.ds_parametro ?? ""} onChange={(e) => setP({ ds_parametro: e.target.value })} disabled={des("ds_parametro")} className={comErro(errosDetalhe, "ds_parametro")} />
-                    </div>
-                    <div className="sm:col-span-3">
-                      {r("Label", "ds_label")}
-                      <input value={p.ds_label ?? ""} onChange={(e) => setP({ ds_label: e.target.value })} disabled={des("ds_label")} className={comErro(errosDetalhe, "ds_label")} />
-                    </div>
-                    <div className="sm:col-span-3">
-                      {r("Atributo", "cd_atributo")}
-                      <input
-                        value={p.cd_atributo ?? ""}
-                        // O :nome do SQL: sem espaços e sem os dois-pontos.
-                        onChange={(e) => setP({ cd_atributo: e.target.value.replace(/\s/g, "").replace(/^:+/, "") })}
-                        disabled={des("cd_atributo")}
-                        spellCheck={false}
-                        className={comErro(errosDetalhe, "cd_atributo")}
-                      />
-                    </div>
-                  </div>
-                  {/* Linha 2: Ordem, Valor padrão, Status, Tipo, Perguntar e Obrigatório. */}
-                  <div className="grid gap-[15px] sm:grid-cols-12">
                     <div className="sm:col-span-2">
                       {r("Ordem", "nr_ordem")}
                       <input
@@ -1835,33 +1918,78 @@ export default function RelatorioBuilder({
                       />
                     </div>
                     <div className="sm:col-span-2">
+                      {r("Tipo", "ie_tipo")}
+                      <Select
+                        value={tipoDoParametro(p.ie_tipo)}
+                        onChange={(v) => {
+                          const tipo = tipoDoParametro(v);
+                          // Data: o Valor padrão passa a ter a máscara DD/MM/AAAA.
+                          setP(tipo === "DT" ? { ie_tipo: tipo, vl_padrao: applyDateMask(p.vl_padrao ?? "") } : { ie_tipo: tipo });
+                        }}
+                        options={TIPOS_PARAMETRO}
+                        showPlaceholder={false}
+                        disabled={des("ie_tipo")}
+                      />
+                    </div>
+                    <div className="sm:col-span-6">
+                      {r("Descrição", "ds_parametro")}
+                      <input value={p.ds_parametro ?? ""} onChange={(e) => setP({ ds_parametro: e.target.value })} disabled={des("ds_parametro")} className={comErro(errosDetalhe, "ds_parametro")} />
+                    </div>
+                  </div>
+                  {/* Linha 2: Label, Atributo, Valor padrão, Status, Perguntar e Obrigatório. */}
+                  <div className="grid gap-[15px] sm:grid-cols-12">
+                    <div className="sm:col-span-3">
+                      {r("Label", "ds_label")}
+                      <input value={p.ds_label ?? ""} onChange={(e) => setP({ ds_label: e.target.value })} disabled={des("ds_label")} className={comErro(errosDetalhe, "ds_label")} />
+                    </div>
+                    <div className="sm:col-span-2">
+                      {r("Atributo", "cd_atributo")}
+                      <input
+                        value={p.cd_atributo ?? ""}
+                        // O :nome do SQL: sem espaços e sem os dois-pontos.
+                        onChange={(e) => setP({ cd_atributo: e.target.value.replace(/\s/g, "").replace(/^:+/, "") })}
+                        disabled={des("cd_atributo")}
+                        spellCheck={false}
+                        className={comErro(errosDetalhe, "cd_atributo")}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
                       {r("Valor padrão", "vl_padrao")}
-                      <input value={p.vl_padrao ?? ""} onChange={(e) => setP({ vl_padrao: e.target.value })} disabled={des("vl_padrao")} className={comErro(errosDetalhe, "vl_padrao")} />
+                      {p.ie_tipo === "DT" ? (
+                        // Data: mesma máscara dos outros campos de data do sistema.
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={10}
+                          placeholder="DD/MM/AAAA"
+                          value={p.vl_padrao ?? ""}
+                          onChange={(e) => setP({ vl_padrao: applyDateMask(e.target.value) })}
+                          disabled={des("vl_padrao")}
+                          className={`${comErro(errosDetalhe, "vl_padrao")} placeholder:text-[#aaa]`}
+                        />
+                      ) : (
+                        <input value={p.vl_padrao ?? ""} onChange={(e) => setP({ vl_padrao: e.target.value })} disabled={des("vl_padrao")} className={comErro(errosDetalhe, "vl_padrao")} />
+                      )}
                     </div>
                     <div className="sm:col-span-2">
                       {rotulo("Status", "relatorio_parametro", "ie_status", parametroCampoRegras)}
                       <Select value={p.ie_status === "I" ? "I" : "A"} onChange={(v) => setP({ ie_status: v === "I" ? "I" : "A" })} options={STATUS_OPTIONS} showPlaceholder={false} disabled={statusDe(parametroCampoRegras, "ie_status") === "D"} />
                     </div>
-                    <div className="sm:col-span-2">
-                      {r("Tipo", "ie_tipo")}
-                      <Select value={p.ie_tipo === "D" ? "D" : "I"} onChange={(v) => setP({ ie_tipo: v === "D" ? "D" : "I" })} options={TIPOS_PARAMETRO} showPlaceholder={false} disabled={des("ie_tipo")} />
-                    </div>
-                    <div className="sm:col-span-4 flex gap-8">
+                    <div className="sm:col-span-3 flex gap-8">
                       {campoCheck("Perguntar", "relatorio_parametro", "ie_perguntar", parametroCampoRegras, p.ie_perguntar === "S", (m) => setP({ ie_perguntar: m ? "S" : "N" }))}
                       {campoCheck("Obrigatório", "relatorio_parametro", "ie_obrigatorio", parametroCampoRegras, p.ie_obrigatorio === "S", (m) => setP({ ie_obrigatorio: m ? "S" : "N" }))}
                     </div>
                   </div>
                   {/* Linha 3: SQL das opções — só no Dropdown (coluna cd = valor passado ao relatório; ds = texto exibido). */}
                   <div>
-                    {/* No Dropdown o SQL é sempre obrigatório. */}
-                    <RotuloCampo texto="SQL" colecao="relatorio_parametro" campo="ds_sql" prefixo={p.ie_tipo === "D" || statusDe(parametroCampoRegras, "ds_sql") === "O" ? <RequiredAsterisk /> : undefined} />
+                    {/* Obrigatório só pela regra do campo (e só no Dropdown, único tipo em que é habilitado). */}
+                    <RotuloCampo texto="SQL" colecao="relatorio_parametro" campo="ds_sql" prefixo={p.ie_tipo === "D" && statusDe(parametroCampoRegras, "ds_sql") === "O" ? <RequiredAsterisk /> : undefined} />
                     <textarea
                       value={p.ie_tipo === "D" ? (p.ds_sql ?? "") : ""}
                       onChange={(e) => setP({ ds_sql: e.target.value })}
                       disabled={p.ie_tipo !== "D" || des("ds_sql")}
                       rows={LINHAS_SQL}
                       spellCheck={false}
-                      placeholder={p.ie_tipo === "D" ? "select nr_sequencia cd, ds_sexo ds from sexo" : undefined}
                       className={`${comErro(errosDetalhe, "ds_sql")} resize-none`}
                     />
                   </div>

@@ -119,6 +119,8 @@ export default function AlunoDetalheView({
   const formRef = useRef<HTMLFormElement | null>(null);
   /** "Salvar e adicionar": depois de gravar, abre um responsável novo. */
   const novoAposSalvarRef = useRef(false);
+  /** Ctrl+Shift+S: grava e continua no formulário do registro (lido e zerado a cada envio). */
+  const continuarAposSalvarRef = useRef(false);
 
   // Responsáveis do aluno em tempo real. (A tela é recriada a cada aluno — key —,
   // então "carregando" já começa verdadeiro.)
@@ -141,7 +143,9 @@ export default function AlunoDetalheView({
       const f = formRef.current;
       if (!f || !elementoVisivel(f)) return;
       e.preventDefault();
-      if (!salvando) f.requestSubmit();
+      if (salvando) return;
+      continuarAposSalvarRef.current = e.shiftKey;
+      f.requestSubmit();
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -234,6 +238,8 @@ export default function AlunoDetalheView({
     // Lido e zerado já no início: se a validação barrar, o próximo Salvar não abre um novo.
     const novoAposSalvar = novoAposSalvarRef.current;
     novoAposSalvarRef.current = false;
+    const continuar = continuarAposSalvarRef.current;
+    continuarAposSalvarRef.current = false;
     if (!form || salvando) return;
     const nrPessoa = Number(form.nr_seq_pessoa_fisica) || 0;
     const nrGrau = Number(form.nr_seq_grau_parentesco) || 0;
@@ -272,10 +278,11 @@ export default function AlunoDetalheView({
       } else {
         const id = await criarAlunoResponsavel({ nr_seq_aluno: aluno.nr_sequencia, ...dados });
         setSelecionadoId(id);
+        if (continuar) setForm((f) => (f ? { ...f, id } : f));
         onMessage('Registro criado com sucesso!');
       }
       if (novoAposSalvar) novoResponsavel();
-      else fecharFormulario();
+      else if (!continuar) fecharFormulario();
     } catch {
       onMessage('Erro ao salvar.');
     } finally {

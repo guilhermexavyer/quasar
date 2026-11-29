@@ -523,6 +523,8 @@ export default function AlunoListView({
                       return (
                       <tr
                         key={aluno.id}
+                        // Linha do clique (as marcadas na caixa também ficam destacadas): menu de contexto fora das linhas.
+                        data-registro-clicado={selectedId === aluno.id ? 'true' : undefined}
                         className={`${onOpenDetalhe ? 'cursor-pointer' : 'cursor-[context-menu]'} hover:bg-[#eee] ${selectedId === aluno.id || marcado ? 'row-selected' : ''}`}
                         onClick={() => setSelectedId((prev) => (prev === aluno.id ? null : aluno.id ?? null))}
                         onDoubleClick={() => { setSelectedId(aluno.id ?? null); onOpenDetalhe?.(aluno); }}
@@ -653,6 +655,7 @@ export default function AlunoListView({
                         showPlaceholder={false}
                         className="min-w-[130px]"
                       />
+                      <span className="text-sm text-slate-600 whitespace-nowrap">{selecionados.length} registro(s) selecionado(s)</span>
                     </div>
                   </div>
 

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import { corpo, erro, rota } from "@/lib/server/http";
+import { ehCaminhoProtegido } from "@/lib/registrosProtegidos";
 import {
   caminhoDoStorage, enviarArquivo, ErroStorage, mimeDoArquivo, moverArquivo, nomeArquivoValido, nomeParaStorage, PASTA, urlDaRota,
 } from "@/lib/server/storage";
@@ -37,6 +38,8 @@ export async function POST(request: NextRequest) {
 
       const origem = caminhoDoStorage(oldPath);
       if (!origem) return erro("Caminho inválido", 400);
+      // A logo do sistema (Imagens) não pode ser renomeada.
+      if (ehCaminhoProtegido(origem) || ehCaminhoProtegido(destino)) return erro("A imagem do sistema não pode ser alterada.", 403);
       if (origem === destino) return NextResponse.json({ path: urlDaRota(destino) });
       await moverArquivo(origem, destino);
       return NextResponse.json({ path: urlDaRota(destino) });

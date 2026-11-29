@@ -157,6 +157,8 @@ export default function RelacionamentoView({
   const [salvando, setSalvando] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
   const novoAposSalvarRef = useRef(false);
+  /** Ctrl+Shift+S: grava e continua no formulário do registro (lido e zerado a cada envio). */
+  const continuarAposSalvarRef = useRef(false);
 
   useEffect(() => { onSavingChange?.(salvando); }, [salvando, onSavingChange]);
 
@@ -167,7 +169,9 @@ export default function RelacionamentoView({
       const f = formRef.current;
       if (!f || !elementoVisivel(f)) return;
       e.preventDefault();
-      if (!salvando) f.requestSubmit();
+      if (salvando) return;
+      continuarAposSalvarRef.current = e.shiftKey;
+      f.requestSubmit();
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -319,6 +323,8 @@ export default function RelacionamentoView({
     // "Salvar e adicionar": lido e zerado já no início (se a validação barrar, o próximo Salvar não abre um novo).
     const novoAposSalvar = novoAposSalvarRef.current;
     novoAposSalvarRef.current = false;
+    const continuar = continuarAposSalvarRef.current;
+    continuarAposSalvarRef.current = false;
     if (!aberto || salvando) return;
     if (aberto.id && !permissoes.editar) {
       onAviso("Você não tem permissão para editar este registro.");
@@ -355,10 +361,11 @@ export default function RelacionamentoView({
       } else {
         const criado = await criarRelacionamento(colecao, dados);
         setSelecionadoId(criado.id ?? null);
+        if (continuar) setAberto({ id: criado.id });
         onMessage("Registro criado com sucesso!");
       }
       if (novoAposSalvar) novoRegistro();
-      else fecharFormulario();
+      else if (!continuar) fecharFormulario();
     } catch (err) {
       onMessage(err instanceof Error && err.message ? `Erro ao salvar: ${err.message}` : "Erro ao salvar.");
     } finally {

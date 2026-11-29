@@ -1,3639 +1,4194 @@
 {
-  "descricao": "Cadastros Gerais iniciais (scripts/seed-cadastros-gerais.mjs). nr_sequencia segue a ordem de cada lista.",
-  "colecoes": {
-    "sexo": [
-      {
-        "nr_sequencia": 1,
-        "ds_sexo": "Feminino",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_sexo": "Masculino",
-        "ie_status": "A"
-      }
-    ],
-    "cor_raca": [
-      {
-        "nr_sequencia": 1,
-        "ds_cor_raca": "Amarela",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_cor_raca": "Branca",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_cor_raca": "Indígena",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_cor_raca": "Parda",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_cor_raca": "Preta",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_cor_raca": "Não declarada",
-        "ie_status": "A"
-      }
-    ],
-    "estado_civil": [
-      {
-        "nr_sequencia": 1,
-        "ds_estado_civil": "Casado(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_estado_civil": "Divorciado(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_estado_civil": "Separado(a) judicialmente",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_estado_civil": "Solteiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_estado_civil": "União estável",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_estado_civil": "Viúvo(a)",
-        "ie_status": "A"
-      }
-    ],
-    "grau_parentesco": [
-      {
-        "nr_sequencia": 1,
-        "ds_grau_parentesco": "Avó",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_grau_parentesco": "Avô",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_grau_parentesco": "Bisavó",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_grau_parentesco": "Bisavô",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_grau_parentesco": "Companheira",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_grau_parentesco": "Companheiro",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 7,
-        "ds_grau_parentesco": "Cônjuge",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 8,
-        "ds_grau_parentesco": "Cunhada",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 9,
-        "ds_grau_parentesco": "Cunhado",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 10,
-        "ds_grau_parentesco": "Curador",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 11,
-        "ds_grau_parentesco": "Curadora",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 12,
-        "ds_grau_parentesco": "Enteada",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 13,
-        "ds_grau_parentesco": "Enteado",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 14,
-        "ds_grau_parentesco": "Família acolhedora",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 15,
-        "ds_grau_parentesco": "Filha",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 16,
-        "ds_grau_parentesco": "Filho",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 17,
-        "ds_grau_parentesco": "Guardiã",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 18,
-        "ds_grau_parentesco": "Guardião",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 19,
-        "ds_grau_parentesco": "Instituição de acolhimento",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 20,
-        "ds_grau_parentesco": "Irmã",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 21,
-        "ds_grau_parentesco": "Irmão",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 22,
-        "ds_grau_parentesco": "Madrasta",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 23,
-        "ds_grau_parentesco": "Madrinha",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 24,
-        "ds_grau_parentesco": "Mãe",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 25,
-        "ds_grau_parentesco": "Mãe adotiva",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 26,
-        "ds_grau_parentesco": "Meia-irmã",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 27,
-        "ds_grau_parentesco": "Meio-irmão",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 28,
-        "ds_grau_parentesco": "Padrasto",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 29,
-        "ds_grau_parentesco": "Padrinho",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 30,
-        "ds_grau_parentesco": "Pai",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 31,
-        "ds_grau_parentesco": "Pai adotivo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 32,
-        "ds_grau_parentesco": "Prima",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 33,
-        "ds_grau_parentesco": "Primo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 34,
-        "ds_grau_parentesco": "Responsável financeiro",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 35,
-        "ds_grau_parentesco": "Responsável legal",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 36,
-        "ds_grau_parentesco": "Sobrinha",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 37,
-        "ds_grau_parentesco": "Sobrinho",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 38,
-        "ds_grau_parentesco": "Tia",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 39,
-        "ds_grau_parentesco": "Tia-avó",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 40,
-        "ds_grau_parentesco": "Tio",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 41,
-        "ds_grau_parentesco": "Tio-avô",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 42,
-        "ds_grau_parentesco": "Tutor",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 43,
-        "ds_grau_parentesco": "Tutora",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 44,
-        "ds_grau_parentesco": "Outro",
-        "ie_status": "A"
-      }
-    ],
-    "cargo": [
-      {
-        "nr_sequencia": 1,
-        "ds_cargo": "Agente de Organização Escolar",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_cargo": "Almoxarife",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_cargo": "Analista Administrativo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_cargo": "Analista de Marketing",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_cargo": "Analista de Recursos Humanos",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_cargo": "Analista de Sistemas",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 7,
-        "ds_cargo": "Analista de Suporte",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 8,
-        "ds_cargo": "Analista de TI",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 9,
-        "ds_cargo": "Analista Financeiro",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 10,
-        "ds_cargo": "Aprendiz",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 11,
-        "ds_cargo": "Assessor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 12,
-        "ds_cargo": "Assistente Administrativo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 13,
-        "ds_cargo": "Assistente de Coordenação",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 14,
-        "ds_cargo": "Assistente de Recursos Humanos",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 15,
-        "ds_cargo": "Assistente de TI",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 16,
-        "ds_cargo": "Assistente Financeiro",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 17,
-        "ds_cargo": "Assistente Social",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 18,
-        "ds_cargo": "Atendente",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 19,
-        "ds_cargo": "Auxiliar Administrativo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 20,
-        "ds_cargo": "Auxiliar de Biblioteca",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 21,
-        "ds_cargo": "Auxiliar de Classe",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 22,
-        "ds_cargo": "Auxiliar de Cozinha",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 23,
-        "ds_cargo": "Auxiliar de Desenvolvimento Infantil",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 24,
-        "ds_cargo": "Auxiliar de Manutenção",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 25,
-        "ds_cargo": "Auxiliar de Recursos Humanos",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 26,
-        "ds_cargo": "Auxiliar de Secretaria",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 27,
-        "ds_cargo": "Auxiliar de Serviços Gerais",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 28,
-        "ds_cargo": "Auxiliar de TI",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 29,
-        "ds_cargo": "Auxiliar Financeiro",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 30,
-        "ds_cargo": "Bibliotecário(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 31,
-        "ds_cargo": "Comprador(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 32,
-        "ds_cargo": "Consultor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 33,
-        "ds_cargo": "Consultor(a) Educacional",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 34,
-        "ds_cargo": "Contador(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 35,
-        "ds_cargo": "Controlador(a) de Acesso",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 36,
-        "ds_cargo": "Coordenador(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 37,
-        "ds_cargo": "Coordenador(a) Administrativo(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 38,
-        "ds_cargo": "Coordenador(a) de Área",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 39,
-        "ds_cargo": "Coordenador(a) de Curso",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 40,
-        "ds_cargo": "Coordenador(a) de Educação Infantil",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 41,
-        "ds_cargo": "Coordenador(a) de Ensino Fundamental",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 42,
-        "ds_cargo": "Coordenador(a) de Ensino Médio",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 43,
-        "ds_cargo": "Coordenador(a) de TI",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 44,
-        "ds_cargo": "Coordenador(a) Pedagógico(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 45,
-        "ds_cargo": "Copeiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 46,
-        "ds_cargo": "Cozinheiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 47,
-        "ds_cargo": "Cuidador(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 48,
-        "ds_cargo": "Desenvolvedor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 49,
-        "ds_cargo": "Designer",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 50,
-        "ds_cargo": "Diretor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 51,
-        "ds_cargo": "Diretor(a) Administrativo(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 52,
-        "ds_cargo": "Diretor(a) Geral",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 53,
-        "ds_cargo": "Diretor(a) Pedagógico(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 54,
-        "ds_cargo": "Eletricista",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 55,
-        "ds_cargo": "Encanador(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 56,
-        "ds_cargo": "Enfermeiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 57,
-        "ds_cargo": "Estagiário(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 58,
-        "ds_cargo": "Faxineiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 59,
-        "ds_cargo": "Fonoaudiólogo(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 60,
-        "ds_cargo": "Gerente Administrativo(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 61,
-        "ds_cargo": "Gerente Financeiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 62,
-        "ds_cargo": "Inspetor(a) de Alunos",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 63,
-        "ds_cargo": "Intérprete de Libras",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 64,
-        "ds_cargo": "Jardineiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 65,
-        "ds_cargo": "Lavadeiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 66,
-        "ds_cargo": "Ledor(a) e Transcritor(a) de Braille",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 67,
-        "ds_cargo": "Mantenedor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 68,
-        "ds_cargo": "Marceneiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 69,
-        "ds_cargo": "Mediador(a) Escolar",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 70,
-        "ds_cargo": "Merendeiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 71,
-        "ds_cargo": "Monitor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 72,
-        "ds_cargo": "Monitor(a) de Transporte Escolar",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 73,
-        "ds_cargo": "Motorista",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 74,
-        "ds_cargo": "Nutricionista",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 75,
-        "ds_cargo": "Orientador(a) Educacional",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 76,
-        "ds_cargo": "Ouvidor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 77,
-        "ds_cargo": "Pedagogo(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 78,
-        "ds_cargo": "Pedreiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 79,
-        "ds_cargo": "Pintor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 80,
-        "ds_cargo": "Porteiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 81,
-        "ds_cargo": "Pró-reitor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 82,
-        "ds_cargo": "Professor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 83,
-        "ds_cargo": "Professor(a) Auxiliar",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 84,
-        "ds_cargo": "Professor(a) de Apoio (AEE)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 85,
-        "ds_cargo": "Professor(a) de Artes",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 86,
-        "ds_cargo": "Professor(a) de Educação Física",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 87,
-        "ds_cargo": "Professor(a) de Educação Infantil",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 88,
-        "ds_cargo": "Professor(a) de Ensino Fundamental I",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 89,
-        "ds_cargo": "Professor(a) de Ensino Fundamental II",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 90,
-        "ds_cargo": "Professor(a) de Ensino Médio",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 91,
-        "ds_cargo": "Professor(a) de Línguas",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 92,
-        "ds_cargo": "Professor(a) de Música",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 93,
-        "ds_cargo": "Professor(a) do Ensino Superior",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 94,
-        "ds_cargo": "Professor(a) Substituto(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 95,
-        "ds_cargo": "Professor(a) Tutor(a) EAD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 96,
-        "ds_cargo": "Psicólogo(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 97,
-        "ds_cargo": "Psicopedagogo(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 98,
-        "ds_cargo": "Recepcionista",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 99,
-        "ds_cargo": "Reitor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 100,
-        "ds_cargo": "Secretário(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 101,
-        "ds_cargo": "Secretário(a) Escolar",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 102,
-        "ds_cargo": "Supervisor(a) Escolar",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 103,
-        "ds_cargo": "Técnico(a) de Enfermagem",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 104,
-        "ds_cargo": "Técnico(a) de Laboratório",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 105,
-        "ds_cargo": "Técnico(a) de Manutenção",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 106,
-        "ds_cargo": "Técnico(a) de TI",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 107,
-        "ds_cargo": "Telefonista",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 108,
-        "ds_cargo": "Tesoureiro(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 109,
-        "ds_cargo": "Vice-diretor(a)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 110,
-        "ds_cargo": "Vigia",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 111,
-        "ds_cargo": "Vigilante",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 112,
-        "ds_cargo": "Zelador(a)",
-        "ie_status": "A"
-      }
-    ],
-    "vinculo_contratual": [
-      {
-        "nr_sequencia": 1,
-        "ds_vinculo_contratual": "Autônomo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_vinculo_contratual": "CLT",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_vinculo_contratual": "Comissionado",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_vinculo_contratual": "Contrato por prazo determinado",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_vinculo_contratual": "Contrato temporário",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_vinculo_contratual": "Cooperado",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 7,
-        "ds_vinculo_contratual": "Estágio",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 8,
-        "ds_vinculo_contratual": "Estatutário",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 9,
-        "ds_vinculo_contratual": "Intermitente",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 10,
-        "ds_vinculo_contratual": "Jovem aprendiz",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 11,
-        "ds_vinculo_contratual": "Pessoa jurídica (PJ)",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 12,
-        "ds_vinculo_contratual": "Prestador de serviço",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 13,
-        "ds_vinculo_contratual": "Terceirizado",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 14,
-        "ds_vinculo_contratual": "Voluntário",
-        "ie_status": "A"
-      }
-    ],
-    "marca": [
-      {
-        "nr_sequencia": 1,
-        "ds_marca": "3M",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_marca": "Acer",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_marca": "Amanco",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_marca": "AMD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_marca": "AOC",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_marca": "APC",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 7,
-        "ds_marca": "Apple",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 8,
-        "ds_marca": "Arno",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 9,
-        "ds_marca": "Aruba",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 10,
-        "ds_marca": "Asus",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 11,
-        "ds_marca": "Atlas Schindler",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 12,
-        "ds_marca": "Bematech",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 13,
-        "ds_marca": "BenQ",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 14,
-        "ds_marca": "Black+Decker",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 15,
-        "ds_marca": "Bosch",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 16,
-        "ds_marca": "Bose",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 17,
-        "ds_marca": "Brastemp",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 18,
-        "ds_marca": "Britânia",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 19,
-        "ds_marca": "Brother",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 20,
-        "ds_marca": "C3Tech",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 21,
-        "ds_marca": "Canon",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 22,
-        "ds_marca": "Carrier",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 23,
-        "ds_marca": "Cisco",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 24,
-        "ds_marca": "Consul",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 25,
-        "ds_marca": "Corsair",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 26,
-        "ds_marca": "D-Link",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 27,
-        "ds_marca": "Daikin",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 28,
-        "ds_marca": "Deca",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 29,
-        "ds_marca": "Dell",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 30,
-        "ds_marca": "DeWalt",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 31,
-        "ds_marca": "Docol",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 32,
-        "ds_marca": "Electrolux",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 33,
-        "ds_marca": "Elgin",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 34,
-        "ds_marca": "Elgin Climatização",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 35,
-        "ds_marca": "Epson",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 36,
-        "ds_marca": "Fortinet",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 37,
-        "ds_marca": "Fujitsu",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 38,
-        "ds_marca": "Furukawa",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 39,
-        "ds_marca": "Gigabyte",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 40,
-        "ds_marca": "Gree",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 41,
-        "ds_marca": "Hikvision",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 42,
-        "ds_marca": "HP",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 43,
-        "ds_marca": "Huawei",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 44,
-        "ds_marca": "Intel",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 45,
-        "ds_marca": "Intelbras",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 46,
-        "ds_marca": "JBL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 47,
-        "ds_marca": "Kärcher",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 48,
-        "ds_marca": "Kingston",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 49,
-        "ds_marca": "Kyocera",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 50,
-        "ds_marca": "Lenovo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 51,
-        "ds_marca": "Lexmark",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 52,
-        "ds_marca": "LG",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 53,
-        "ds_marca": "LL Audio",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 54,
-        "ds_marca": "Logitech",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 55,
-        "ds_marca": "Makita",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 56,
-        "ds_marca": "Mallory",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 57,
-        "ds_marca": "Microsoft",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 58,
-        "ds_marca": "MikroTik",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 59,
-        "ds_marca": "Mondial",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 60,
-        "ds_marca": "Motorola",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 61,
-        "ds_marca": "MSI",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 62,
-        "ds_marca": "Multilaser",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 63,
-        "ds_marca": "NHS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 64,
-        "ds_marca": "NVIDIA",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 65,
-        "ds_marca": "Optoma",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 66,
-        "ds_marca": "Otis",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 67,
-        "ds_marca": "Panasonic",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 68,
-        "ds_marca": "Philco",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 69,
-        "ds_marca": "Philips",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 70,
-        "ds_marca": "Pial Legrand",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 71,
-        "ds_marca": "Positivo",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 72,
-        "ds_marca": "Ragtech",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 73,
-        "ds_marca": "Redragon",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 74,
-        "ds_marca": "Ricoh",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 75,
-        "ds_marca": "Samsung",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 76,
-        "ds_marca": "SanDisk",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 77,
-        "ds_marca": "Schneider Electric",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 78,
-        "ds_marca": "Seagate",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 79,
-        "ds_marca": "Sharp",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 80,
-        "ds_marca": "Shure",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 81,
-        "ds_marca": "Siemens",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 82,
-        "ds_marca": "Skil",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 83,
-        "ds_marca": "SMS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 84,
-        "ds_marca": "Sony",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 85,
-        "ds_marca": "Springer Midea",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 86,
-        "ds_marca": "Stanley",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 87,
-        "ds_marca": "Steck",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 88,
-        "ds_marca": "TCL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 89,
-        "ds_marca": "Tigre",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 90,
-        "ds_marca": "TK Elevator",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 91,
-        "ds_marca": "TP-Link",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 92,
-        "ds_marca": "Tramontina",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 93,
-        "ds_marca": "Ubiquiti",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 94,
-        "ds_marca": "Vaio",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 95,
-        "ds_marca": "Ventisol",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 96,
-        "ds_marca": "ViewSonic",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 97,
-        "ds_marca": "Vonder",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 98,
-        "ds_marca": "WAP",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 99,
-        "ds_marca": "WEG",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 100,
-        "ds_marca": "Western Digital",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 101,
-        "ds_marca": "Xerox",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 102,
-        "ds_marca": "Xiaomi",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 103,
-        "ds_marca": "Yamaha",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 104,
-        "ds_marca": "Zebra",
-        "ie_status": "A"
-      }
-    ],
-    "sistema_operacional": [
-      {
-        "nr_sequencia": 1,
-        "ds_sistema_operacional": "AlmaLinux",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_sistema_operacional": "Android",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_sistema_operacional": "Android TV",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_sistema_operacional": "Arch Linux",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_sistema_operacional": "CentOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_sistema_operacional": "ChromeOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 7,
-        "ds_sistema_operacional": "ChromeOS Flex",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 8,
-        "ds_sistema_operacional": "Cisco IOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 9,
-        "ds_sistema_operacional": "Debian",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 10,
-        "ds_sistema_operacional": "elementary OS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 11,
-        "ds_sistema_operacional": "Fedora",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 12,
-        "ds_sistema_operacional": "Fire OS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 13,
-        "ds_sistema_operacional": "FreeBSD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 14,
-        "ds_sistema_operacional": "Google TV",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 15,
-        "ds_sistema_operacional": "HarmonyOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 16,
-        "ds_sistema_operacional": "iOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 17,
-        "ds_sistema_operacional": "iPadOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 18,
-        "ds_sistema_operacional": "KaiOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 19,
-        "ds_sistema_operacional": "Kali Linux",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 20,
-        "ds_sistema_operacional": "Linux Educacional",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 21,
-        "ds_sistema_operacional": "Linux Mint",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 22,
-        "ds_sistema_operacional": "macOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 23,
-        "ds_sistema_operacional": "Manjaro",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 24,
-        "ds_sistema_operacional": "openSUSE",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 25,
-        "ds_sistema_operacional": "OPNsense",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 26,
-        "ds_sistema_operacional": "pfSense",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 27,
-        "ds_sistema_operacional": "Pop!_OS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 28,
-        "ds_sistema_operacional": "Proxmox VE",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 29,
-        "ds_sistema_operacional": "Red Hat Enterprise Linux",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 30,
-        "ds_sistema_operacional": "Rocky Linux",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 31,
-        "ds_sistema_operacional": "Roku OS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 32,
-        "ds_sistema_operacional": "RouterOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 33,
-        "ds_sistema_operacional": "SUSE Linux Enterprise",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 34,
-        "ds_sistema_operacional": "Synology DSM",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 35,
-        "ds_sistema_operacional": "Tizen",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 36,
-        "ds_sistema_operacional": "TrueNAS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 37,
-        "ds_sistema_operacional": "tvOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 38,
-        "ds_sistema_operacional": "Ubuntu",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 39,
-        "ds_sistema_operacional": "Ubuntu Server",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 40,
-        "ds_sistema_operacional": "VMware ESXi",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 41,
-        "ds_sistema_operacional": "watchOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 42,
-        "ds_sistema_operacional": "Wear OS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 43,
-        "ds_sistema_operacional": "webOS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 44,
-        "ds_sistema_operacional": "Windows 10",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 45,
-        "ds_sistema_operacional": "Windows 11",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 46,
-        "ds_sistema_operacional": "Windows 7",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 47,
-        "ds_sistema_operacional": "Windows 8.1",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 48,
-        "ds_sistema_operacional": "Windows Server 2016",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 49,
-        "ds_sistema_operacional": "Windows Server 2019",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 50,
-        "ds_sistema_operacional": "Windows Server 2022",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 51,
-        "ds_sistema_operacional": "Windows Server 2025",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 52,
-        "ds_sistema_operacional": "Zorin OS",
-        "ie_status": "A"
-      }
-    ],
-    "logradouro": [
-      {
-        "nr_sequencia": 1,
-        "ds_logradouro": "Alameda",
-        "sg_logradouro": "AL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_logradouro": "Avenida",
-        "sg_logradouro": "AV",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_logradouro": "Beco",
-        "sg_logradouro": "BC",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_logradouro": "Boulevard",
-        "sg_logradouro": "BLV",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_logradouro": "Caminho",
-        "sg_logradouro": "CAM",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_logradouro": "Chácara",
-        "sg_logradouro": "CH",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 7,
-        "ds_logradouro": "Colônia",
-        "sg_logradouro": "COL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 8,
-        "ds_logradouro": "Condomínio",
-        "sg_logradouro": "COND",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 9,
-        "ds_logradouro": "Conjunto",
-        "sg_logradouro": "CJ",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 10,
-        "ds_logradouro": "Distrito",
-        "sg_logradouro": "DT",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 11,
-        "ds_logradouro": "Esplanada",
-        "sg_logradouro": "ESPL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 12,
-        "ds_logradouro": "Estação",
-        "sg_logradouro": "ET",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 13,
-        "ds_logradouro": "Estrada",
-        "sg_logradouro": "EST",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 14,
-        "ds_logradouro": "Fazenda",
-        "sg_logradouro": "FAZ",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 15,
-        "ds_logradouro": "Floresta",
-        "sg_logradouro": "FLR",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 16,
-        "ds_logradouro": "Galeria",
-        "sg_logradouro": "GAL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 17,
-        "ds_logradouro": "Jardim",
-        "sg_logradouro": "JD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 18,
-        "ds_logradouro": "Ladeira",
-        "sg_logradouro": "LD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 19,
-        "ds_logradouro": "Largo",
-        "sg_logradouro": "LGO",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 20,
-        "ds_logradouro": "Loteamento",
-        "sg_logradouro": "LOT",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 21,
-        "ds_logradouro": "Morro",
-        "sg_logradouro": "MOR",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 22,
-        "ds_logradouro": "Núcleo",
-        "sg_logradouro": "NCL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 23,
-        "ds_logradouro": "Parque",
-        "sg_logradouro": "PQ",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 24,
-        "ds_logradouro": "Passagem",
-        "sg_logradouro": "PSG",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 25,
-        "ds_logradouro": "Passarela",
-        "sg_logradouro": "PS",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 26,
-        "ds_logradouro": "Pátio",
-        "sg_logradouro": "PTO",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 27,
-        "ds_logradouro": "Praça",
-        "sg_logradouro": "PC",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 28,
-        "ds_logradouro": "Praia",
-        "sg_logradouro": "PR",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 29,
-        "ds_logradouro": "Prolongamento",
-        "sg_logradouro": "PROL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 30,
-        "ds_logradouro": "Quadra",
-        "sg_logradouro": "QD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 31,
-        "ds_logradouro": "Quinta",
-        "sg_logradouro": "QT",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 32,
-        "ds_logradouro": "Recanto",
-        "sg_logradouro": "RCN",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 33,
-        "ds_logradouro": "Rodovia",
-        "sg_logradouro": "ROD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 34,
-        "ds_logradouro": "Rua",
-        "sg_logradouro": "R",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 35,
-        "ds_logradouro": "Servidão",
-        "sg_logradouro": "SVD",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 36,
-        "ds_logradouro": "Sítio",
-        "sg_logradouro": "ST",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 37,
-        "ds_logradouro": "Travessa",
-        "sg_logradouro": "TV",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 38,
-        "ds_logradouro": "Trecho",
-        "sg_logradouro": "TR",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 39,
-        "ds_logradouro": "Trevo",
-        "sg_logradouro": "TRV",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 40,
-        "ds_logradouro": "Vale",
-        "sg_logradouro": "VLE",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 41,
-        "ds_logradouro": "Vereda",
-        "sg_logradouro": "VR",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 42,
-        "ds_logradouro": "Via",
-        "sg_logradouro": "VIA",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 43,
-        "ds_logradouro": "Viela",
-        "sg_logradouro": "VLA",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 44,
-        "ds_logradouro": "Vila",
-        "sg_logradouro": "VL",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 45,
-        "ds_logradouro": "Zigue-zague",
-        "sg_logradouro": "ZZ",
-        "ie_status": "A"
-      }
-    ],
-    "profissao": [
-      {
-        "nr_sequencia": 1,
-        "ds_profissao": "Açougueiro",
-        "nr_cbo": "516305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 2,
-        "ds_profissao": "Acupunturista",
-        "nr_cbo": "223910",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 3,
-        "ds_profissao": "Administrador",
-        "nr_cbo": "252105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 4,
-        "ds_profissao": "Administrador de Banco de Dados",
-        "nr_cbo": "212305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 5,
-        "ds_profissao": "Administrador de Redes",
-        "nr_cbo": "212310",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 6,
-        "ds_profissao": "Advogado",
-        "nr_cbo": "241005",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 7,
-        "ds_profissao": "Agente Comunitário de Saúde",
-        "nr_cbo": "515105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 8,
-        "ds_profissao": "Agente de Trânsito",
-        "nr_cbo": "517220",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 9,
-        "ds_profissao": "Agricultor",
-        "nr_cbo": "621005",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 10,
-        "ds_profissao": "Agropecuarista",
-        "nr_cbo": "611005",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 11,
-        "ds_profissao": "Almoxarife",
-        "nr_cbo": "414105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 12,
-        "ds_profissao": "Analista de Compras",
-        "nr_cbo": "354205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 13,
-        "ds_profissao": "Analista de Crédito",
-        "nr_cbo": "252525",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 14,
-        "ds_profissao": "Analista de Infraestrutura",
-        "nr_cbo": "317210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 15,
-        "ds_profissao": "Analista de Logística",
-        "nr_cbo": "342125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 16,
-        "ds_profissao": "Analista de Marketing",
-        "nr_cbo": "253115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 17,
-        "ds_profissao": "Analista de Qualidade",
-        "nr_cbo": "351105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 18,
-        "ds_profissao": "Analista de Recursos Humanos",
-        "nr_cbo": "252405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 19,
-        "ds_profissao": "Analista de Sistemas",
-        "nr_cbo": "212405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 20,
-        "ds_profissao": "Analista Financeiro",
-        "nr_cbo": "252545",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 21,
-        "ds_profissao": "Antropólogo",
-        "nr_cbo": "251315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 22,
-        "ds_profissao": "Apresentador",
-        "nr_cbo": "261310",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 23,
-        "ds_profissao": "Arqueólogo",
-        "nr_cbo": "251305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 24,
-        "ds_profissao": "Arquiteto",
-        "nr_cbo": "214105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 25,
-        "ds_profissao": "Arquivista",
-        "nr_cbo": "261210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 26,
-        "ds_profissao": "Artesão",
-        "nr_cbo": "376105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 27,
-        "ds_profissao": "Artista Plástico",
-        "nr_cbo": "262205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 28,
-        "ds_profissao": "Assistente Administrativo",
-        "nr_cbo": "411005",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 29,
-        "ds_profissao": "Astrólogo",
-        "nr_cbo": "516705",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 30,
-        "ds_profissao": "Astrônomo",
-        "nr_cbo": "211105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 31,
-        "ds_profissao": "Atendente",
-        "nr_cbo": "422125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 32,
-        "ds_profissao": "Ator",
-        "nr_cbo": "262805",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 33,
-        "ds_profissao": "Atriz",
-        "nr_cbo": "262805",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 34,
-        "ds_profissao": "Atuário",
-        "nr_cbo": "253105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 35,
-        "ds_profissao": "Auditor",
-        "nr_cbo": "252210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 36,
-        "ds_profissao": "Auxiliar Administrativo",
-        "nr_cbo": "411010",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 37,
-        "ds_profissao": "Auxiliar de Cozinha",
-        "nr_cbo": "513210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 38,
-        "ds_profissao": "Auxiliar de Enfermagem",
-        "nr_cbo": "322225",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 39,
-        "ds_profissao": "Azulejista",
-        "nr_cbo": "715505",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 40,
-        "ds_profissao": "Barbeiro",
-        "nr_cbo": "516110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 41,
-        "ds_profissao": "Barista",
-        "nr_cbo": "513425",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 42,
-        "ds_profissao": "Barman",
-        "nr_cbo": "513405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 43,
-        "ds_profissao": "Bibliotecário",
-        "nr_cbo": "261205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 44,
-        "ds_profissao": "Biólogo",
-        "nr_cbo": "221105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 45,
-        "ds_profissao": "Biomédica",
-        "nr_cbo": "221205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 46,
-        "ds_profissao": "Biomédico",
-        "nr_cbo": "221205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 47,
-        "ds_profissao": "Bombeiro Civil",
-        "nr_cbo": "517110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 48,
-        "ds_profissao": "Bombeiro Hidráulico",
-        "nr_cbo": "715210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 49,
-        "ds_profissao": "Cabeleireiro",
-        "nr_cbo": "516105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 50,
-        "ds_profissao": "Caixa",
-        "nr_cbo": "421105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 51,
-        "ds_profissao": "Caixa Bancário",
-        "nr_cbo": "421125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 52,
-        "ds_profissao": "Camareira",
-        "nr_cbo": "513315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 53,
-        "ds_profissao": "Cantor",
-        "nr_cbo": "262610",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 54,
-        "ds_profissao": "Carpinteiro",
-        "nr_cbo": "771110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 55,
-        "ds_profissao": "Carregador",
-        "nr_cbo": "783225",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 56,
-        "ds_profissao": "Cartunista",
-        "nr_cbo": "262415",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 57,
-        "ds_profissao": "Cenógrafo",
-        "nr_cbo": "262805",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 58,
-        "ds_profissao": "Ceramista",
-        "nr_cbo": "752105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 59,
-        "ds_profissao": "Cerimonialista",
-        "nr_cbo": "354825",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 60,
-        "ds_profissao": "Chapeiro",
-        "nr_cbo": "513435",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 61,
-        "ds_profissao": "Churrasqueiro",
-        "nr_cbo": "513215",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 62,
-        "ds_profissao": "Cinegrafista",
-        "nr_cbo": "271110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 63,
-        "ds_profissao": "Comerciante",
-        "nr_cbo": "141410",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 64,
-        "ds_profissao": "Comissário de Bordo",
-        "nr_cbo": "312210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 65,
-        "ds_profissao": "Compositor",
-        "nr_cbo": "261510",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 66,
-        "ds_profissao": "Comprador",
-        "nr_cbo": "354210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 67,
-        "ds_profissao": "Confeiteiro",
-        "nr_cbo": "848310",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 68,
-        "ds_profissao": "Conferente",
-        "nr_cbo": "414205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 69,
-        "ds_profissao": "Consultor de Vendas",
-        "nr_cbo": "354145",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 70,
-        "ds_profissao": "Consultor Jurídico",
-        "nr_cbo": "241040",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 71,
-        "ds_profissao": "Contador",
-        "nr_cbo": "252205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 72,
-        "ds_profissao": "Controlador Interno",
-        "nr_cbo": "252220",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 73,
-        "ds_profissao": "Coordenador Pedagógico",
-        "nr_cbo": "239405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 74,
-        "ds_profissao": "Copeiro",
-        "nr_cbo": "513405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 75,
-        "ds_profissao": "Coreógrafo",
-        "nr_cbo": "262110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 76,
-        "ds_profissao": "Corretor de Imóveis",
-        "nr_cbo": "354105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 77,
-        "ds_profissao": "Corretor de Seguros",
-        "nr_cbo": "351720",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 78,
-        "ds_profissao": "Cozinheiro",
-        "nr_cbo": "513205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 79,
-        "ds_profissao": "Cuidador de Idosos",
-        "nr_cbo": "516210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 80,
-        "ds_profissao": "Dançarino",
-        "nr_cbo": "262105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 81,
-        "ds_profissao": "Defensor Público",
-        "nr_cbo": "241230",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 82,
-        "ds_profissao": "Delegado",
-        "nr_cbo": "242205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 83,
-        "ds_profissao": "Dentista",
-        "nr_cbo": "223205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 84,
-        "ds_profissao": "Depiladora",
-        "nr_cbo": "516805",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 85,
-        "ds_profissao": "Desenhista Técnico",
-        "nr_cbo": "318010",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 86,
-        "ds_profissao": "Desenvolvedor de Software",
-        "nr_cbo": "212405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 87,
-        "ds_profissao": "Desenvolvedor Mobile",
-        "nr_cbo": "317110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 88,
-        "ds_profissao": "Desenvolvedor Web",
-        "nr_cbo": "317105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 89,
-        "ds_profissao": "Designer Gráfico",
-        "nr_cbo": "262405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 90,
-        "ds_profissao": "Despachante",
-        "nr_cbo": "342205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 91,
-        "ds_profissao": "Detetive",
-        "nr_cbo": "351805",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 92,
-        "ds_profissao": "Diarista",
-        "nr_cbo": "516220",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 93,
-        "ds_profissao": "Diretor de Arte",
-        "nr_cbo": "262405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 94,
-        "ds_profissao": "Diretor de Escola",
-        "nr_cbo": "131205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 95,
-        "ds_profissao": "Disc Jockey",
-        "nr_cbo": "376405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 96,
-        "ds_profissao": "Economista",
-        "nr_cbo": "251105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 97,
-        "ds_profissao": "Editor de Vídeo",
-        "nr_cbo": "261620",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 98,
-        "ds_profissao": "Educador Físico",
-        "nr_cbo": "224140",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 99,
-        "ds_profissao": "Eletricista",
-        "nr_cbo": "715205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 100,
-        "ds_profissao": "Eletricista Industrial",
-        "nr_cbo": "731105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 101,
-        "ds_profissao": "Eletricista Predial",
-        "nr_cbo": "715615",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 102,
-        "ds_profissao": "Encanador",
-        "nr_cbo": "724105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 103,
-        "ds_profissao": "Enfermeiro",
-        "nr_cbo": "223505",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 104,
-        "ds_profissao": "Engenheiro Agrônomo",
-        "nr_cbo": "222205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 105,
-        "ds_profissao": "Engenheiro Ambiental",
-        "nr_cbo": "222115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 106,
-        "ds_profissao": "Engenheiro Civil",
-        "nr_cbo": "214205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 107,
-        "ds_profissao": "Engenheiro de Alimentos",
-        "nr_cbo": "214605",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 108,
-        "ds_profissao": "Engenheiro de Minas",
-        "nr_cbo": "213105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 109,
-        "ds_profissao": "Engenheiro de Produção",
-        "nr_cbo": "214305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 110,
-        "ds_profissao": "Engenheiro de Software",
-        "nr_cbo": "212405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 111,
-        "ds_profissao": "Engenheiro Elétrico",
-        "nr_cbo": "215105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 112,
-        "ds_profissao": "Engenheiro Eletrônico",
-        "nr_cbo": "215205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 113,
-        "ds_profissao": "Engenheiro Mecânico",
-        "nr_cbo": "214405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 114,
-        "ds_profissao": "Engenheiro Químico",
-        "nr_cbo": "214605",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 115,
-        "ds_profissao": "Entregador",
-        "nr_cbo": "519105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 116,
-        "ds_profissao": "Escritor",
-        "nr_cbo": "262105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 117,
-        "ds_profissao": "Escultor",
-        "nr_cbo": "262420",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 118,
-        "ds_profissao": "Estampador",
-        "nr_cbo": "763310",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 119,
-        "ds_profissao": "Estatístico",
-        "nr_cbo": "253205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 120,
-        "ds_profissao": "Esteticista",
-        "nr_cbo": "322130",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 121,
-        "ds_profissao": "Estoquista",
-        "nr_cbo": "414115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 122,
-        "ds_profissao": "Expedidor",
-        "nr_cbo": "414215",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 123,
-        "ds_profissao": "Farmacêutico",
-        "nr_cbo": "223405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 124,
-        "ds_profissao": "Farmacêutico Industrial",
-        "nr_cbo": "223415",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 125,
-        "ds_profissao": "Faxineiro",
-        "nr_cbo": "514305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 126,
-        "ds_profissao": "Ferramenteiro",
-        "nr_cbo": "724205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 127,
-        "ds_profissao": "Figurinista",
-        "nr_cbo": "262810",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 128,
-        "ds_profissao": "Filósofo",
-        "nr_cbo": "251405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 129,
-        "ds_profissao": "Físico",
-        "nr_cbo": "213105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 130,
-        "ds_profissao": "Fisioterapeuta",
-        "nr_cbo": "223605",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 131,
-        "ds_profissao": "Floricultor",
-        "nr_cbo": "613205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 132,
-        "ds_profissao": "Fonoaudiólogo",
-        "nr_cbo": "223805",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 133,
-        "ds_profissao": "Fotógrafo",
-        "nr_cbo": "271105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 134,
-        "ds_profissao": "Fresador",
-        "nr_cbo": "721220",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 135,
-        "ds_profissao": "Funileiro",
-        "nr_cbo": "724315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 136,
-        "ds_profissao": "Garçom",
-        "nr_cbo": "513415",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 137,
-        "ds_profissao": "Geneticista",
-        "nr_cbo": "221105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 138,
-        "ds_profissao": "Geógrafo",
-        "nr_cbo": "251310",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 139,
-        "ds_profissao": "Geólogo",
-        "nr_cbo": "216105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 140,
-        "ds_profissao": "Gerente Comercial",
-        "nr_cbo": "142315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 141,
-        "ds_profissao": "Gerente de Banco",
-        "nr_cbo": "142110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 142,
-        "ds_profissao": "Gerente de Loja",
-        "nr_cbo": "142120",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 143,
-        "ds_profissao": "Gerente de Vendas",
-        "nr_cbo": "142320",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 144,
-        "ds_profissao": "Gesseiro",
-        "nr_cbo": "716510",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 145,
-        "ds_profissao": "Gestor de Pessoas",
-        "nr_cbo": "252405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 146,
-        "ds_profissao": "Gestor de Projetos",
-        "nr_cbo": "142520",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 147,
-        "ds_profissao": "Governanta",
-        "nr_cbo": "513305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 148,
-        "ds_profissao": "Guarda Municipal",
-        "nr_cbo": "517215",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 149,
-        "ds_profissao": "Guias de Turismo",
-        "nr_cbo": "511105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 150,
-        "ds_profissao": "Historiador",
-        "nr_cbo": "251125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 151,
-        "ds_profissao": "Hoteleiro",
-        "nr_cbo": "122505",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 152,
-        "ds_profissao": "Iluminador",
-        "nr_cbo": "374125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 153,
-        "ds_profissao": "Ilustrador",
-        "nr_cbo": "262410",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 154,
-        "ds_profissao": "Instrutor de Cursos",
-        "nr_cbo": "333115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 155,
-        "ds_profissao": "Intérprete",
-        "nr_cbo": "261410",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 156,
-        "ds_profissao": "Investigador",
-        "nr_cbo": "517225",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 157,
-        "ds_profissao": "Jardinheiro",
-        "nr_cbo": "622005",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 158,
-        "ds_profissao": "Jornalista",
-        "nr_cbo": "261305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 159,
-        "ds_profissao": "Juiz",
-        "nr_cbo": "241205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 160,
-        "ds_profissao": "Lavadeiro",
-        "nr_cbo": "516310",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 161,
-        "ds_profissao": "Leiloeiro",
-        "nr_cbo": "142205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 162,
-        "ds_profissao": "Locutor",
-        "nr_cbo": "391125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 163,
-        "ds_profissao": "Maître",
-        "nr_cbo": "513410",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 164,
-        "ds_profissao": "Manicure",
-        "nr_cbo": "514315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 165,
-        "ds_profissao": "Maquiador",
-        "nr_cbo": "377130",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 166,
-        "ds_profissao": "Marceneiro",
-        "nr_cbo": "771105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 167,
-        "ds_profissao": "Massoterapeuta",
-        "nr_cbo": "322115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 168,
-        "ds_profissao": "Matemático",
-        "nr_cbo": "213205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 169,
-        "ds_profissao": "Mecânico",
-        "nr_cbo": "913115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 170,
-        "ds_profissao": "Mecânico de Automóveis",
-        "nr_cbo": "914110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 171,
-        "ds_profissao": "Médico",
-        "nr_cbo": "223105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 172,
-        "ds_profissao": "Mestre de Obras",
-        "nr_cbo": "710105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 173,
-        "ds_profissao": "Metalúrgico",
-        "nr_cbo": "721215",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 174,
-        "ds_profissao": "Meteorologista",
-        "nr_cbo": "211115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 175,
-        "ds_profissao": "Mordomo",
-        "nr_cbo": "513215",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 176,
-        "ds_profissao": "Motoboy",
-        "nr_cbo": "519110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 177,
-        "ds_profissao": "Motorista",
-        "nr_cbo": "782305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 178,
-        "ds_profissao": "Motorista de Caminhão",
-        "nr_cbo": "782510",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 179,
-        "ds_profissao": "Motorista de Ônibus",
-        "nr_cbo": "782315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 180,
-        "ds_profissao": "Museólogo",
-        "nr_cbo": "261215",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 181,
-        "ds_profissao": "Músico",
-        "nr_cbo": "262605",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 182,
-        "ds_profissao": "Notário",
-        "nr_cbo": "142135",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 183,
-        "ds_profissao": "Nutricionista",
-        "nr_cbo": "223710",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 184,
-        "ds_profissao": "Obstetra",
-        "nr_cbo": "223115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 185,
-        "ds_profissao": "Oceanógrafo",
-        "nr_cbo": "223224",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 186,
-        "ds_profissao": "Oficial de Justiça",
-        "nr_cbo": "242225",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 187,
-        "ds_profissao": "Operador de Caixa",
-        "nr_cbo": "421105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 188,
-        "ds_profissao": "Operador de Caldeira",
-        "nr_cbo": "862120",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 189,
-        "ds_profissao": "Operador de Colheitadeira",
-        "nr_cbo": "632125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 190,
-        "ds_profissao": "Operador de Empilhadeira",
-        "nr_cbo": "782210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 191,
-        "ds_profissao": "Operador de Máquinas",
-        "nr_cbo": "841420",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 192,
-        "ds_profissao": "Operador de Produção",
-        "nr_cbo": "784205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 193,
-        "ds_profissao": "Operador de Retroescavadeira",
-        "nr_cbo": "715140",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 194,
-        "ds_profissao": "Organizador de Eventos",
-        "nr_cbo": "354820",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 195,
-        "ds_profissao": "Orientador Educacional",
-        "nr_cbo": "239410",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 196,
-        "ds_profissao": "Padeiro",
-        "nr_cbo": "848305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 197,
-        "ds_profissao": "Paleontólogo",
-        "nr_cbo": "211210",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 198,
-        "ds_profissao": "Passadeira",
-        "nr_cbo": "516325",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 199,
-        "ds_profissao": "Pedagogo",
-        "nr_cbo": "239405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 200,
-        "ds_profissao": "Pedicure",
-        "nr_cbo": "514315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 201,
-        "ds_profissao": "Pedreiro",
-        "nr_cbo": "715105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 202,
-        "ds_profissao": "Percussionista",
-        "nr_cbo": "276320",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 203,
-        "ds_profissao": "Perito Criminal",
-        "nr_cbo": "212430",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 204,
-        "ds_profissao": "Personal Trainer",
-        "nr_cbo": "224140",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 205,
-        "ds_profissao": "Pescador",
-        "nr_cbo": "632105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 206,
-        "ds_profissao": "Pesquisador",
-        "nr_cbo": "203005",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 207,
-        "ds_profissao": "Piloto de Aeronaves",
-        "nr_cbo": "312205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 208,
-        "ds_profissao": "Pintor",
-        "nr_cbo": "723105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 209,
-        "ds_profissao": "Pintor Predial",
-        "nr_cbo": "716610",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 210,
-        "ds_profissao": "Poeta",
-        "nr_cbo": "261425",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 211,
-        "ds_profissao": "Porteiro",
-        "nr_cbo": "517205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 212,
-        "ds_profissao": "Procurador",
-        "nr_cbo": "241115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 213,
-        "ds_profissao": "Produtor de Eventos",
-        "nr_cbo": "354820",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 214,
-        "ds_profissao": "Produtor Musical",
-        "nr_cbo": "376315",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 215,
-        "ds_profissao": "Professor",
-        "nr_cbo": "231205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 216,
-        "ds_profissao": "Professor de Educação Física",
-        "nr_cbo": "224105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 217,
-        "ds_profissao": "Professor de Idiomas",
-        "nr_cbo": "232125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 218,
-        "ds_profissao": "Professor de Música",
-        "nr_cbo": "233225",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 219,
-        "ds_profissao": "Professor Universitário",
-        "nr_cbo": "231305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 220,
-        "ds_profissao": "Programador",
-        "nr_cbo": "212420",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 221,
-        "ds_profissao": "Promotor de Justiça",
-        "nr_cbo": "241305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 222,
-        "ds_profissao": "Promotor de Vendas",
-        "nr_cbo": "521130",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 223,
-        "ds_profissao": "Psicólogo",
-        "nr_cbo": "251505",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 224,
-        "ds_profissao": "Publicitário",
-        "nr_cbo": "252305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 225,
-        "ds_profissao": "Químico",
-        "nr_cbo": "213405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 226,
-        "ds_profissao": "Químico Industrial",
-        "nr_cbo": "213215",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 227,
-        "ds_profissao": "Quiropraxista",
-        "nr_cbo": "223915",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 228,
-        "ds_profissao": "Radiologista",
-        "nr_cbo": "324110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 229,
-        "ds_profissao": "Recepcionista",
-        "nr_cbo": "422105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 230,
-        "ds_profissao": "Recepcionista de Hotel",
-        "nr_cbo": "422110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 231,
-        "ds_profissao": "Redator",
-        "nr_cbo": "261130",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 232,
-        "ds_profissao": "Registrador",
-        "nr_cbo": "142135",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 233,
-        "ds_profissao": "Repórter",
-        "nr_cbo": "261125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 234,
-        "ds_profissao": "Representante Comercial",
-        "nr_cbo": "354205",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 235,
-        "ds_profissao": "Revisor de Textos",
-        "nr_cbo": "261425",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 236,
-        "ds_profissao": "Secretário Executivo",
-        "nr_cbo": "252320",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 237,
-        "ds_profissao": "Segurança Particular",
-        "nr_cbo": "517330",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 238,
-        "ds_profissao": "Serralheiro",
-        "nr_cbo": "724440",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 239,
-        "ds_profissao": "Servente de Obras",
-        "nr_cbo": "717005",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 240,
-        "ds_profissao": "Sociólogo",
-        "nr_cbo": "251120",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 241,
-        "ds_profissao": "Soldador",
-        "nr_cbo": "723305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 242,
-        "ds_profissao": "Sommelier",
-        "nr_cbo": "513440",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 243,
-        "ds_profissao": "Sonoplasta",
-        "nr_cbo": "374140",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 244,
-        "ds_profissao": "Supervisor de Ensino",
-        "nr_cbo": "239415",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 245,
-        "ds_profissao": "Suporte Técnico",
-        "nr_cbo": "317105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 246,
-        "ds_profissao": "Tabelião",
-        "nr_cbo": "142130",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 247,
-        "ds_profissao": "Tatuador",
-        "nr_cbo": "516810",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 248,
-        "ds_profissao": "Taxista",
-        "nr_cbo": "782310",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 249,
-        "ds_profissao": "Técnico de Enfermagem",
-        "nr_cbo": "322230",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 250,
-        "ds_profissao": "Técnico de Informática",
-        "nr_cbo": "317110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 251,
-        "ds_profissao": "Técnico de Manutenção",
-        "nr_cbo": "911105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 252,
-        "ds_profissao": "Técnico de Refrigeração",
-        "nr_cbo": "911305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 253,
-        "ds_profissao": "Técnico em Logística",
-        "nr_cbo": "351115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 254,
-        "ds_profissao": "Técnico em Segurança do Trabalho",
-        "nr_cbo": "351605",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 255,
-        "ds_profissao": "Teleoperador",
-        "nr_cbo": "422305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 256,
-        "ds_profissao": "Telhadista",
-        "nr_cbo": "715525",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 257,
-        "ds_profissao": "Terapeuta Ocupacional",
-        "nr_cbo": "223905",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 258,
-        "ds_profissao": "Tesoureiro",
-        "nr_cbo": "413115",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 259,
-        "ds_profissao": "Testador de Software",
-        "nr_cbo": "317110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 260,
-        "ds_profissao": "Topógrafo",
-        "nr_cbo": "312405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 261,
-        "ds_profissao": "Torneiro Mecânico",
-        "nr_cbo": "721105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 262,
-        "ds_profissao": "Tradutor",
-        "nr_cbo": "261405",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 263,
-        "ds_profissao": "Tratorista",
-        "nr_cbo": "632125",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 264,
-        "ds_profissao": "Turismólogo",
-        "nr_cbo": "122520",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 265,
-        "ds_profissao": "Urbanista",
-        "nr_cbo": "214105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 266,
-        "ds_profissao": "UX Designer",
-        "nr_cbo": "262410",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 267,
-        "ds_profissao": "Vendedor",
-        "nr_cbo": "521105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 268,
-        "ds_profissao": "Vendedor Externo",
-        "nr_cbo": "521110",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 269,
-        "ds_profissao": "Vendedor Interno",
-        "nr_cbo": "521105",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 270,
-        "ds_profissao": "Veterinário",
-        "nr_cbo": "223305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 271,
-        "ds_profissao": "Vidraceiro",
-        "nr_cbo": "715535",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 272,
-        "ds_profissao": "Vigilante",
-        "nr_cbo": "517305",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 273,
-        "ds_profissao": "Web Designer",
-        "nr_cbo": "317120",
-        "ie_status": "A"
-      },
-      {
-        "nr_sequencia": 274,
-        "ds_profissao": "Zelador",
-        "nr_cbo": "514105",
-        "ie_status": "A"
-      }
-    ]
-  }
+ "descricao": "Cadastros Gerais que já vêm com o sistema (npm run seed). Cada tabela é semeada só se estiver vazia; o nr_sequencia é o do arquivo. Cargo, Órgão emissor, Marca, Combustível e Tipo de papel em ordem alfabética; Formato do papel em milímetros.",
+ "colecoes": {
+  "cargo": [
+   {
+    "nr_sequencia": 1,
+    "ds_cargo": "Administrador(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_cargo": "Agente de Organização Escolar",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_cargo": "Almoxarife",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_cargo": "Analista Administrativo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_cargo": "Analista de Marketing",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_cargo": "Analista de Recursos Humanos",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_cargo": "Analista de Sistemas",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_cargo": "Analista de Suporte",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_cargo": "Analista de TI",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_cargo": "Analista Financeiro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_cargo": "Aprendiz",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "ds_cargo": "Assessor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "ds_cargo": "Assistente Administrativo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "ds_cargo": "Assistente de Coordenação",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "ds_cargo": "Assistente de Recursos Humanos",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "ds_cargo": "Assistente de TI",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "ds_cargo": "Assistente Financeiro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "ds_cargo": "Assistente Social",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 19,
+    "ds_cargo": "Atendente",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 20,
+    "ds_cargo": "Auxiliar Administrativo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 21,
+    "ds_cargo": "Auxiliar de Biblioteca",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 22,
+    "ds_cargo": "Auxiliar de Classe",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 23,
+    "ds_cargo": "Auxiliar de Cozinha",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 24,
+    "ds_cargo": "Auxiliar de Desenvolvimento Infantil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 25,
+    "ds_cargo": "Auxiliar de Manutenção",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 26,
+    "ds_cargo": "Auxiliar de Recursos Humanos",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 27,
+    "ds_cargo": "Auxiliar de Secretaria",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 28,
+    "ds_cargo": "Auxiliar de Serviços Gerais",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 29,
+    "ds_cargo": "Auxiliar de TI",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 30,
+    "ds_cargo": "Auxiliar Financeiro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 31,
+    "ds_cargo": "Bibliotecário(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 32,
+    "ds_cargo": "Comprador(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 33,
+    "ds_cargo": "Consultor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 34,
+    "ds_cargo": "Consultor(a) Educacional",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 35,
+    "ds_cargo": "Contador(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 36,
+    "ds_cargo": "Controlador(a) de Acesso",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 37,
+    "ds_cargo": "Coordenador(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 38,
+    "ds_cargo": "Coordenador(a) Administrativo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 39,
+    "ds_cargo": "Coordenador(a) de Área",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 40,
+    "ds_cargo": "Coordenador(a) de Curso",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 41,
+    "ds_cargo": "Coordenador(a) de Educação Infantil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 42,
+    "ds_cargo": "Coordenador(a) de Ensino Fundamental",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 43,
+    "ds_cargo": "Coordenador(a) de Ensino Médio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 44,
+    "ds_cargo": "Coordenador(a) de TI",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 45,
+    "ds_cargo": "Coordenador(a) Pedagógico(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 46,
+    "ds_cargo": "Copeiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 47,
+    "ds_cargo": "Cozinheiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 48,
+    "ds_cargo": "Cuidador(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 49,
+    "ds_cargo": "Desenvolvedor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 50,
+    "ds_cargo": "Designer",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 51,
+    "ds_cargo": "Diretor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 52,
+    "ds_cargo": "Diretor(a) Administrativo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 53,
+    "ds_cargo": "Diretor(a) Geral",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 54,
+    "ds_cargo": "Diretor(a) Pedagógico(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 55,
+    "ds_cargo": "Eletricista",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 56,
+    "ds_cargo": "Encanador(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 57,
+    "ds_cargo": "Enfermeiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 58,
+    "ds_cargo": "Estagiário(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 59,
+    "ds_cargo": "Faxineiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 60,
+    "ds_cargo": "Fonoaudiólogo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 61,
+    "ds_cargo": "Gerente Administrativo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 62,
+    "ds_cargo": "Gerente Financeiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 63,
+    "ds_cargo": "Inspetor(a) de Alunos",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 64,
+    "ds_cargo": "Intérprete de Libras",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 65,
+    "ds_cargo": "Jardineiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 66,
+    "ds_cargo": "Lavadeiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 67,
+    "ds_cargo": "Ledor(a) e Transcritor(a) de Braille",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 68,
+    "ds_cargo": "Mantenedor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 69,
+    "ds_cargo": "Marceneiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 70,
+    "ds_cargo": "Mediador(a) Escolar",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 71,
+    "ds_cargo": "Merendeiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 72,
+    "ds_cargo": "Monitor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 73,
+    "ds_cargo": "Monitor(a) de Transporte Escolar",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 74,
+    "ds_cargo": "Motorista",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 75,
+    "ds_cargo": "Nutricionista",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 76,
+    "ds_cargo": "Orientador(a) Educacional",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 77,
+    "ds_cargo": "Ouvidor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 78,
+    "ds_cargo": "Pedagogo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 79,
+    "ds_cargo": "Pedreiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 80,
+    "ds_cargo": "Pintor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 81,
+    "ds_cargo": "Porteiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 82,
+    "ds_cargo": "Pró-reitor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 83,
+    "ds_cargo": "Professor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 84,
+    "ds_cargo": "Professor(a) Auxiliar",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 85,
+    "ds_cargo": "Professor(a) de Apoio (AEE)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 86,
+    "ds_cargo": "Professor(a) de Artes",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 87,
+    "ds_cargo": "Professor(a) de Educação Física",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 88,
+    "ds_cargo": "Professor(a) de Educação Infantil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 89,
+    "ds_cargo": "Professor(a) de Ensino Fundamental I",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 90,
+    "ds_cargo": "Professor(a) de Ensino Fundamental II",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 91,
+    "ds_cargo": "Professor(a) de Ensino Médio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 92,
+    "ds_cargo": "Professor(a) de Línguas",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 93,
+    "ds_cargo": "Professor(a) de Música",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 94,
+    "ds_cargo": "Professor(a) do Ensino Superior",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 95,
+    "ds_cargo": "Professor(a) Substituto(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 96,
+    "ds_cargo": "Professor(a) Tutor(a) EAD",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 97,
+    "ds_cargo": "Psicólogo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 98,
+    "ds_cargo": "Psicopedagogo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 99,
+    "ds_cargo": "Recepcionista",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 100,
+    "ds_cargo": "Reitor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 101,
+    "ds_cargo": "Secretário(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 102,
+    "ds_cargo": "Secretário(a) Escolar",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 103,
+    "ds_cargo": "Supervisor(a) Escolar",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 104,
+    "ds_cargo": "Técnico(a) de Enfermagem",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 105,
+    "ds_cargo": "Técnico(a) de Laboratório",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 106,
+    "ds_cargo": "Técnico(a) de Manutenção",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 107,
+    "ds_cargo": "Técnico(a) de TI",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 108,
+    "ds_cargo": "Telefonista",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 109,
+    "ds_cargo": "Tesoureiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 110,
+    "ds_cargo": "Vice-diretor(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 111,
+    "ds_cargo": "Vigia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 112,
+    "ds_cargo": "Vigilante",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 113,
+    "ds_cargo": "Zelador(a)",
+    "ie_status": "A"
+   }
+  ],
+  "combustivel": [
+   {
+    "nr_sequencia": 1,
+    "ds_combustivel": "Biodiesel",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_combustivel": "Diesel",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_combustivel": "Diesel S10",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_combustivel": "Elétrico",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_combustivel": "Etanol",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_combustivel": "Flex (Gasolina/Etanol)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_combustivel": "Gás Liquefeito de Petróleo (GLP)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_combustivel": "Gás Natural Veicular (GNV)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_combustivel": "Gasolina",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_combustivel": "Gasolina Aditivada",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_combustivel": "Híbrido",
+    "ie_status": "A"
+   }
+  ],
+  "cor_raca": [
+   {
+    "nr_sequencia": 1,
+    "ds_cor_raca": "Amarela",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_cor_raca": "Branca",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_cor_raca": "Indígena",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_cor_raca": "Parda",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_cor_raca": "Preta",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_cor_raca": "Não declarada",
+    "ie_status": "A"
+   }
+  ],
+  "estado_civil": [
+   {
+    "nr_sequencia": 1,
+    "ds_estado_civil": "Casado(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_estado_civil": "Divorciado(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_estado_civil": "Separado(a) judicialmente",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_estado_civil": "Solteiro(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_estado_civil": "União estável",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_estado_civil": "Viúvo(a)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_estado_civil": "Outro",
+    "ie_status": "A"
+   }
+  ],
+  "formato_papel": [
+   {
+    "nr_sequencia": 1,
+    "ds_formato_papel": "A1",
+    "ie_status": "A",
+    "qt_largura": 594,
+    "qt_altura": 841
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_formato_papel": "A2",
+    "ie_status": "A",
+    "qt_largura": 420,
+    "qt_altura": 594
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_formato_papel": "A3",
+    "ie_status": "A",
+    "qt_largura": 297,
+    "qt_altura": 420
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_formato_papel": "A4",
+    "ie_status": "A",
+    "qt_largura": 210,
+    "qt_altura": 297
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_formato_papel": "A5",
+    "ie_status": "A",
+    "qt_largura": 148,
+    "qt_altura": 210
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_formato_papel": "A6",
+    "ie_status": "A",
+    "qt_largura": 105,
+    "qt_altura": 148
+   }
+  ],
+  "grau_parentesco": [
+   {
+    "nr_sequencia": 1,
+    "ds_grau_parentesco": "Avó",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_grau_parentesco": "Avô",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_grau_parentesco": "Bisavó",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_grau_parentesco": "Bisavô",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_grau_parentesco": "Companheira",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_grau_parentesco": "Companheiro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_grau_parentesco": "Cônjuge",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_grau_parentesco": "Cunhada",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_grau_parentesco": "Cunhado",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_grau_parentesco": "Curador",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_grau_parentesco": "Curadora",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "ds_grau_parentesco": "Enteada",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "ds_grau_parentesco": "Enteado",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "ds_grau_parentesco": "Família acolhedora",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "ds_grau_parentesco": "Filha",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "ds_grau_parentesco": "Filho",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "ds_grau_parentesco": "Guardiã",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "ds_grau_parentesco": "Guardião",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 19,
+    "ds_grau_parentesco": "Instituição de acolhimento",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 20,
+    "ds_grau_parentesco": "Irmã",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 21,
+    "ds_grau_parentesco": "Irmão",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 22,
+    "ds_grau_parentesco": "Madrasta",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 23,
+    "ds_grau_parentesco": "Madrinha",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 24,
+    "ds_grau_parentesco": "Mãe",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 25,
+    "ds_grau_parentesco": "Mãe adotiva",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 26,
+    "ds_grau_parentesco": "Meia-irmã",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 27,
+    "ds_grau_parentesco": "Meio-irmão",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 28,
+    "ds_grau_parentesco": "Padrasto",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 29,
+    "ds_grau_parentesco": "Padrinho",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 30,
+    "ds_grau_parentesco": "Pai",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 31,
+    "ds_grau_parentesco": "Pai adotivo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 32,
+    "ds_grau_parentesco": "Prima",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 33,
+    "ds_grau_parentesco": "Primo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 34,
+    "ds_grau_parentesco": "Responsável financeiro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 35,
+    "ds_grau_parentesco": "Responsável legal",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 36,
+    "ds_grau_parentesco": "Sobrinha",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 37,
+    "ds_grau_parentesco": "Sobrinho",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 38,
+    "ds_grau_parentesco": "Tia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 39,
+    "ds_grau_parentesco": "Tia-avó",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 40,
+    "ds_grau_parentesco": "Tio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 41,
+    "ds_grau_parentesco": "Tio-avô",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 42,
+    "ds_grau_parentesco": "Tutor",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 43,
+    "ds_grau_parentesco": "Tutora",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 44,
+    "ds_grau_parentesco": "Outro",
+    "ie_status": "A"
+   }
+  ],
+  "logradouro": [
+   {
+    "nr_sequencia": 1,
+    "sg_logradouro": "AL",
+    "ds_logradouro": "Alameda",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "sg_logradouro": "AV",
+    "ds_logradouro": "Avenida",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "sg_logradouro": "BC",
+    "ds_logradouro": "Beco",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "sg_logradouro": "BLV",
+    "ds_logradouro": "Boulevard",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "sg_logradouro": "CAM",
+    "ds_logradouro": "Caminho",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "sg_logradouro": "CH",
+    "ds_logradouro": "Chácara",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "sg_logradouro": "COL",
+    "ds_logradouro": "Colônia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "sg_logradouro": "COND",
+    "ds_logradouro": "Condomínio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "sg_logradouro": "CJ",
+    "ds_logradouro": "Conjunto",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "sg_logradouro": "DT",
+    "ds_logradouro": "Distrito",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "sg_logradouro": "ESPL",
+    "ds_logradouro": "Esplanada",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "sg_logradouro": "ET",
+    "ds_logradouro": "Estação",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "sg_logradouro": "EST",
+    "ds_logradouro": "Estrada",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "sg_logradouro": "FAZ",
+    "ds_logradouro": "Fazenda",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "sg_logradouro": "FLR",
+    "ds_logradouro": "Floresta",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "sg_logradouro": "GAL",
+    "ds_logradouro": "Galeria",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "sg_logradouro": "JD",
+    "ds_logradouro": "Jardim",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "sg_logradouro": "LD",
+    "ds_logradouro": "Ladeira",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 19,
+    "sg_logradouro": "LGO",
+    "ds_logradouro": "Largo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 20,
+    "sg_logradouro": "LOT",
+    "ds_logradouro": "Loteamento",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 21,
+    "sg_logradouro": "MOR",
+    "ds_logradouro": "Morro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 22,
+    "sg_logradouro": "NCL",
+    "ds_logradouro": "Núcleo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 23,
+    "sg_logradouro": "PQ",
+    "ds_logradouro": "Parque",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 24,
+    "sg_logradouro": "PSG",
+    "ds_logradouro": "Passagem",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 25,
+    "sg_logradouro": "PS",
+    "ds_logradouro": "Passarela",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 26,
+    "sg_logradouro": "PTO",
+    "ds_logradouro": "Pátio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 27,
+    "sg_logradouro": "PC",
+    "ds_logradouro": "Praça",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 28,
+    "sg_logradouro": "PR",
+    "ds_logradouro": "Praia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 29,
+    "sg_logradouro": "PROL",
+    "ds_logradouro": "Prolongamento",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 30,
+    "sg_logradouro": "QD",
+    "ds_logradouro": "Quadra",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 31,
+    "sg_logradouro": "QT",
+    "ds_logradouro": "Quinta",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 32,
+    "sg_logradouro": "RCN",
+    "ds_logradouro": "Recanto",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 33,
+    "sg_logradouro": "ROD",
+    "ds_logradouro": "Rodovia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 34,
+    "sg_logradouro": "R",
+    "ds_logradouro": "Rua",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 35,
+    "sg_logradouro": "SVD",
+    "ds_logradouro": "Servidão",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 36,
+    "sg_logradouro": "ST",
+    "ds_logradouro": "Sítio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 37,
+    "sg_logradouro": "TV",
+    "ds_logradouro": "Travessa",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 38,
+    "sg_logradouro": "TR",
+    "ds_logradouro": "Trecho",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 39,
+    "sg_logradouro": "TRV",
+    "ds_logradouro": "Trevo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 40,
+    "sg_logradouro": "VLE",
+    "ds_logradouro": "Vale",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 41,
+    "sg_logradouro": "VR",
+    "ds_logradouro": "Vereda",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 42,
+    "sg_logradouro": "VIA",
+    "ds_logradouro": "Via",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 43,
+    "sg_logradouro": "VLA",
+    "ds_logradouro": "Viela",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 44,
+    "sg_logradouro": "VL",
+    "ds_logradouro": "Vila",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 45,
+    "sg_logradouro": "ZZ",
+    "ds_logradouro": "Zigue-zague",
+    "ie_status": "A"
+   }
+  ],
+  "marca": [
+   {
+    "nr_sequencia": 1,
+    "ds_marca": "3M",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_marca": "Acer",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_marca": "Amanco",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_marca": "AMD",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_marca": "AOC",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_marca": "APC",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_marca": "Apple",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_marca": "Arno",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_marca": "Aruba",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_marca": "Asus",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_marca": "Atlas Schindler",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "ds_marca": "Bematech",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "ds_marca": "BenQ",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "ds_marca": "Black+Decker",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "ds_marca": "Bosch",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "ds_marca": "Bose",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "ds_marca": "Brastemp",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "ds_marca": "Britânia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 19,
+    "ds_marca": "Brother",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 20,
+    "ds_marca": "C3Tech",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 21,
+    "ds_marca": "Canon",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 22,
+    "ds_marca": "Carrier",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 23,
+    "ds_marca": "Cisco",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 24,
+    "ds_marca": "Consul",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 25,
+    "ds_marca": "Corsair",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 26,
+    "ds_marca": "D-Link",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 27,
+    "ds_marca": "Daikin",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 28,
+    "ds_marca": "Deca",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 29,
+    "ds_marca": "Dell",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 30,
+    "ds_marca": "DeWalt",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 31,
+    "ds_marca": "Docol",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 32,
+    "ds_marca": "Electrolux",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 33,
+    "ds_marca": "Elgin",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 34,
+    "ds_marca": "Elgin Climatização",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 35,
+    "ds_marca": "Epson",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 36,
+    "ds_marca": "Fortinet",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 37,
+    "ds_marca": "Fujitsu",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 38,
+    "ds_marca": "Furukawa",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 39,
+    "ds_marca": "Gigabyte",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 40,
+    "ds_marca": "Gree",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 41,
+    "ds_marca": "Hikvision",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 42,
+    "ds_marca": "Hoopson",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 43,
+    "ds_marca": "HP",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 44,
+    "ds_marca": "Huawei",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 45,
+    "ds_marca": "Intel",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 46,
+    "ds_marca": "Intelbras",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 47,
+    "ds_marca": "JBL",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 48,
+    "ds_marca": "Kärcher",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 49,
+    "ds_marca": "Kingston",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 50,
+    "ds_marca": "Kyocera",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 51,
+    "ds_marca": "Lenovo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 52,
+    "ds_marca": "Lexmark",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 53,
+    "ds_marca": "LG",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 54,
+    "ds_marca": "LL Audio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 55,
+    "ds_marca": "Logitech",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 56,
+    "ds_marca": "Makita",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 57,
+    "ds_marca": "Mallory",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 58,
+    "ds_marca": "Mercusys",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 59,
+    "ds_marca": "MGS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 60,
+    "ds_marca": "Microsoft",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 61,
+    "ds_marca": "MikroTik",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 62,
+    "ds_marca": "Mondial",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 63,
+    "ds_marca": "Motorola",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 64,
+    "ds_marca": "MSI",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 65,
+    "ds_marca": "Multilaser",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 66,
+    "ds_marca": "NEC",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 67,
+    "ds_marca": "NHS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 68,
+    "ds_marca": "NVIDIA",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 69,
+    "ds_marca": "Optoma",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 70,
+    "ds_marca": "Otis",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 71,
+    "ds_marca": "Panasonic",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 72,
+    "ds_marca": "Philco",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 73,
+    "ds_marca": "Philips",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 74,
+    "ds_marca": "Pial Legrand",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 75,
+    "ds_marca": "Positivo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 76,
+    "ds_marca": "Ragtech",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 77,
+    "ds_marca": "Redragon",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 78,
+    "ds_marca": "Ricoh",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 79,
+    "ds_marca": "Samsung",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 80,
+    "ds_marca": "SanDisk",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 81,
+    "ds_marca": "Schneider Electric",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 82,
+    "ds_marca": "Seagate",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 83,
+    "ds_marca": "Sharp",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 84,
+    "ds_marca": "Shure",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 85,
+    "ds_marca": "Siemens",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 86,
+    "ds_marca": "Skil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 87,
+    "ds_marca": "SMS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 88,
+    "ds_marca": "Sony",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 89,
+    "ds_marca": "Springer Midea",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 90,
+    "ds_marca": "Staner",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 91,
+    "ds_marca": "Stanley",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 92,
+    "ds_marca": "Steck",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 93,
+    "ds_marca": "TCL",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 94,
+    "ds_marca": "Tigre",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 95,
+    "ds_marca": "TK Elevator",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 96,
+    "ds_marca": "TP-Link",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 97,
+    "ds_marca": "Tramontina",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 98,
+    "ds_marca": "Ubiquiti",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 99,
+    "ds_marca": "Vaio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 100,
+    "ds_marca": "Ventisol",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 101,
+    "ds_marca": "ViewSonic",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 102,
+    "ds_marca": "VOKAL",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 103,
+    "ds_marca": "Vonder",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 104,
+    "ds_marca": "WAP",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 105,
+    "ds_marca": "WEG",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 106,
+    "ds_marca": "Western Digital",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 107,
+    "ds_marca": "Xerox",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 108,
+    "ds_marca": "Xiaomi",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 109,
+    "ds_marca": "Yamaha",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 110,
+    "ds_marca": "Zebra",
+    "ie_status": "A"
+   }
+  ],
+  "modalidade_ensino": [
+   {
+    "nr_sequencia": 1,
+    "ds_modalidade_ensino": "EAD",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_modalidade_ensino": "Híbrido",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_modalidade_ensino": "Presencial",
+    "ie_status": "A"
+   }
+  ],
+  "orgao_emissor": [
+   {
+    "nr_sequencia": 1,
+    "sg_orgao_emissor": "CART",
+    "ds_orgao_emissor": "Cartório",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "sg_orgao_emissor": "RCPN",
+    "ds_orgao_emissor": "Cartório de Registro Civil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "sg_orgao_emissor": "CRA",
+    "ds_orgao_emissor": "Conselho Regional de Administração",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "sg_orgao_emissor": "CRB",
+    "ds_orgao_emissor": "Conselho Regional de Biblioteconomia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "sg_orgao_emissor": "CRBio",
+    "ds_orgao_emissor": "Conselho Regional de Biologia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "sg_orgao_emissor": "CRC",
+    "ds_orgao_emissor": "Conselho Regional de Contabilidade",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "sg_orgao_emissor": "CRECI",
+    "ds_orgao_emissor": "Conselho Regional de Corretores de Imóveis",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "sg_orgao_emissor": "CRE",
+    "ds_orgao_emissor": "Conselho Regional de Economia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "sg_orgao_emissor": "CREF",
+    "ds_orgao_emissor": "Conselho Regional de Educação Física",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "sg_orgao_emissor": "COREN",
+    "ds_orgao_emissor": "Conselho Regional de Enfermagem",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "sg_orgao_emissor": "CREA",
+    "ds_orgao_emissor": "Conselho Regional de Engenharia e Agronomia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "sg_orgao_emissor": "CRF",
+    "ds_orgao_emissor": "Conselho Regional de Farmácia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "sg_orgao_emissor": "CREFITO",
+    "ds_orgao_emissor": "Conselho Regional de Fisioterapia e Terapia Ocupacional",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "sg_orgao_emissor": "CRM",
+    "ds_orgao_emissor": "Conselho Regional de Medicina",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "sg_orgao_emissor": "CRMV",
+    "ds_orgao_emissor": "Conselho Regional de Medicina Veterinária",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "sg_orgao_emissor": "CRN",
+    "ds_orgao_emissor": "Conselho Regional de Nutrição",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "sg_orgao_emissor": "CRO",
+    "ds_orgao_emissor": "Conselho Regional de Odontologia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "sg_orgao_emissor": "CRP",
+    "ds_orgao_emissor": "Conselho Regional de Psicologia",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 19,
+    "sg_orgao_emissor": "CRQ",
+    "ds_orgao_emissor": "Conselho Regional de Química",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 20,
+    "sg_orgao_emissor": "CRESS",
+    "ds_orgao_emissor": "Conselho Regional de Serviço Social",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 21,
+    "sg_orgao_emissor": "CGJ",
+    "ds_orgao_emissor": "Corregedoria Geral da Justiça",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 22,
+    "sg_orgao_emissor": "DPF",
+    "ds_orgao_emissor": "Departamento de Polícia Federal",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 23,
+    "sg_orgao_emissor": "DETRAN",
+    "ds_orgao_emissor": "Departamento Estadual de Trânsito",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 24,
+    "sg_orgao_emissor": "DIC",
+    "ds_orgao_emissor": "Divisão de Identificação Civil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 25,
+    "sg_orgao_emissor": "EB",
+    "ds_orgao_emissor": "Exército Brasileiro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 26,
+    "sg_orgao_emissor": "FAB",
+    "ds_orgao_emissor": "Força Aérea Brasileira",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 27,
+    "sg_orgao_emissor": "II",
+    "ds_orgao_emissor": "Instituto de Identificação do Estado",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 28,
+    "sg_orgao_emissor": "IPF",
+    "ds_orgao_emissor": "Instituto de Polícia Federal",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 29,
+    "sg_orgao_emissor": "IFP",
+    "ds_orgao_emissor": "Instituto Félix Pacheco",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 30,
+    "sg_orgao_emissor": "MB",
+    "ds_orgao_emissor": "Marinha do Brasil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 31,
+    "sg_orgao_emissor": "MJ",
+    "ds_orgao_emissor": "Ministério da Justiça",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 32,
+    "sg_orgao_emissor": "MRE",
+    "ds_orgao_emissor": "Ministério das Relações Exteriores",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 33,
+    "sg_orgao_emissor": "MTE",
+    "ds_orgao_emissor": "Ministério do Trabalho e Emprego",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 34,
+    "sg_orgao_emissor": "OAB",
+    "ds_orgao_emissor": "Ordem dos Advogados do Brasil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 35,
+    "sg_orgao_emissor": "PC",
+    "ds_orgao_emissor": "Polícia Civil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 36,
+    "sg_orgao_emissor": "PF",
+    "ds_orgao_emissor": "Polícia Federal",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 37,
+    "sg_orgao_emissor": "PM",
+    "ds_orgao_emissor": "Polícia Militar",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 38,
+    "sg_orgao_emissor": "PRF",
+    "ds_orgao_emissor": "Polícia Rodoviária Federal",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 39,
+    "sg_orgao_emissor": "SRF",
+    "ds_orgao_emissor": "Secretaria da Receita Federal",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 40,
+    "sg_orgao_emissor": "SDS",
+    "ds_orgao_emissor": "Secretaria de Defesa Social",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 41,
+    "sg_orgao_emissor": "SESDEC",
+    "ds_orgao_emissor": "Secretaria de Estado de Segurança e Defesa Civil",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 42,
+    "sg_orgao_emissor": "SESP",
+    "ds_orgao_emissor": "Secretaria de Estado de Segurança Pública",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 43,
+    "sg_orgao_emissor": "SEGUP",
+    "ds_orgao_emissor": "Secretaria de Estado de Segurança Pública e Defesa Social",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 44,
+    "sg_orgao_emissor": "SJCDH",
+    "ds_orgao_emissor": "Secretaria de Justiça, Cidadania e Direitos Humanos",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 45,
+    "sg_orgao_emissor": "SSI",
+    "ds_orgao_emissor": "Secretaria de Segurança Interna",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 46,
+    "sg_orgao_emissor": "SSP",
+    "ds_orgao_emissor": "Secretaria de Segurança Pública",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 47,
+    "sg_orgao_emissor": "SSPDS",
+    "ds_orgao_emissor": "Secretaria de Segurança Pública e Defesa Social",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 48,
+    "sg_orgao_emissor": "VRP",
+    "ds_orgao_emissor": "Vara de Registros Públicos",
+    "ie_status": "A"
+   }
+  ],
+  "profissao": [
+   {
+    "nr_sequencia": 1,
+    "ds_profissao": "Açougueiro",
+    "nr_cbo": "516305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_profissao": "Acupunturista",
+    "nr_cbo": "223910",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_profissao": "Administrador",
+    "nr_cbo": "252105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_profissao": "Administrador de Banco de Dados",
+    "nr_cbo": "212305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_profissao": "Administrador de Redes",
+    "nr_cbo": "212310",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_profissao": "Advogado",
+    "nr_cbo": "241005",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_profissao": "Agente Comunitário de Saúde",
+    "nr_cbo": "515105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_profissao": "Agente de Trânsito",
+    "nr_cbo": "517220",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_profissao": "Agricultor",
+    "nr_cbo": "621005",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_profissao": "Agropecuarista",
+    "nr_cbo": "611005",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_profissao": "Almoxarife",
+    "nr_cbo": "414105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "ds_profissao": "Analista de Compras",
+    "nr_cbo": "354205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "ds_profissao": "Analista de Crédito",
+    "nr_cbo": "252525",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "ds_profissao": "Analista de Infraestrutura",
+    "nr_cbo": "317210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "ds_profissao": "Analista de Logística",
+    "nr_cbo": "342125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "ds_profissao": "Analista de Marketing",
+    "nr_cbo": "253115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "ds_profissao": "Analista de Qualidade",
+    "nr_cbo": "351105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "ds_profissao": "Analista de Recursos Humanos",
+    "nr_cbo": "252405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 19,
+    "ds_profissao": "Analista de Sistemas",
+    "nr_cbo": "212405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 20,
+    "ds_profissao": "Analista Financeiro",
+    "nr_cbo": "252545",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 21,
+    "ds_profissao": "Antropólogo",
+    "nr_cbo": "251315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 22,
+    "ds_profissao": "Apresentador",
+    "nr_cbo": "261310",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 23,
+    "ds_profissao": "Arqueólogo",
+    "nr_cbo": "251305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 24,
+    "ds_profissao": "Arquiteto",
+    "nr_cbo": "214105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 25,
+    "ds_profissao": "Arquivista",
+    "nr_cbo": "261210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 26,
+    "ds_profissao": "Artesão",
+    "nr_cbo": "376105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 27,
+    "ds_profissao": "Artista Plástico",
+    "nr_cbo": "262205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 28,
+    "ds_profissao": "Assistente Administrativo",
+    "nr_cbo": "411005",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 29,
+    "ds_profissao": "Astrólogo",
+    "nr_cbo": "516705",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 30,
+    "ds_profissao": "Astrônomo",
+    "nr_cbo": "211105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 31,
+    "ds_profissao": "Atendente",
+    "nr_cbo": "422125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 32,
+    "ds_profissao": "Ator",
+    "nr_cbo": "262805",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 33,
+    "ds_profissao": "Atriz",
+    "nr_cbo": "262805",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 34,
+    "ds_profissao": "Atuário",
+    "nr_cbo": "253105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 35,
+    "ds_profissao": "Auditor",
+    "nr_cbo": "252210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 36,
+    "ds_profissao": "Auxiliar Administrativo",
+    "nr_cbo": "411010",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 37,
+    "ds_profissao": "Auxiliar de Cozinha",
+    "nr_cbo": "513210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 38,
+    "ds_profissao": "Auxiliar de Enfermagem",
+    "nr_cbo": "322225",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 39,
+    "ds_profissao": "Azulejista",
+    "nr_cbo": "715505",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 40,
+    "ds_profissao": "Barbeiro",
+    "nr_cbo": "516110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 41,
+    "ds_profissao": "Barista",
+    "nr_cbo": "513425",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 42,
+    "ds_profissao": "Barman",
+    "nr_cbo": "513405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 43,
+    "ds_profissao": "Bibliotecário",
+    "nr_cbo": "261205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 44,
+    "ds_profissao": "Biólogo",
+    "nr_cbo": "221105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 45,
+    "ds_profissao": "Biomédica",
+    "nr_cbo": "221205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 46,
+    "ds_profissao": "Biomédico",
+    "nr_cbo": "221205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 47,
+    "ds_profissao": "Bombeiro Civil",
+    "nr_cbo": "517110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 48,
+    "ds_profissao": "Bombeiro Hidráulico",
+    "nr_cbo": "715210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 49,
+    "ds_profissao": "Cabeleireiro",
+    "nr_cbo": "516105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 50,
+    "ds_profissao": "Caixa",
+    "nr_cbo": "421105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 51,
+    "ds_profissao": "Caixa Bancário",
+    "nr_cbo": "421125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 52,
+    "ds_profissao": "Camareira",
+    "nr_cbo": "513315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 53,
+    "ds_profissao": "Cantor",
+    "nr_cbo": "262610",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 54,
+    "ds_profissao": "Carpinteiro",
+    "nr_cbo": "771110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 55,
+    "ds_profissao": "Carregador",
+    "nr_cbo": "783225",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 56,
+    "ds_profissao": "Cartunista",
+    "nr_cbo": "262415",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 57,
+    "ds_profissao": "Cenógrafo",
+    "nr_cbo": "262805",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 58,
+    "ds_profissao": "Ceramista",
+    "nr_cbo": "752105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 59,
+    "ds_profissao": "Cerimonialista",
+    "nr_cbo": "354825",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 60,
+    "ds_profissao": "Chapeiro",
+    "nr_cbo": "513435",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 61,
+    "ds_profissao": "Churrasqueiro",
+    "nr_cbo": "513215",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 62,
+    "ds_profissao": "Cinegrafista",
+    "nr_cbo": "271110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 63,
+    "ds_profissao": "Comerciante",
+    "nr_cbo": "141410",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 64,
+    "ds_profissao": "Comissário de Bordo",
+    "nr_cbo": "312210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 65,
+    "ds_profissao": "Compositor",
+    "nr_cbo": "261510",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 66,
+    "ds_profissao": "Comprador",
+    "nr_cbo": "354210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 67,
+    "ds_profissao": "Confeiteiro",
+    "nr_cbo": "848310",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 68,
+    "ds_profissao": "Conferente",
+    "nr_cbo": "414205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 69,
+    "ds_profissao": "Consultor de Vendas",
+    "nr_cbo": "354145",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 70,
+    "ds_profissao": "Consultor Jurídico",
+    "nr_cbo": "241040",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 71,
+    "ds_profissao": "Contador",
+    "nr_cbo": "252205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 72,
+    "ds_profissao": "Controlador Interno",
+    "nr_cbo": "252220",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 73,
+    "ds_profissao": "Coordenador Pedagógico",
+    "nr_cbo": "239405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 74,
+    "ds_profissao": "Copeiro",
+    "nr_cbo": "513405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 75,
+    "ds_profissao": "Coreógrafo",
+    "nr_cbo": "262110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 76,
+    "ds_profissao": "Corretor de Imóveis",
+    "nr_cbo": "354105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 77,
+    "ds_profissao": "Corretor de Seguros",
+    "nr_cbo": "351720",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 78,
+    "ds_profissao": "Cozinheiro",
+    "nr_cbo": "513205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 79,
+    "ds_profissao": "Cuidador de Idosos",
+    "nr_cbo": "516210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 80,
+    "ds_profissao": "Dançarino",
+    "nr_cbo": "262105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 81,
+    "ds_profissao": "Defensor Público",
+    "nr_cbo": "241230",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 82,
+    "ds_profissao": "Delegado",
+    "nr_cbo": "242205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 83,
+    "ds_profissao": "Dentista",
+    "nr_cbo": "223205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 84,
+    "ds_profissao": "Depiladora",
+    "nr_cbo": "516805",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 85,
+    "ds_profissao": "Desenhista Técnico",
+    "nr_cbo": "318010",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 86,
+    "ds_profissao": "Desenvolvedor de Software",
+    "nr_cbo": "212405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 87,
+    "ds_profissao": "Desenvolvedor Mobile",
+    "nr_cbo": "317110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 88,
+    "ds_profissao": "Desenvolvedor Web",
+    "nr_cbo": "317105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 89,
+    "ds_profissao": "Designer Gráfico",
+    "nr_cbo": "262405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 90,
+    "ds_profissao": "Despachante",
+    "nr_cbo": "342205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 91,
+    "ds_profissao": "Detetive",
+    "nr_cbo": "351805",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 92,
+    "ds_profissao": "Diarista",
+    "nr_cbo": "516220",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 93,
+    "ds_profissao": "Diretor de Arte",
+    "nr_cbo": "262405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 94,
+    "ds_profissao": "Diretor de Escola",
+    "nr_cbo": "131205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 95,
+    "ds_profissao": "Disc Jockey",
+    "nr_cbo": "376405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 96,
+    "ds_profissao": "Economista",
+    "nr_cbo": "251105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 97,
+    "ds_profissao": "Editor de Vídeo",
+    "nr_cbo": "261620",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 98,
+    "ds_profissao": "Educador Físico",
+    "nr_cbo": "224140",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 99,
+    "ds_profissao": "Eletricista",
+    "nr_cbo": "715205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 100,
+    "ds_profissao": "Eletricista Industrial",
+    "nr_cbo": "731105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 101,
+    "ds_profissao": "Eletricista Predial",
+    "nr_cbo": "715615",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 102,
+    "ds_profissao": "Encanador",
+    "nr_cbo": "724105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 103,
+    "ds_profissao": "Enfermeiro",
+    "nr_cbo": "223505",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 104,
+    "ds_profissao": "Engenheiro Agrônomo",
+    "nr_cbo": "222205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 105,
+    "ds_profissao": "Engenheiro Ambiental",
+    "nr_cbo": "222115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 106,
+    "ds_profissao": "Engenheiro Civil",
+    "nr_cbo": "214205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 107,
+    "ds_profissao": "Engenheiro de Alimentos",
+    "nr_cbo": "214605",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 108,
+    "ds_profissao": "Engenheiro de Minas",
+    "nr_cbo": "213105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 109,
+    "ds_profissao": "Engenheiro de Produção",
+    "nr_cbo": "214305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 110,
+    "ds_profissao": "Engenheiro de Software",
+    "nr_cbo": "212405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 111,
+    "ds_profissao": "Engenheiro Elétrico",
+    "nr_cbo": "215105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 112,
+    "ds_profissao": "Engenheiro Eletrônico",
+    "nr_cbo": "215205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 113,
+    "ds_profissao": "Engenheiro Mecânico",
+    "nr_cbo": "214405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 114,
+    "ds_profissao": "Engenheiro Químico",
+    "nr_cbo": "214605",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 115,
+    "ds_profissao": "Entregador",
+    "nr_cbo": "519105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 116,
+    "ds_profissao": "Escritor",
+    "nr_cbo": "262105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 117,
+    "ds_profissao": "Escultor",
+    "nr_cbo": "262420",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 118,
+    "ds_profissao": "Estampador",
+    "nr_cbo": "763310",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 119,
+    "ds_profissao": "Estatístico",
+    "nr_cbo": "253205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 120,
+    "ds_profissao": "Esteticista",
+    "nr_cbo": "322130",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 121,
+    "ds_profissao": "Estoquista",
+    "nr_cbo": "414115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 122,
+    "ds_profissao": "Expedidor",
+    "nr_cbo": "414215",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 123,
+    "ds_profissao": "Farmacêutico",
+    "nr_cbo": "223405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 124,
+    "ds_profissao": "Farmacêutico Industrial",
+    "nr_cbo": "223415",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 125,
+    "ds_profissao": "Faxineiro",
+    "nr_cbo": "514305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 126,
+    "ds_profissao": "Ferramenteiro",
+    "nr_cbo": "724205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 127,
+    "ds_profissao": "Figurinista",
+    "nr_cbo": "262810",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 128,
+    "ds_profissao": "Filósofo",
+    "nr_cbo": "251405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 129,
+    "ds_profissao": "Físico",
+    "nr_cbo": "213105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 130,
+    "ds_profissao": "Fisioterapeuta",
+    "nr_cbo": "223605",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 131,
+    "ds_profissao": "Floricultor",
+    "nr_cbo": "613205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 132,
+    "ds_profissao": "Fonoaudiólogo",
+    "nr_cbo": "223805",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 133,
+    "ds_profissao": "Fotógrafo",
+    "nr_cbo": "271105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 134,
+    "ds_profissao": "Fresador",
+    "nr_cbo": "721220",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 135,
+    "ds_profissao": "Funileiro",
+    "nr_cbo": "724315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 136,
+    "ds_profissao": "Garçom",
+    "nr_cbo": "513415",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 137,
+    "ds_profissao": "Geneticista",
+    "nr_cbo": "221105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 138,
+    "ds_profissao": "Geógrafo",
+    "nr_cbo": "251310",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 139,
+    "ds_profissao": "Geólogo",
+    "nr_cbo": "216105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 140,
+    "ds_profissao": "Gerente Comercial",
+    "nr_cbo": "142315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 141,
+    "ds_profissao": "Gerente de Banco",
+    "nr_cbo": "142110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 142,
+    "ds_profissao": "Gerente de Loja",
+    "nr_cbo": "142120",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 143,
+    "ds_profissao": "Gerente de Vendas",
+    "nr_cbo": "142320",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 144,
+    "ds_profissao": "Gesseiro",
+    "nr_cbo": "716510",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 145,
+    "ds_profissao": "Gestor de Pessoas",
+    "nr_cbo": "252405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 146,
+    "ds_profissao": "Gestor de Projetos",
+    "nr_cbo": "142520",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 147,
+    "ds_profissao": "Governanta",
+    "nr_cbo": "513305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 148,
+    "ds_profissao": "Guarda Municipal",
+    "nr_cbo": "517215",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 149,
+    "ds_profissao": "Guias de Turismo",
+    "nr_cbo": "511105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 150,
+    "ds_profissao": "Historiador",
+    "nr_cbo": "251125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 151,
+    "ds_profissao": "Hoteleiro",
+    "nr_cbo": "122505",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 152,
+    "ds_profissao": "Iluminador",
+    "nr_cbo": "374125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 153,
+    "ds_profissao": "Ilustrador",
+    "nr_cbo": "262410",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 154,
+    "ds_profissao": "Instrutor de Cursos",
+    "nr_cbo": "333115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 155,
+    "ds_profissao": "Intérprete",
+    "nr_cbo": "261410",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 156,
+    "ds_profissao": "Investigador",
+    "nr_cbo": "517225",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 157,
+    "ds_profissao": "Jardinheiro",
+    "nr_cbo": "622005",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 158,
+    "ds_profissao": "Jornalista",
+    "nr_cbo": "261305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 159,
+    "ds_profissao": "Juiz",
+    "nr_cbo": "241205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 160,
+    "ds_profissao": "Lavadeiro",
+    "nr_cbo": "516310",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 161,
+    "ds_profissao": "Leiloeiro",
+    "nr_cbo": "142205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 162,
+    "ds_profissao": "Locutor",
+    "nr_cbo": "391125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 163,
+    "ds_profissao": "Maître",
+    "nr_cbo": "513410",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 164,
+    "ds_profissao": "Manicure",
+    "nr_cbo": "514315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 165,
+    "ds_profissao": "Maquiador",
+    "nr_cbo": "377130",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 166,
+    "ds_profissao": "Marceneiro",
+    "nr_cbo": "771105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 167,
+    "ds_profissao": "Massoterapeuta",
+    "nr_cbo": "322115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 168,
+    "ds_profissao": "Matemático",
+    "nr_cbo": "213205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 169,
+    "ds_profissao": "Mecânico",
+    "nr_cbo": "913115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 170,
+    "ds_profissao": "Mecânico de Automóveis",
+    "nr_cbo": "914110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 171,
+    "ds_profissao": "Médico",
+    "nr_cbo": "223105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 172,
+    "ds_profissao": "Mestre de Obras",
+    "nr_cbo": "710105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 173,
+    "ds_profissao": "Metalúrgico",
+    "nr_cbo": "721215",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 174,
+    "ds_profissao": "Meteorologista",
+    "nr_cbo": "211115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 175,
+    "ds_profissao": "Mordomo",
+    "nr_cbo": "513215",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 176,
+    "ds_profissao": "Motoboy",
+    "nr_cbo": "519110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 177,
+    "ds_profissao": "Motorista",
+    "nr_cbo": "782305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 178,
+    "ds_profissao": "Motorista de Caminhão",
+    "nr_cbo": "782510",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 179,
+    "ds_profissao": "Motorista de Ônibus",
+    "nr_cbo": "782315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 180,
+    "ds_profissao": "Museólogo",
+    "nr_cbo": "261215",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 181,
+    "ds_profissao": "Músico",
+    "nr_cbo": "262605",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 182,
+    "ds_profissao": "Notário",
+    "nr_cbo": "142135",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 183,
+    "ds_profissao": "Nutricionista",
+    "nr_cbo": "223710",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 184,
+    "ds_profissao": "Obstetra",
+    "nr_cbo": "223115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 185,
+    "ds_profissao": "Oceanógrafo",
+    "nr_cbo": "223224",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 186,
+    "ds_profissao": "Oficial de Justiça",
+    "nr_cbo": "242225",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 187,
+    "ds_profissao": "Operador de Caixa",
+    "nr_cbo": "421105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 188,
+    "ds_profissao": "Operador de Caldeira",
+    "nr_cbo": "862120",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 189,
+    "ds_profissao": "Operador de Colheitadeira",
+    "nr_cbo": "632125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 190,
+    "ds_profissao": "Operador de Empilhadeira",
+    "nr_cbo": "782210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 191,
+    "ds_profissao": "Operador de Máquinas",
+    "nr_cbo": "841420",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 192,
+    "ds_profissao": "Operador de Produção",
+    "nr_cbo": "784205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 193,
+    "ds_profissao": "Operador de Retroescavadeira",
+    "nr_cbo": "715140",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 194,
+    "ds_profissao": "Organizador de Eventos",
+    "nr_cbo": "354820",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 195,
+    "ds_profissao": "Orientador Educacional",
+    "nr_cbo": "239410",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 196,
+    "ds_profissao": "Padeiro",
+    "nr_cbo": "848305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 197,
+    "ds_profissao": "Paleontólogo",
+    "nr_cbo": "211210",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 198,
+    "ds_profissao": "Passadeira",
+    "nr_cbo": "516325",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 199,
+    "ds_profissao": "Pedagogo",
+    "nr_cbo": "239405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 200,
+    "ds_profissao": "Pedicure",
+    "nr_cbo": "514315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 201,
+    "ds_profissao": "Pedreiro",
+    "nr_cbo": "715105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 202,
+    "ds_profissao": "Percussionista",
+    "nr_cbo": "276320",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 203,
+    "ds_profissao": "Perito Criminal",
+    "nr_cbo": "212430",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 204,
+    "ds_profissao": "Personal Trainer",
+    "nr_cbo": "224140",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 205,
+    "ds_profissao": "Pescador",
+    "nr_cbo": "632105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 206,
+    "ds_profissao": "Pesquisador",
+    "nr_cbo": "203005",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 207,
+    "ds_profissao": "Piloto de Aeronaves",
+    "nr_cbo": "312205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 208,
+    "ds_profissao": "Pintor",
+    "nr_cbo": "723105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 209,
+    "ds_profissao": "Pintor Predial",
+    "nr_cbo": "716610",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 210,
+    "ds_profissao": "Poeta",
+    "nr_cbo": "261425",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 211,
+    "ds_profissao": "Porteiro",
+    "nr_cbo": "517205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 212,
+    "ds_profissao": "Procurador",
+    "nr_cbo": "241115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 213,
+    "ds_profissao": "Produtor de Eventos",
+    "nr_cbo": "354820",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 214,
+    "ds_profissao": "Produtor Musical",
+    "nr_cbo": "376315",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 215,
+    "ds_profissao": "Professor",
+    "nr_cbo": "231205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 216,
+    "ds_profissao": "Professor de Educação Física",
+    "nr_cbo": "224105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 217,
+    "ds_profissao": "Professor de Idiomas",
+    "nr_cbo": "232125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 218,
+    "ds_profissao": "Professor de Música",
+    "nr_cbo": "233225",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 219,
+    "ds_profissao": "Professor Universitário",
+    "nr_cbo": "231305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 220,
+    "ds_profissao": "Programador",
+    "nr_cbo": "212420",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 221,
+    "ds_profissao": "Promotor de Justiça",
+    "nr_cbo": "241305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 222,
+    "ds_profissao": "Promotor de Vendas",
+    "nr_cbo": "521130",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 223,
+    "ds_profissao": "Psicólogo",
+    "nr_cbo": "251505",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 224,
+    "ds_profissao": "Publicitário",
+    "nr_cbo": "252305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 225,
+    "ds_profissao": "Químico",
+    "nr_cbo": "213405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 226,
+    "ds_profissao": "Químico Industrial",
+    "nr_cbo": "213215",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 227,
+    "ds_profissao": "Quiropraxista",
+    "nr_cbo": "223915",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 228,
+    "ds_profissao": "Radiologista",
+    "nr_cbo": "324110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 229,
+    "ds_profissao": "Recepcionista",
+    "nr_cbo": "422105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 230,
+    "ds_profissao": "Recepcionista de Hotel",
+    "nr_cbo": "422110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 231,
+    "ds_profissao": "Redator",
+    "nr_cbo": "261130",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 232,
+    "ds_profissao": "Registrador",
+    "nr_cbo": "142135",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 233,
+    "ds_profissao": "Repórter",
+    "nr_cbo": "261125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 234,
+    "ds_profissao": "Representante Comercial",
+    "nr_cbo": "354205",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 235,
+    "ds_profissao": "Revisor de Textos",
+    "nr_cbo": "261425",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 236,
+    "ds_profissao": "Secretário Executivo",
+    "nr_cbo": "252320",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 237,
+    "ds_profissao": "Segurança Particular",
+    "nr_cbo": "517330",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 238,
+    "ds_profissao": "Serralheiro",
+    "nr_cbo": "724440",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 239,
+    "ds_profissao": "Servente de Obras",
+    "nr_cbo": "717005",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 240,
+    "ds_profissao": "Sociólogo",
+    "nr_cbo": "251120",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 241,
+    "ds_profissao": "Soldador",
+    "nr_cbo": "723305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 242,
+    "ds_profissao": "Sommelier",
+    "nr_cbo": "513440",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 243,
+    "ds_profissao": "Sonoplasta",
+    "nr_cbo": "374140",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 244,
+    "ds_profissao": "Supervisor de Ensino",
+    "nr_cbo": "239415",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 245,
+    "ds_profissao": "Suporte Técnico",
+    "nr_cbo": "317105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 246,
+    "ds_profissao": "Tabelião",
+    "nr_cbo": "142130",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 247,
+    "ds_profissao": "Tatuador",
+    "nr_cbo": "516810",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 248,
+    "ds_profissao": "Taxista",
+    "nr_cbo": "782310",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 249,
+    "ds_profissao": "Técnico de Enfermagem",
+    "nr_cbo": "322230",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 250,
+    "ds_profissao": "Técnico de Informática",
+    "nr_cbo": "317110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 251,
+    "ds_profissao": "Técnico de Manutenção",
+    "nr_cbo": "911105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 252,
+    "ds_profissao": "Técnico de Refrigeração",
+    "nr_cbo": "911305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 253,
+    "ds_profissao": "Técnico em Logística",
+    "nr_cbo": "351115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 254,
+    "ds_profissao": "Técnico em Segurança do Trabalho",
+    "nr_cbo": "351605",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 255,
+    "ds_profissao": "Teleoperador",
+    "nr_cbo": "422305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 256,
+    "ds_profissao": "Telhadista",
+    "nr_cbo": "715525",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 257,
+    "ds_profissao": "Terapeuta Ocupacional",
+    "nr_cbo": "223905",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 258,
+    "ds_profissao": "Tesoureiro",
+    "nr_cbo": "413115",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 259,
+    "ds_profissao": "Testador de Software",
+    "nr_cbo": "317110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 260,
+    "ds_profissao": "Topógrafo",
+    "nr_cbo": "312405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 261,
+    "ds_profissao": "Torneiro Mecânico",
+    "nr_cbo": "721105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 262,
+    "ds_profissao": "Tradutor",
+    "nr_cbo": "261405",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 263,
+    "ds_profissao": "Tratorista",
+    "nr_cbo": "632125",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 264,
+    "ds_profissao": "Turismólogo",
+    "nr_cbo": "122520",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 265,
+    "ds_profissao": "Urbanista",
+    "nr_cbo": "214105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 266,
+    "ds_profissao": "UX Designer",
+    "nr_cbo": "262410",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 267,
+    "ds_profissao": "Vendedor",
+    "nr_cbo": "521105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 268,
+    "ds_profissao": "Vendedor Externo",
+    "nr_cbo": "521110",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 269,
+    "ds_profissao": "Vendedor Interno",
+    "nr_cbo": "521105",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 270,
+    "ds_profissao": "Veterinário",
+    "nr_cbo": "223305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 271,
+    "ds_profissao": "Vidraceiro",
+    "nr_cbo": "715535",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 272,
+    "ds_profissao": "Vigilante",
+    "nr_cbo": "517305",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 273,
+    "ds_profissao": "Web Designer",
+    "nr_cbo": "317120",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 274,
+    "ds_profissao": "Zelador",
+    "nr_cbo": "514105",
+    "ie_status": "A"
+   }
+  ],
+  "sexo": [
+   {
+    "nr_sequencia": 1,
+    "ds_sexo": "Feminino",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_sexo": "Masculino",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_sexo": "Outro",
+    "ie_status": "A"
+   }
+  ],
+  "sistema_operacional": [
+   {
+    "nr_sequencia": 1,
+    "ds_sistema_operacional": "AlmaLinux",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_sistema_operacional": "Android",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_sistema_operacional": "Android TV",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_sistema_operacional": "Arch Linux",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_sistema_operacional": "CentOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_sistema_operacional": "ChromeOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_sistema_operacional": "ChromeOS Flex",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_sistema_operacional": "Cisco IOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_sistema_operacional": "Debian",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_sistema_operacional": "elementary OS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_sistema_operacional": "Fedora",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "ds_sistema_operacional": "Fire OS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "ds_sistema_operacional": "FreeBSD",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "ds_sistema_operacional": "Google TV",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "ds_sistema_operacional": "HarmonyOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "ds_sistema_operacional": "iOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "ds_sistema_operacional": "iPadOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "ds_sistema_operacional": "KaiOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 19,
+    "ds_sistema_operacional": "Kali Linux",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 20,
+    "ds_sistema_operacional": "Linux Educacional",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 21,
+    "ds_sistema_operacional": "Linux Mint",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 22,
+    "ds_sistema_operacional": "macOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 23,
+    "ds_sistema_operacional": "Manjaro",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 24,
+    "ds_sistema_operacional": "openSUSE",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 25,
+    "ds_sistema_operacional": "OPNsense",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 26,
+    "ds_sistema_operacional": "pfSense",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 27,
+    "ds_sistema_operacional": "Pop!_OS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 28,
+    "ds_sistema_operacional": "Proxmox VE",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 29,
+    "ds_sistema_operacional": "Red Hat Enterprise Linux",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 30,
+    "ds_sistema_operacional": "Rocky Linux",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 31,
+    "ds_sistema_operacional": "Roku OS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 32,
+    "ds_sistema_operacional": "RouterOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 33,
+    "ds_sistema_operacional": "SUSE Linux Enterprise",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 34,
+    "ds_sistema_operacional": "Synology DSM",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 35,
+    "ds_sistema_operacional": "Tizen",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 36,
+    "ds_sistema_operacional": "TrueNAS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 37,
+    "ds_sistema_operacional": "tvOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 38,
+    "ds_sistema_operacional": "Ubuntu",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 39,
+    "ds_sistema_operacional": "Ubuntu Server",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 40,
+    "ds_sistema_operacional": "VMware ESXi",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 41,
+    "ds_sistema_operacional": "watchOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 42,
+    "ds_sistema_operacional": "Wear OS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 43,
+    "ds_sistema_operacional": "webOS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 44,
+    "ds_sistema_operacional": "Windows 10",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 45,
+    "ds_sistema_operacional": "Windows 11",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 46,
+    "ds_sistema_operacional": "Windows 7",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 47,
+    "ds_sistema_operacional": "Windows 8.1",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 48,
+    "ds_sistema_operacional": "Windows Server 2016",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 49,
+    "ds_sistema_operacional": "Windows Server 2019",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 50,
+    "ds_sistema_operacional": "Windows Server 2022",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 51,
+    "ds_sistema_operacional": "Windows Server 2025",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 52,
+    "ds_sistema_operacional": "Zorin OS",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 53,
+    "ds_sistema_operacional": "Windows Server",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 54,
+    "ds_sistema_operacional": "Mint",
+    "ie_status": "A"
+   }
+  ],
+  "tipo_papel": [
+   {
+    "nr_sequencia": 1,
+    "ds_tipo_papel": "Adesivo (etiqueta)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_tipo_papel": "Cartolina 180 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_tipo_papel": "Color Plus 180 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_tipo_papel": "Couchê brilho 150 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_tipo_papel": "Couchê fosco 150 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_tipo_papel": "Fotográfico 180 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_tipo_papel": "Kraft 80 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_tipo_papel": "Offset 120 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_tipo_papel": "Offset 180 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_tipo_papel": "Opaline 180 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_tipo_papel": "Papel cartão 240 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "ds_tipo_papel": "Papel vegetal 90 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "ds_tipo_papel": "Sulfite 75 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "ds_tipo_papel": "Sulfite 90 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 15,
+    "ds_tipo_papel": "Sulfite colorido 75 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 16,
+    "ds_tipo_papel": "Sulfite reciclado 75 g/m²",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 17,
+    "ds_tipo_papel": "Transparência (acetato)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 18,
+    "ds_tipo_papel": "Vergê 180 g/m²",
+    "ie_status": "A"
+   }
+  ],
+  "vinculo_contratual": [
+   {
+    "nr_sequencia": 1,
+    "ds_vinculo_contratual": "Autônomo",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 2,
+    "ds_vinculo_contratual": "CLT",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 3,
+    "ds_vinculo_contratual": "Comissionado",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 4,
+    "ds_vinculo_contratual": "Contrato por prazo determinado",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 5,
+    "ds_vinculo_contratual": "Contrato temporário",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 6,
+    "ds_vinculo_contratual": "Cooperado",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 7,
+    "ds_vinculo_contratual": "Estágio",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 8,
+    "ds_vinculo_contratual": "Estatutário",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 9,
+    "ds_vinculo_contratual": "Intermitente",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 10,
+    "ds_vinculo_contratual": "Jovem aprendiz",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 11,
+    "ds_vinculo_contratual": "Pessoa jurídica (PJ)",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 12,
+    "ds_vinculo_contratual": "Prestador de serviço",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 13,
+    "ds_vinculo_contratual": "Terceirizado",
+    "ie_status": "A"
+   },
+   {
+    "nr_sequencia": 14,
+    "ds_vinculo_contratual": "Voluntário",
+    "ie_status": "A"
+   }
+  ]
+ }
 }

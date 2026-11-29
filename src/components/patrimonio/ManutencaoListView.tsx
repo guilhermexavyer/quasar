@@ -564,6 +564,8 @@ export default function ManutencaoListView({
                       return (
                       <tr
                         key={m.id}
+                        // Linha do clique (as marcadas na caixa também ficam destacadas): menu de contexto fora das linhas.
+                        data-registro-clicado={selectedId === m.id ? 'true' : undefined}
                         className={`cursor-[context-menu] hover:bg-[#eee] ${selectedId === m.id || marcado ? 'row-selected' : ''}`}
                         onClick={() => setSelectedId((prev) => (prev === m.id ? null : m.id ?? null))}
                         onContextMenu={(e) => {
@@ -711,6 +713,7 @@ export default function ManutencaoListView({
                         showPlaceholder={false}
                         className="min-w-[130px]"
                       />
+                      <span className="text-sm text-slate-600 whitespace-nowrap">{selecionados.length} registro(s) selecionado(s)</span>
                     </div>
                   </div>
 

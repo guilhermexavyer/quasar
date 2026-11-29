@@ -567,6 +567,8 @@ export default function AtivoListView({
                       return (
                       <tr
                         key={ativo.id}
+                        // Linha do clique (as marcadas na caixa também ficam destacadas): menu de contexto fora das linhas.
+                        data-registro-clicado={selectedId === ativo.id ? 'true' : undefined}
                         className={`${onOpenDetalhe ? 'cursor-pointer' : 'cursor-[context-menu]'} hover:bg-[#eee] ${selectedId === ativo.id || marcado ? 'row-selected' : ''}`}
                         onClick={() => setSelectedId((prev) => (prev === ativo.id ? null : ativo.id ?? null))}
                         onDoubleClick={() => { setSelectedId(ativo.id ?? null); onOpenDetalhe?.(ativo); }}
@@ -714,6 +716,7 @@ export default function AtivoListView({
                         showPlaceholder={false}
                         className="min-w-[130px]"
                       />
+                      <span className="text-sm text-slate-600 whitespace-nowrap">{selecionados.length} registro(s) selecionado(s)</span>
                     </div>
                   </div>
 

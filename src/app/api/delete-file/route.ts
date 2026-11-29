@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { query } from "@/lib/db";
 import { corpo, erro, rota } from "@/lib/server/http";
 import { caminhoDoStorage, removerArquivo } from "@/lib/server/storage";
+import { ehCaminhoProtegido } from "@/lib/registrosProtegidos";
 
 /**
  * Apaga o arquivo de uma imagem no Storage. Exige sessão.
@@ -18,6 +19,8 @@ export async function POST(request: NextRequest) {
 
     const caminho = caminhoDoStorage(path);
     if (!caminho) return erro("Caminho inválido", 400);
+    // A logo do sistema (Imagens) não pode ser apagada.
+    if (ehCaminhoProtegido(caminho)) return erro("A imagem do sistema não pode ser excluída.", 403);
 
     const { rows } = await query<{ n: number }>(
       `select count(*)::int as n from relatorio_banda_elemento e

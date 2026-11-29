@@ -94,15 +94,14 @@ npm.cmd run db:copiar-producao -- --confirmar --sem-imagens   # só o banco
 
 ## 6. Começar do zero
 
-Apaga todos os registros** e recria o mínimo..
+Apaga todos os registros e recria o que já vem com o sistema: perfil **Quasar**, usuário **quasar** (senha `quasarquasar`), avisos, a logo em Imagens e os Cadastros Gerais (`scripts/seed.mjs`, com os dados em `scripts/dados/`).
 
 **Homologação**
 
 ```bash
 npm.cmd run db:limpar                     # simula
 npm.cmd run db:limpar -- --confirmar      # backup em backups/ e APAGA tudo (--com-imagens apaga também o Storage)
-npm.cmd run seed                          # perfil e usuário administrador
-npm.cmd run seed:cg                       # Cadastros Gerais
+npm.cmd run seed                          # o que já vem com o sistema
 ```
 
 **Produção**
@@ -110,8 +109,7 @@ npm.cmd run seed:cg                       # Cadastros Gerais
 ```bash
 npm.cmd run db:limpar:producao                     # simula
 npm.cmd run db:limpar:producao -- --confirmar      # backup em backups/ e APAGA tudo (--com-imagens apaga também o Storage)
-npm.cmd run seed:producao                          # perfil e usuário administrador
-npm.cmd run seed:cg:producao                       # Cadastros Gerais
+npm.cmd run seed:producao                          # o que já vem com o sistema
 ```
 
 ## 7. Outros comandos

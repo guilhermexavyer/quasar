@@ -385,6 +385,8 @@ import { formatCadastroGeralCellValue, formatarMedida, medidaParaBanco } from "@
 import type { Usuario } from "@/types/usuario";
 import type { Perfil } from "@/types/perfil";
 import type { ContextMenuState } from "@/types/contextMenu";
+import { ehImagemProtegida, ehPerfilQuasar, ehUsuarioQuasar } from "@/lib/registrosProtegidos";
+import { abrirMenuDoRegistroSelecionado, cliqueEmCampoEditavel, repassandoMenu } from "@/lib/menuContextoArea";
 import { SecaoPaginacaoContext, limparPaginacaoDaSecao } from "@/lib/paginacaoPersistida";
 import { useOrdenacaoPersistida, limparOrdenacaoDaSecao } from "@/lib/ordenacaoPersistida";
 import { useAtalhoSalvarModal } from "@/lib/atalhoSalvarModal";
@@ -435,7 +437,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.100.1";
+const SYSTEM_VERSION = "0.101.0";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -454,6 +456,11 @@ function getActivePerfilKey(userId?: string | null): string {
 }
 
 type ViewType = "list" | "form";
+/** Lista do registro cujo formulário é reaberto após o Ctrl+Shift+S. */
+type ListaReabrir =
+  | "imagens" | "relatorios" | "categoriasAtivos" | "cursos" | "disciplinas" | "turmas" | "turmasDisciplinas" | "copias"
+  | "pessoasFisicas" | "alunos" | "colaboradores" | "periodosLetivos" | "ativos" | "pessoasJuridicas" | "usuarios" | "perfis"
+  | "cgItems" | "manutencoes";
 type SectionType = "pessoaFisica" | "administracaoSistema" | "cadastrosGerais" | "estruturaAcademica" | "patrimonio" | "relatorio" | "logs" | "controleCopias";
 
 /**
@@ -881,14 +888,14 @@ function serializePerfisConfig(perfis: number[]): string {
   return JSON.stringify(perfis);
 }
 
-// Usuário 'administrador' e perfil 'Administrador' são protegidos: outros
-// usuários só podem vê-los (não alterar/excluir/delegar).
+// Usuário 'quasar' e perfil 'Quasar' (já vêm com o sistema, src/lib/registrosProtegidos.ts)
+// são protegidos: ninguém os altera, exclui ou delega; só podem ser vistos.
 function isAdministradorUsuario(usuario?: { ds_usuario?: string | null } | null): boolean {
-  return (usuario?.ds_usuario ?? '').trim().toLowerCase() === 'administrador';
+  return ehUsuarioQuasar(usuario);
 }
 
 function isAdministradorPerfil(perfil?: { ds_perfil?: string | null } | null): boolean {
-  return (perfil?.ds_perfil ?? '').trim().toLowerCase() === 'administrador';
+  return ehPerfilQuasar(perfil);
 }
 
 /**
@@ -1835,7 +1842,7 @@ export default function Home() {
   const filteredSortedImagens = useMemo(() => { const list = [...imagens].sort((a, b) => b.nr_sequencia - a.nr_sequencia); /* Ordem padrão: coluna # decrescente */ if (imagemSortColumn != null && imagemSortAsc != null) { const keys = ['preview', 'nr_sequencia', 'ds_imagem', 'ie_arquivo', 'dt_criacao', 'dt_alteracao', 'ds_usuario_criacao', 'ds_usuario_alteracao']; const key = keys[imagemSortColumn]; if (key) list.sort((a, b) => { const av = a[key as keyof Imagem] ?? ''; const bv = b[key as keyof Imagem] ?? ''; return imagemSortAsc ? String(av).localeCompare(String(bv), 'pt-BR', { numeric: true }) : String(bv).localeCompare(String(av), 'pt-BR', { numeric: true }); }); } return list; }, [imagens, imagemSortColumn, imagemSortAsc]);
   function openImagemNewForm() { setImagemEditingId(null); setImagemForm({ ds_imagem: '', ie_arquivo: '' }); setView('form'); }
   function openImagemEditForm(imagem: Imagem) { setImagemEditingId(imagem.id); setImagemForm({ ...imagem }); setView('form'); }
-  async function handleImagemSubmit(e: React.FormEvent) { e.preventDefault(); if (imagemEditingId && bloquearEdicaoSemPermissao(permissoesAdmin.editarImagem)) return; const imagemFaltantes = camposObrigatoriosVazios(imagemForm as Record<string, unknown>, campoRegrasDaColecao(campoRegrasAtivas, 'imagem')); setImagemCampoErros(imagemFaltantes); if (imagemFaltantes.length > 0) { setMessage('Preencha os campos obrigatórios.'); return; } setImagemSubmitting(true); try { const file = (imagemForm as any)._file as File | undefined; let ieArquivo = imagemForm.ie_arquivo || ''; if (file) { try { ieArquivo = await uploadImagem(file); } catch (uploadErr: any) { const msg = uploadErr?.message || ''; if (msg.includes('já existe')) { setMessage('A imagem já existe.'); setImagemSubmitting(false); return; } setMessage(msg ? `Erro ao salvar imagem: ${msg}` : 'Erro ao salvar imagem.'); setImagemSubmitting(false); return; } } const data = { ds_imagem: imagemForm.ds_imagem || '', ie_arquivo: ieArquivo }; if (imagemEditingId) { await atualizarImagem(imagemEditingId, data, currentUser?.ds_usuario); } else { await criarImagem(data as any, currentUser?.ds_usuario); } await loadImagens(); setView('list'); setMessage(imagemEditingId ? 'Imagem alterada!' : 'Imagem criada!'); abrirNovoAposSalvar(); } catch (err: any) { setMessage(err?.message ? `Erro ao salvar imagem: ${err.message}` : 'Erro ao salvar imagem.'); } finally { setImagemSubmitting(false); } }
+  async function handleImagemSubmit(e: React.FormEvent) { e.preventDefault(); if (imagemEditingId && bloquearEdicaoSemPermissao(permissoesAdmin.editarImagem)) return; const imagemFaltantes = camposObrigatoriosVazios(imagemForm as Record<string, unknown>, campoRegrasDaColecao(campoRegrasAtivas, 'imagem')); setImagemCampoErros(imagemFaltantes); if (imagemFaltantes.length > 0) { setMessage('Preencha os campos obrigatórios.'); return; } setImagemSubmitting(true); try { const file = (imagemForm as any)._file as File | undefined; let ieArquivo = imagemForm.ie_arquivo || ''; if (file) { try { ieArquivo = await uploadImagem(file); } catch (uploadErr: any) { const msg = uploadErr?.message || ''; if (msg.includes('já existe')) { setMessage('A imagem já existe.'); setImagemSubmitting(false); return; } setMessage(msg ? `Erro ao salvar imagem: ${msg}` : 'Erro ao salvar imagem.'); setImagemSubmitting(false); return; } } const data = { ds_imagem: imagemForm.ds_imagem || '', ie_arquivo: ieArquivo }; if (imagemEditingId) { await atualizarImagem(imagemEditingId, data, currentUser?.ds_usuario); } else { registrarCriado(await criarImagem(data as any, currentUser?.ds_usuario)); } await loadImagens(); setView('list'); setMessage(imagemEditingId ? 'Imagem alterada!' : 'Imagem criada!'); abrirNovoAposSalvar({ lista: 'imagens', id: imagemEditingId }); } catch (err: any) { setMessage(err?.message ? `Erro ao salvar imagem: ${err.message}` : 'Erro ao salvar imagem.'); } finally { setImagemSubmitting(false); } }
   async function handleImagemDelete(id: string) { setMessage(''); try { const img = imagens.find((i) => i.id === id); if (img?.ie_arquivo) { await excluirArquivoImagem(img.ie_arquivo); } await excluirImagem(id); setMessage('Excluído com sucesso!'); await loadImagens(); } catch { setMessage('Erro ao excluir.'); } if (view === 'form') setView('list'); }
   const imagemAuditInfo = useMemo(() => { const img = imagens.find((i) => i.id === imagemEditingId); return { createdAt: img?.dt_criacao || '', updatedAt: img?.dt_alteracao || '', createdBy: img?.ds_usuario_criacao || '', updatedBy: img?.ds_usuario_alteracao || '' }; }, [imagens, imagemEditingId]);
   const imagemIndex = useMemo(() => { if (!imagemEditingId) return -1; return filteredSortedImagens.findIndex((i) => i.id === imagemEditingId); }, [filteredSortedImagens, imagemEditingId]);
@@ -2063,7 +2070,7 @@ export default function Home() {
 
   /* ── Funções liberadas ao usuário logado (via perfis vinculados) ── */
   const isAdministrador = useMemo(
-    () => (currentUser?.ds_usuario ?? '').trim().toLowerCase() === 'administrador',
+    () => ehUsuarioQuasar(currentUser),
     [currentUser]
   );
 
@@ -2087,9 +2094,9 @@ export default function Home() {
     [isAdministrador, currentUser?.config_perfis]
   );
 
-  // Item protegido: o usuário 'administrador' e o perfil 'Administrador' são o
-  // acesso padrão do sistema e não podem ser alterados nem excluídos por ninguém
-  // (inclusive pelo próprio administrador): no menu de contexto só aparece "Ver".
+  // Item protegido: o usuário 'quasar', o perfil 'Quasar' e a logo do sistema (Imagens) já
+  // vêm com o sistema e não podem ser alterados nem excluídos por ninguém (inclusive pelo
+  // próprio usuário 'quasar'): no menu de contexto só aparece "Ver".
   const isProtectedAdminItem = useMemo(() => {
     if (!contextMenu || contextMenu.section !== 'administracaoSistema') return false;
     if (adminManageSelection === 'perfis') {
@@ -2097,6 +2104,9 @@ export default function Home() {
     }
     if (adminManageSelection === 'usuarios') {
       return isAdministradorUsuario(contextMenu.item as Usuario);
+    }
+    if (adminManageSelection === 'imagens') {
+      return ehImagemProtegida(contextMenu.item as Imagem);
     }
     return false;
   }, [contextMenu, adminManageSelection]);
@@ -2157,6 +2167,8 @@ export default function Home() {
     const ativo =
       usuarioPerfisVinculados.find((p) => p.nr_sequencia === activePerfilSequencia) ??
       usuarioPerfisVinculados[0];
+    // Perfil Quasar: sem restrição (config vazia = tudo liberado), inclusive permissões futuras.
+    if (ativo && ehPerfilQuasar(ativo)) return {};
     return ativo ? parsePermissoesConfigMigrada(ativo.config_permissoes, ativo.config_permissoes_v) : {};
   }, [usuarioPerfisVinculados, activePerfilSequencia]);
 
@@ -2505,9 +2517,9 @@ export default function Home() {
     const atualizados: Perfil[] = [];
     for (const perfil of perfis) {
       if (!perfil.id) continue;
-      // O perfil Administrador não é alterado por ninguém (o servidor recusa): fica com a
-      // configuração migrada só em memória (parsePermissoesConfigMigrada), sem o PATCH com 403.
-      if (String(perfil.ds_perfil ?? '').trim().toLowerCase() === 'administrador') continue;
+      // O perfil Quasar não é alterado por ninguém (o servidor recusa) e libera tudo de qualquer
+      // forma: não passa pela migração (sem o PATCH com 403).
+      if (ehPerfilQuasar(perfil)) continue;
       const versao = Number(perfil.config_permissoes_v ?? 0);
       if (versao >= PERMISSOES_CONFIG_VERSION) continue;
       const config = parsePermissoesConfig(perfil.config_permissoes);
@@ -2546,6 +2558,8 @@ export default function Home() {
     const ativo =
       usuarioPerfisVinculados.find((p) => p.nr_sequencia === activePerfilSequencia) ??
       usuarioPerfisVinculados[0];
+    // Perfil Quasar: todas as funções, inclusive as criadas no futuro.
+    if (ehPerfilQuasar(ativo)) return [...DEFAULT_SECTION_ORDER];
     // Perfil sem config_funcoes salvo não libera nenhuma função.
     const funcoes = parseFuncoesConfig(ativo.config_funcoes);
     // Mantém a ordem padrão do sistema, filtrando apenas o que foi liberado.
@@ -4110,7 +4124,7 @@ export default function Home() {
     try {
       const auditAutor = { usuarioId: currentUser?.id ?? null, usuarioNome: currentUser?.ds_usuario || '' };
       if (!relatorioEditingId) {
-        await criarRelatorio(data as unknown as Parameters<typeof criarRelatorio>[0], auditAutor);
+        registrarCriado(await criarRelatorio(data as unknown as Parameters<typeof criarRelatorio>[0], auditAutor));
         setMessage('Relatório criado com sucesso!');
       } else {
         await atualizarRelatorio(relatorioEditingId, data as unknown as Parameters<typeof atualizarRelatorio>[1], auditAutor);
@@ -4118,7 +4132,7 @@ export default function Home() {
       }
       await loadRelatorios();
       closeRelatorioBuilder();
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'relatorios', id: relatorioEditingId });
     } catch (err) {
       // Ex.: Código repetido ("Já existe um registro com este valor.").
       setMessage(err instanceof Error && err.message ? `Erro ao salvar relatório: ${err.message}` : 'Erro ao salvar relatório.');
@@ -4263,6 +4277,16 @@ export default function Home() {
       setMessage('Preencha todos os campos obrigatórios antes de gerar o relatório.');
       return;
     }
+    // Data: preenchida, precisa ser uma data válida (DD/MM/AAAA).
+    const datasInvalidas = relatorioParamModal.parametros
+      .filter((p) => p.ie_tipo === 'DT')
+      .map((p) => nomeDoParametro(p.cd_atributo))
+      .filter((n) => (relatorioParamValues[n] ?? '').trim() !== '' && parseDateInput(relatorioParamValues[n] ?? '') === null);
+    if (datasInvalidas.length > 0) {
+      setParamGerarFaltantes(datasInvalidas);
+      setMessage('Informe uma data válida (DD/MM/AAAA).');
+      return;
+    }
     const { relatorio } = relatorioParamModal;
     const valores = { ...relatorioParamValues };
     setParamGerarFaltantes([]);
@@ -4340,7 +4364,7 @@ export default function Home() {
     const s = contextMenu?.section;
     if (!s) return true;
     if (s === 'administracaoSistema') {
-      // Perfil 'Administrador' e usuário 'administrador' não podem ser excluídos por ninguém.
+      // Perfil 'Quasar' e usuário 'quasar' não podem ser excluídos por ninguém.
       if (adminManageSelection === 'perfis' && isAdministradorPerfil(contextMenu?.item as Perfil)) return false;
       if (adminManageSelection === 'usuarios' && isAdministradorUsuario(contextMenu?.item as Usuario)) return false;
       if (adminManageSelection === 'perfis') return permissoesAdmin.excluirPerfil;
@@ -5045,6 +5069,76 @@ export default function Home() {
     applyAdminFilter();
   }
 
+  /* ── Ctrl+Shift+S: salvar e continuar no formulário do registro ── */
+  /**
+   * Ligado pelo Ctrl+Shift+S (o Ctrl+S de cada formulário dispara o salvamento) e desligado
+   * pelo Ctrl+S comum, por outra tecla ou por qualquer clique (o botão Salvar volta para a
+   * lista, como sempre).
+   */
+  const continuarNoFormularioRef = useRef(false);
+  /** Id do registro criado no salvamento em andamento (para reabrir o formulário dele). */
+  const idCriadoRef = useRef<string | null>(null);
+  /** Guarda o id devolvido pela criação (texto ou o registro criado) e devolve o mesmo valor. */
+  function registrarCriado<R>(criado: R): R {
+    const id = typeof criado === 'string' ? criado : criado && typeof criado === 'object' && 'id' in criado ? (criado as { id?: unknown }).id : null;
+    idCriadoRef.current = id == null || id === '' ? null : String(id);
+    return criado;
+  }
+  /** Registro a reabrir depois que a lista recarregada chegar à tela (a versão faz a tela renderizar). */
+  const reabrirAposSalvarRef = useRef<{ lista: ListaReabrir; id: string; mensagem: string } | null>(null);
+  const [versaoReabrir, setVersaoReabrir] = useState(0);
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') continuarNoFormularioRef.current = e.shiftKey;
+      // Outra tecla (ex.: Enter, que também envia o formulário): salvamento comum.
+      else if (!['Control', 'Shift', 'Meta', 'Alt'].includes(e.key)) continuarNoFormularioRef.current = false;
+    }
+    function onPointerDown() {
+      continuarNoFormularioRef.current = false;
+    }
+    // Captura: roda antes do Ctrl+S dos formulários.
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, []);
+  useEffect(() => {
+    const pendente = reabrirAposSalvarRef.current;
+    if (!pendente) return;
+    reabrirAposSalvarRef.current = null;
+    const { lista, id, mensagem } = pendente;
+    const abrir = <T extends { id?: string | null }>(registros: T[], abrirForm: (r: T) => void) => {
+      const registro = registros.find((r) => r.id === id);
+      if (registro) abrirForm(registro);
+    };
+    switch (lista) {
+      case 'imagens': abrir(imagens, openImagemEditForm); break;
+      case 'relatorios': abrir(relatorios, openRelatorioEditForm); break;
+      case 'categoriasAtivos': abrir(categoriasAtivos, openCategoriaEditForm); break;
+      case 'cursos': abrir(cursos, openCursoEditForm); break;
+      case 'disciplinas': abrir(disciplinas as unknown as { id?: string }[], (r) => openDisciplinaEditForm(r as unknown as Disciplina)); break;
+      case 'turmas': abrir(turmas as unknown as { id?: string }[], (r) => openTurmaEditForm(r as unknown as Turma)); break;
+      case 'turmasDisciplinas': abrir(turmasDisciplinas as unknown as { id?: string }[], (r) => openTurmaDisciplinaEditForm(r as unknown as TurmaDisciplina)); break;
+      case 'copias': abrir(copias as unknown as { id?: string }[], (r) => openCopiaEditForm(r as unknown as Copia)); break;
+      case 'pessoasFisicas': abrir(pessoasFisicas, openEditForm); break;
+      case 'alunos': abrir(alunos, openAlunoEditForm); break;
+      case 'colaboradores': abrir(colaboradores as unknown as { id?: string }[], (r) => openColaboradorEditForm(r as unknown as Colaborador)); break;
+      case 'periodosLetivos': abrir(periodosLetivos, openPeriodoLetivoEditForm); break;
+      case 'ativos': abrir(ativos, openAtivoEditForm); break;
+      case 'pessoasJuridicas': abrir(pessoasJuridicas, openPjEditForm); break;
+      case 'usuarios': abrir(usuarios, openAdminEditForm); break;
+      case 'perfis': abrir(perfis, openPerfilEditForm); break;
+      case 'cgItems': abrir(cgItems, openCgEditForm); break;
+      case 'manutencoes': abrir(manutencoes, openManutencaoEditForm); break;
+    }
+    // A mensagem de sucesso continua, a menos que o formulário mostre outra.
+    if (mensagem && ultimaMensagemRef.current === '') setMessage(mensagem);
+    // Só quando há um registro a reabrir: as listas já chegaram (foram recarregadas antes).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [versaoReabrir]);
+
   /* ── "Salvar e adicionar" (rodapé dos formulários) ── */
   /** Formulário novo a abrir quando o salvamento em andamento terminar com sucesso. */
   const salvarEAdicionarRef = useRef<(() => void) | null>(null);
@@ -5054,7 +5148,19 @@ export default function Home() {
    * O formulário novo limpa a mensagem; a de sucesso ("Cadastrado com sucesso!"...) é
    * mantida, a menos que ele mostre outra (ex.: sem permissão para adicionar).
    */
-  function abrirNovoAposSalvar() {
+  function abrirNovoAposSalvar(registro?: { lista: ListaReabrir; id: string | null | undefined }) {
+    // Ctrl+Shift+S: em vez de ficar na lista, reabre o formulário do registro gravado.
+    const continuar = continuarNoFormularioRef.current;
+    continuarNoFormularioRef.current = false;
+    const idCriado = idCriadoRef.current;
+    idCriadoRef.current = null;
+    const idReabrir = registro ? registro.id || idCriado : null;
+    if (continuar && registro && idReabrir) {
+      salvarEAdicionarRef.current = null;
+      reabrirAposSalvarRef.current = { lista: registro.lista, id: idReabrir, mensagem: ultimaMensagemRef.current };
+      setVersaoReabrir((v) => v + 1);
+      return;
+    }
     const novo = salvarEAdicionarRef.current;
     if (!novo) return;
     salvarEAdicionarRef.current = null;
@@ -6708,14 +6814,14 @@ export default function Home() {
           setMessage("Atualizado com sucesso!");
         }
       } else {
-        await criarCategoriaAtivo(payload, auditAutor);
+        registrarCriado(await criarCategoriaAtivo(payload, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
       setCategoriaForm(emptyCgForm);
       setCategoriaEditingId(null);
       await loadCategoriasAtivos();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'categoriasAtivos', id: categoriaEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -6913,14 +7019,14 @@ export default function Home() {
           setMessage("Atualizado com sucesso!");
         }
       } else {
-        await criarCurso(payload, auditAutor);
+        registrarCriado(await criarCurso(payload, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
       setCursoForm(emptyCgForm);
       setCursoEditingId(null);
       await loadCursos();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'cursos', id: cursoEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -7116,14 +7222,14 @@ export default function Home() {
           setMessage("Atualizado com sucesso!");
         }
       } else {
-        await criarDisciplina(payload, auditAutor);
+        registrarCriado(await criarDisciplina(payload, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
       setDisciplinaForm(emptyCgForm);
       setDisciplinaEditingId(null);
       await loadDisciplinas();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'disciplinas', id: disciplinaEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -7365,7 +7471,7 @@ export default function Home() {
           setMessage("Atualizado com sucesso!");
         }
       } else {
-        await criarTurma(payload as unknown as Omit<Turma, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor);
+        registrarCriado(await criarTurma(payload as unknown as Omit<Turma, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
       setTurmaForm(emptyCgForm);
@@ -7373,7 +7479,7 @@ export default function Home() {
       setTurmaEditingId(null);
       await loadTurmas();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'turmas', id: turmaEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -7638,7 +7744,7 @@ export default function Home() {
           setMessage("Atualizado com sucesso!");
         }
       } else {
-        await criarTurmaDisciplina(payload as unknown as Omit<TurmaDisciplina, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor);
+        registrarCriado(await criarTurmaDisciplina(payload as unknown as Omit<TurmaDisciplina, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
       setTurmaDisciplinaForm(emptyCgForm);
@@ -7646,7 +7752,7 @@ export default function Home() {
       setTurmaDisciplinaEditingId(null);
       await loadTurmasDisciplinas();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'turmasDisciplinas', id: turmaDisciplinaEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -7968,7 +8074,7 @@ export default function Home() {
         }
       } else {
         // O status só é escolhido no cadastro (depois, pelo "Alterar status").
-        await criarCopia({ ...payload, ie_status: copiaExtra.ie_status || 'A' } as unknown as Omit<Copia, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor);
+        registrarCriado(await criarCopia({ ...payload, ie_status: copiaExtra.ie_status || 'A' } as unknown as Omit<Copia, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
       setCopiaForm(emptyCgForm);
@@ -7977,7 +8083,7 @@ export default function Home() {
       setCopiaEditingId(null);
       await loadCopias();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'copias', id: copiaEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8182,14 +8288,14 @@ export default function Home() {
           setEditingId(null);
           await loadPessoasFisicas();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'pessoasFisicas', id: editingId });
           return;
         }
 
         await atualizarPessoaFisica(editingId, payloadPessoa, auditAutor);
         setMessage("Atualizado com sucesso!");
       } else {
-        await criarPessoaFisica(payloadPessoa, auditAutor);
+        registrarCriado(await criarPessoaFisica(payloadPessoa, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8197,7 +8303,7 @@ export default function Home() {
       setEditingId(null);
       await loadPessoasFisicas();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'pessoasFisicas', id: editingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8246,14 +8352,14 @@ export default function Home() {
           setAlunoEditingId(null);
           await loadAlunos();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'alunos', id: alunoEditingId });
           return;
         }
 
         await atualizarAluno(alunoEditingId, payloadAluno, auditAutor);
         setMessage("Atualizado com sucesso!");
       } else {
-        await criarAluno(payloadAluno, auditAutor);
+        registrarCriado(await criarAluno(payloadAluno, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8261,7 +8367,7 @@ export default function Home() {
       setAlunoEditingId(null);
       await loadAlunos();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'alunos', id: alunoEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8308,14 +8414,14 @@ export default function Home() {
           setColaboradorEditingId(null);
           await loadColaboradores();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'colaboradores', id: colaboradorEditingId });
           return;
         }
 
         await atualizarColaborador(colaboradorEditingId, colaboradorForm, auditAutor);
         setMessage("Atualizado com sucesso!");
       } else {
-        await criarColaborador(colaboradorForm, auditAutor);
+        registrarCriado(await criarColaborador(colaboradorForm, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8323,7 +8429,7 @@ export default function Home() {
       setColaboradorEditingId(null);
       await loadColaboradores();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'colaboradores', id: colaboradorEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8370,14 +8476,14 @@ export default function Home() {
           setPeriodoLetivoEditingId(null);
           await loadPeriodosLetivos();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'periodosLetivos', id: periodoLetivoEditingId });
           return;
         }
 
         await atualizarPeriodoLetivo(periodoLetivoEditingId, periodoLetivoForm, auditAutor);
         setMessage("Atualizado com sucesso!");
       } else {
-        await criarPeriodoLetivo(periodoLetivoForm, auditAutor);
+        registrarCriado(await criarPeriodoLetivo(periodoLetivoForm, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8385,7 +8491,7 @@ export default function Home() {
       setPeriodoLetivoEditingId(null);
       await loadPeriodosLetivos();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'periodosLetivos', id: periodoLetivoEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8433,14 +8539,14 @@ export default function Home() {
           setAtivoEditingId(null);
           await loadAtivos();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'ativos', id: ativoEditingId });
           return;
         }
 
         await atualizarAtivo(ativoEditingId, ativoForm, auditAutor);
         setMessage("Atualizado com sucesso!");
       } else {
-        await criarAtivo(ativoForm, auditAutor);
+        registrarCriado(await criarAtivo(ativoForm, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8448,7 +8554,7 @@ export default function Home() {
       setAtivoEditingId(null);
       await loadAtivos();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'ativos', id: ativoEditingId });
     } catch (e) {
       console.error('Erro ao salvar ativo:', e);
       setMessage("Erro ao salvar.");
@@ -8504,14 +8610,14 @@ export default function Home() {
           setPjEditingId(null);
           await loadPessoasJuridicas();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'pessoasJuridicas', id: pjEditingId });
           return;
         }
 
         await atualizarPessoaJuridica(pjEditingId, pjForm, auditAutor);
         setMessage("Atualizado com sucesso!");
       } else {
-        await criarPessoaJuridica(pjForm, auditAutor);
+        registrarCriado(await criarPessoaJuridica(pjForm, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8519,7 +8625,7 @@ export default function Home() {
       setPjEditingId(null);
       await loadPessoasJuridicas();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'pessoasJuridicas', id: pjEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8591,7 +8697,7 @@ export default function Home() {
           setAdminEditingId(null);
           await loadUsuarios();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'usuarios', id: adminEditingId });
           return;
         }
 
@@ -8634,7 +8740,7 @@ export default function Home() {
           setMessage("Usuário já existente.");
           return;
         }
-        const id = await criarUsuario(usuarioPayload as any, auditAutor);
+        const id = await criarUsuario(usuarioPayload as any, auditAutor); registrarCriado(id);
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8642,7 +8748,7 @@ export default function Home() {
       setAdminForm(emptyAdminForm);
       setAdminEditingId(null);
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'usuarios', id: adminEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8689,7 +8795,7 @@ export default function Home() {
           setPerfilEditingId(null);
           await loadPerfis();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'perfis', id: perfilEditingId });
           return;
         }
 
@@ -8702,7 +8808,7 @@ export default function Home() {
           setMessage("Perfil já existente.");
           return;
         }
-        await criarPerfil(payload as any, auditAutor);
+        registrarCriado(await criarPerfil(payload as any, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
 
@@ -8710,7 +8816,7 @@ export default function Home() {
       setPerfilForm({ ds_perfil: '', ds_observacao: '', ie_status: 'A' });
       setPerfilEditingId(null);
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'perfis', id: perfilEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -8783,7 +8889,7 @@ export default function Home() {
           setCgEditingId(null);
           await loadCgItems();
           setView("list");
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'cgItems', id: cgEditingId });
           return;
         }
 
@@ -8823,37 +8929,37 @@ export default function Home() {
         setMessage("Atualizado com sucesso!");
       } else {
         if (cgKind === 'sexo') {
-          await criarSexo(payload as any, auditAutor);
+          registrarCriado(await criarSexo(payload as any, auditAutor));
         } else if (cgKind === 'estadoCivil') {
-          await criarEstadoCivil(payload as any, auditAutor);
+          registrarCriado(await criarEstadoCivil(payload as any, auditAutor));
         } else if (cgKind === 'corRaca') {
-          await criarCorRaca(payload as any, auditAutor);
+          registrarCriado(await criarCorRaca(payload as any, auditAutor));
         } else if (cgKind === 'profissao') {
-          await criarProfissao(payload as any, auditAutor);
+          registrarCriado(await criarProfissao(payload as any, auditAutor));
         } else if (cgKind === 'logradouro') {
-          await criarLogradouro(payload as any, auditAutor);
+          registrarCriado(await criarLogradouro(payload as any, auditAutor));
         } else if (cgKind === 'grauParentesco') {
-          await criarGrauParentesco(payload as any, auditAutor);
+          registrarCriado(await criarGrauParentesco(payload as any, auditAutor));
         } else if (cgKind === 'cargo') {
-          await criarCargo(payload as any, auditAutor);
+          registrarCriado(await criarCargo(payload as any, auditAutor));
         } else if (cgKind === 'vinculoContratual') {
-          await criarVinculoContratual(payload as any, auditAutor);
+          registrarCriado(await criarVinculoContratual(payload as any, auditAutor));
         } else if (cgKind === 'localizacao') {
-          await criarLocalizacao(payload as any, auditAutor);
+          registrarCriado(await criarLocalizacao(payload as any, auditAutor));
         } else if (cgKind === 'marca') {
-          await criarMarca(payload as any, auditAutor);
+          registrarCriado(await criarMarca(payload as any, auditAutor));
         } else if (cgKind === 'sistemaOperacional') {
-          await criarSistemaOperacional(payload as any, auditAutor);
+          registrarCriado(await criarSistemaOperacional(payload as any, auditAutor));
         } else if (cgKind === 'combustivel') {
-          await criarCombustivel(payload as any, auditAutor);
+          registrarCriado(await criarCombustivel(payload as any, auditAutor));
         } else if (cgKind === 'modalidadeEnsino') {
-          await criarModalidadeEnsino(payload as any, auditAutor);
+          registrarCriado(await criarModalidadeEnsino(payload as any, auditAutor));
         } else if (cgKind === 'formatoPapel') {
-          await criarFormatoPapel(payload as any, auditAutor);
+          registrarCriado(await criarFormatoPapel(payload as any, auditAutor));
         } else if (cgKind === 'tipoPapel') {
-          await criarTipoPapel(payload as any, auditAutor);
+          registrarCriado(await criarTipoPapel(payload as any, auditAutor));
         } else {
-          await criarOrgaoEmissor(payload as any, auditAutor);
+          registrarCriado(await criarOrgaoEmissor(payload as any, auditAutor));
         }
         setMessage("Cadastrado com sucesso!");
       }
@@ -8862,7 +8968,7 @@ export default function Home() {
       setCgEditingId(null);
       await loadCgItems();
       setView("list");
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'cgItems', id: cgEditingId });
     } catch {
       setMessage("Erro ao salvar.");
     } finally {
@@ -9265,6 +9371,20 @@ export default function Home() {
       setAdminSubmitting(false);
     }
   }
+  /**
+   * Botão direito em qualquer lugar da área de trabalho (fora do menu lateral) abre o menu
+   * do sistema, nunca o do navegador (só nos campos de texto, para copiar e colar). Na linha,
+   * a própria linha abre o menu do registro. Fora das linhas: o do registro selecionado (o
+   * último clicado) na tabela mais próxima; sem ele, o do registro aberto no formulário; sem
+   * nenhum dos dois, as opções que não dependem de registro (hoje nenhuma nas listas).
+   */
+  function abrirMenuDaArea(event: React.MouseEvent<HTMLDivElement>) {
+    if (repassandoMenu() || event.defaultPrevented || cliqueEmCampoEditavel(event.target)) return;
+    if (abrirMenuDoRegistroSelecionado(event, event.currentTarget)) return;
+    openFormContextMenu(event);
+    event.preventDefault();
+  }
+
   function openFormContextMenu(event: React.MouseEvent) {
     if (view !== 'form' || !activeSection) return;
     let item: ContextMenuState['item'] | null = null;
@@ -10249,16 +10369,16 @@ export default function Home() {
           setManutencaoEditingId(null);
           await loadManutencoes();
           setView('list');
-          abrirNovoAposSalvar();
+          abrirNovoAposSalvar({ lista: 'manutencoes', id: manutencaoEditingId });
           return;
         }
         await atualizarManutencao(manutencaoEditingId, manutencaoForm, auditAutor);
       } else {
-        await criarManutencao(manutencaoForm, auditAutor);
+        registrarCriado(await criarManutencao(manutencaoForm, auditAutor));
       }
       await loadManutencoes();
       setView('list');
-      abrirNovoAposSalvar();
+      abrirNovoAposSalvar({ lista: 'manutencoes', id: manutencaoEditingId });
     } catch {
       setMessage('Erro ao salvar.');
     } finally {
@@ -13452,6 +13572,7 @@ export default function Home() {
                 <ImagemFormView
                   campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'imagem')}
                   campoErros={imagemCampoErros}
+                  readOnly={ehImagemProtegida(imagens.find((i) => i.id === imagemEditingId))}
                   message={message}
                   editingId={imagemEditingId}
                   imagem={imagemForm}
@@ -14236,7 +14357,8 @@ export default function Home() {
             }
             if (contextMenu.section === 'administracaoSistema' && adminManageSelection === 'imagens') {
               const items: { label: string; onClick: () => void }[] = [];
-              if (permissoesAdmin.renomearImagem) {
+              // A logo do sistema não pode ser renomeada.
+              if (permissoesAdmin.renomearImagem && !ehImagemProtegida(contextMenu.item as Imagem)) {
                 items.push({ label: 'Renomear imagem', onClick: () => { openRenomearModal(contextMenu.item as Imagem); setContextMenu(null); } });
               }
               return items.length > 0 ? items : undefined;
@@ -14818,7 +14940,7 @@ export default function Home() {
       <div style={{ marginLeft: '3rem' }} className="h-full flex flex-col overflow-hidden">
         <div
           className="w-full flex-1 flex flex-col min-h-0 px-[15px] py-[15px]"
-          onContextMenu={openFormContextMenu}
+          onContextMenu={abrirMenuDaArea}
         >
           {allowedSections.length === 0 ? (
             <div className="flex h-full items-center justify-center">
@@ -17164,7 +17286,7 @@ export default function Home() {
         return (
           <LookupModal
             {...base}
-            titulo={`Assumir ativos: ${nome || nr}`}
+            titulo={`Ativos: ${nome || nr}`}
             // O filtro de Ativos e, no fim, Responsável: --- todos, Sim os marcados, Não os desmarcados
             // (as caixas como estavam ao clicar em Filtrar).
             campos={[...base.campos, { key: 'ie_responsavel', rotulo: 'Responsável', campo, colecao: 'ativo_responsavel', tipo: 'opcoes', opcoes: [{ value: 'S', label: 'Sim' }, { value: 'N', label: 'Não' }] }]}
@@ -19220,6 +19342,22 @@ export default function Home() {
                         }}
                         options={(relatorioParamOpcoes[nome] ?? []).map((o) => ({ value: o.cd, label: o.ds }))}
                         error={paramGerarFaltantes.includes(nome)}
+                      />
+                    ) : parametro.ie_tipo === 'DT' ? (
+                      // Data: mesma máscara dos outros campos de data do sistema.
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="DD/MM/AAAA"
+                        aria-label={texto}
+                        autoFocus={i === 0}
+                        value={relatorioParamValues[nome] ?? ''}
+                        onChange={(e) => {
+                          setParamGerarFaltantes((prev) => prev.filter((n) => n !== nome));
+                          setRelatorioParamValues((prev) => ({ ...prev, [nome]: applyDateMask(e.target.value) }));
+                        }}
+                        className={`w-full rounded-[3px] border bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa] ${paramGerarFaltantes.includes(nome) ? 'border-red-500' : 'border-slate-300'}`}
                       />
                     ) : (
                       <input

@@ -94,7 +94,7 @@ export interface ParametroSql {
   ie_obrigatorio?: "S" | "N";
   /** A = ativo; I = inativo (não é perguntado; o :nome fica vazio). */
   ie_status?: "A" | "I" | null;
-  /** Tipo do campo no modal ao gerar: I = Input; D = Dropdown (opções do ds_sql). */
+  /** Tipo do campo no modal ao gerar: I = Input; D = Dropdown (opções do ds_sql); DT = Data. */
   ie_tipo?: TipoParametro | null;
   /** Dropdown: SQL das opções (coluna cd = valor passado ao relatório; ds = texto exibido). */
   ds_sql?: string | null;
@@ -104,12 +104,18 @@ export interface ParametroSql {
   ds_usuario_alteracao?: string;
 }
 
-/** Tipo do parâmetro: Input (campo de texto) ou Dropdown (opções do SQL do parâmetro). */
-export type TipoParametro = "I" | "D";
+/**
+ * Tipo do parâmetro: Input (campo de texto), Dropdown (opções do SQL do parâmetro) ou
+ * Data (máscara DD/MM/AAAA; vai ao SQL do relatório como AAAA-MM-DD).
+ */
+export type TipoParametro = "I" | "D" | "DT";
 export const TIPOS_PARAMETRO: { value: TipoParametro; label: string }[] = [
   { value: "I", label: "Input" },
   { value: "D", label: "Dropdown" },
+  { value: "DT", label: "Data" },
 ];
+/** Tipo gravado: o informado, se for um dos tipos; senão, Input. */
+export const tipoDoParametro = (tipo: unknown): TipoParametro => (tipo === "D" || tipo === "DT" ? tipo : "I");
 
 /* ── Banda ── */
 
@@ -393,7 +399,7 @@ export async function salvarParametroSql(parametro: ParametroSql): Promise<Param
     ie_perguntar: parametro.ie_perguntar === "S" ? "S" : "N",
     ie_obrigatorio: parametro.ie_obrigatorio === "S" ? "S" : "N",
     ie_status: parametro.ie_status === "I" ? "I" : "A",
-    ie_tipo: parametro.ie_tipo === "D" ? "D" : "I",
+    ie_tipo: tipoDoParametro(parametro.ie_tipo),
     // SQL só no Dropdown.
     ds_sql: parametro.ie_tipo === "D" ? (parametro.ds_sql ?? "") : null,
   };

@@ -13,8 +13,6 @@
     "db:migrar:producao": "node --env-file=.env.producao scripts/migrar-esquema.mjs",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
     "seed:producao": "node --env-file=.env.producao scripts/seed.mjs",
-    "seed:cg": "node --env-file=.env.local scripts/seed-cadastros-gerais.mjs",
-    "seed:cg:producao": "node --env-file=.env.producao scripts/seed-cadastros-gerais.mjs",
     "db:limpar": "node --env-file=.env.local scripts/limpar-banco.mjs",
     "db:limpar:producao": "node --env-file=.env.producao scripts/limpar-banco.mjs",
     "db:copiar-producao": "node scripts/copiar-producao-homologacao.mjs",

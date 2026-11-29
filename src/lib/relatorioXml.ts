@@ -193,6 +193,7 @@ const OPCOES_IMPORTACAO: Record<string, readonly string[]> = {
   "relatorio.ie_orientacao": ["P", "I"],
   "relatorio.ie_borda": ["solid_fina", "solid_grossa", "dupla", "tracejada", "pontilhada"],
   "banda.ie_tipo": ["cabecalho", "detalhe", "rodape"],
+  "parametro.ie_tipo": ["I", "D", "DT"],
   "elemento.ie_tipo": ["sql", "conteudo", "imagem", "parametro", "pagina", "data_hora", "usuario", "linha"],
   "elemento.ie_alinhamento": ["centro", "direita", "esquerda"],
   "elemento.ie_fonte": ["arial", "calibri", "courier_new", "times_new_roman", "verdana"],

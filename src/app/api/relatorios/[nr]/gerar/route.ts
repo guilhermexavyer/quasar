@@ -63,6 +63,17 @@ interface Dados {
 interface Banda { nr: number; tipo: string | null; sql: string; superior: number | null; origem: string }
 
 /** Tipo da coluna para a tela (pelo OID do tipo no PostgreSQL). */
+/** Parâmetro do tipo Data: DD/MM/AAAA (ou já AAAA-MM-DD) → 'AAAA-MM-DD'; data inexistente → null. */
+function dataParaIso(valor: string): string | null {
+  const br = valor.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const iso = valor.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const [dia, mes, ano] = br ? [br[1], br[2], br[3]] : iso ? [iso[3], iso[2], iso[1]] : [];
+  if (!dia || !mes || !ano) return null;
+  const data = new Date(Date.UTC(Number(ano), Number(mes) - 1, Number(dia)));
+  if (data.getUTCFullYear() !== Number(ano) || data.getUTCMonth() !== Number(mes) - 1 || data.getUTCDate() !== Number(dia)) return null;
+  return `${ano}-${mes}-${dia}`;
+}
+
 function tipoDaColuna(campo: FieldDef): TipoColuna {
   switch (campo.dataTypeID) {
     case 20: case 21: case 23: case 26: case 700: case 701: case 1700: case 790:
@@ -130,7 +141,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         : `do relatório (usado pela banda ${b.nr_sequencia})`,
     }));
     const { rows: parametros } = await query<Registro>(
-      "select cd_atributo, ds_parametro, ds_label, vl_padrao, ie_perguntar, ie_obrigatorio from relatorio_parametro where nr_seq_relatorio = $1 and coalesce(ie_status, 'A') = 'A'",
+      "select cd_atributo, ds_parametro, ds_label, vl_padrao, ie_perguntar, ie_obrigatorio, ie_tipo from relatorio_parametro where nr_seq_relatorio = $1 and coalesce(ie_status, 'A') = 'A'",
       [nrRelatorio]
     );
     const porNome = new Map(parametros.map((p) => [nomeDoParametro(p.cd_atributo as string).toLowerCase(), p]));
@@ -146,7 +157,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (valor === "" && parametro.ie_obrigatorio === "S") {
         throw new ErroValidacao(`Informe o parâmetro "${String(parametro.ds_label || parametro.ds_parametro || chave)}".`);
       }
-      return valor === "" ? null : valor;
+      if (valor === "") return null;
+      // Data: DD/MM/AAAA vira 'AAAA-MM-DD' (o PostgreSQL entende em :nome::date e em comparações com date).
+      if (parametro.ie_tipo === "DT") {
+        const iso = dataParaIso(valor);
+        if (!iso) throw new ErroValidacao(`O parâmetro "${String(parametro.ds_label || parametro.ds_parametro || chave)}" não é uma data válida (DD/MM/AAAA).`);
+        return iso;
+      }
+      return valor;
     }
 
     /** SQL preparado de cada texto (null = vazio: a banda sai vazia). Barrado pelas travas: erro. */

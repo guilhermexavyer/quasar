@@ -1,40 +1,91 @@
 #!/usr/bin/env node
 /**
- * Seeder — Implantação inicial (PostgreSQL)
+ * Seeder — o que já vem com o sistema (PostgreSQL + Storage)
  *
- * Cria o mínimo para acessar o sistema:
- *   - perfil  → 'Administrador', com todas as funções liberadas. Sem
- *               config_permissoes: o sistema trata a ausência como "tudo
- *               liberado", inclusive permissões criadas no futuro.
- *   - usuario → 'administrador' (senha em SHA-256, mesmo formato do login),
- *               com Base de Conhecimento e Central de Suporte, vinculado ao
- *               perfil 'Administrador' (também como perfil ativo).
+ * Numa transação só:
+ *   - perfil  → 'Quasar': todas as funções, sempre (o sistema ignora o config_funcoes dele e
+ *               libera tudo, inclusive funções criadas no futuro). Ninguém o altera nem exclui.
+ *   - usuario → 'quasar' (usuário alternativo 'quasar', senha 'quasarquasar' em SHA-256, o
+ *               formato do login), com o perfil 'Quasar' (também como ativo), Base de
+ *               Conhecimento, Central de Suporte, Parâmetros da Função e Ver auditoria.
+ *               Ninguém o altera nem exclui.
+ *   - aviso   → "Esqueceu sua senha?" e "Política de Privacidade"
+ *               (scripts/dados/aviso-*.html).
+ *   - imagem  → 'Logo Quasar - Colorida' (scripts/dados/logo-quasar-colorida.png, enviada ao
+ *               Storage). Não pode ser alterada nem excluída.
+ *   - Cadastros Gerais → scripts/dados/cadastros-gerais.json.
+ *   - Parâmetros (Administração do Sistema > Parâmetros) → cores dos status de Cópias,
+ *               Períodos letivos, Ativos e Manutenções, e os tipos de arquivo das Cópias.
+ * Os nomes protegidos ('quasar', 'Quasar' e o caminho da logo) são os mesmos de
+ * src/lib/registrosProtegidos.ts.
  *
- * IDEMPOTENTE: se o perfil/usuário já existirem, não são recriados (apenas o
- * vínculo do usuário com o perfil é garantido). Tudo roda numa transação.
- * Troque a senha do administrador depois do primeiro acesso.
+ * IDEMPOTENTE: o que já existe não é recriado (perfil, usuário e imagem pelo nome/caminho;
+ * aviso se já houver; cada tabela de Cadastros Gerais e cada parâmetro só se estiver vazio).
  *
  * Uso:
- *   node --env-file=.env.local scripts/seed.mjs              → grava
- *   node --env-file=.env.local scripts/seed.mjs --dry-run    → só mostra o que seria feito (desfaz no fim)
+ *   npm run seed                      → homologação (.env.local)
+ *   npm run seed:producao             → produção (.env.producao)
+ *   node --env-file=.env.local scripts/seed.mjs --dry-run   → só mostra o que seria feito (desfaz no fim; não envia a imagem)
  */
 import { createHash } from "node:crypto";
-import { ajustarSequencia, auditarCriacao, conectar, encerrarComErro, textoDoErro } from "./lib/conexao.mjs";
+import { readFileSync } from "node:fs";
+import { ajustarSequencia, auditarCriacao, conectar, encerrarComErro, storage, textoDoErro } from "./lib/conexao.mjs";
 
 const DRY_RUN = process.argv.includes("--dry-run");
 
 /* Implantação: usuário e data de criação dos registros do seeder */
 const USUARIO_IMPLANTACAO = "implantacao";
-const DATA_IMPLANTACAO = new Date().toISOString();
-
-const USUARIO_ADMIN = {
-  ds_usuario: "administrador",
-  ds_usuario_alternativo: "administrador",
-  senha: "quasar.01",
+/** Data fixa dos registros da implantação: 01/01/2026 às 00:00:00 (horário de Brasília). */
+const DATA_IMPLANTACAO = new Date("2026-01-01T00:00:00-03:00").toISOString();
+const controle = {
+  dt_criacao: DATA_IMPLANTACAO,
+  dt_alteracao: DATA_IMPLANTACAO,
+  ds_usuario_criacao: USUARIO_IMPLANTACAO,
+  ds_usuario_alteracao: USUARIO_IMPLANTACAO,
 };
 
-/* Funções do sistema (mesmas chaves de FuncaoId em src/lib/perfilUtils.ts) */
-const TODAS_FUNCOES = ["pessoaFisica", "estruturaAcademica", "patrimonio", "relatorio", "administracaoSistema", "cadastrosGerais"];
+const PERFIL_QUASAR = "Quasar";
+const USUARIO_QUASAR = { ds_usuario: "quasar", ds_usuario_alternativo: "quasar", senha: "quasarquasar" };
+const IMAGEM_LOGO = {
+  ds_imagem: "Logo Quasar - Colorida",
+  arquivoLocal: "scripts/dados/logo-quasar-colorida.png",
+  caminho: "images/logo-quasar-colorida.png",
+  mime: "image/png",
+};
+/* Funções do sistema (SectionType em src/app/page.tsx). O perfil Quasar tem todas, mesmo as futuras. */
+const TODAS_FUNCOES = ["pessoaFisica", "administracaoSistema", "cadastrosGerais", "estruturaAcademica", "patrimonio", "relatorio", "logs", "controleCopias"];
+
+/* Cadastros Gerais: tabelas e colunas aceitas no arquivo (as de controle o seeder preenche). */
+const ARQUIVO_CG = "scripts/dados/cadastros-gerais.json";
+const COLUNAS_CG = /^(nr_sequencia|ds_[a-z_]+|sg_[a-z_]+|qt_[a-z_]+|nr_cbo|ie_status)$/;
+const TABELAS_CG = new Set([
+  "cargo", "combustivel", "cor_raca", "estado_civil", "formato_papel", "grau_parentesco", "localizacao",
+  "logradouro", "marca", "modalidade_ensino", "orgao_emissor", "profissao", "sexo", "sistema_operacional",
+  "tipo_papel", "vinculo_contratual",
+]);
+
+/**
+ * Parâmetros da função (uma linha, nr_sequencia 1): cor do status em cd_cor; listas em ds_regra.
+ * Tipos de arquivo das Cópias na ordem de EXTENSOES_ARQUIVO_COPIA (src/lib/copiaArquivoUtils.ts).
+ */
+const PARAMETROS = [
+  { tabela: "copia_param_cor_aguardando", cd_cor: "#ffab00", rotulo: "Cópias: cor do status Aguardando" },
+  { tabela: "copia_param_cor_cancelado", cd_cor: "#d50000", rotulo: "Cópias: cor do status Cancelado" },
+  { tabela: "copia_param_cor_entregue", cd_cor: "#00c853", rotulo: "Cópias: cor do status Entregue" },
+  { tabela: "copia_param_cor_impresso", cd_cor: "#448aff", rotulo: "Cópias: cor do status Impresso" },
+  { tabela: "copia_param_tipos_arquivo", ds_regra: "pdf,doc,docx,txt,xls,xlsx,csv,ppt,pptx,jpg,jpeg,png", rotulo: "Cópias: tipos de arquivo" },
+  { tabela: "periodo_letivo_param_cor_andamento", cd_cor: "#00c853", rotulo: "Período letivo: cor do status Em andamento" },
+  { tabela: "periodo_letivo_param_cor_encerrado", cd_cor: "#d50000", rotulo: "Período letivo: cor do status Encerrado" },
+  { tabela: "ativo_param_cor_descartado", cd_cor: "#000000", rotulo: "Ativo: cor do status Descartado" },
+  { tabela: "ativo_param_cor_estoque", cd_cor: "#448aff", rotulo: "Ativo: cor do status Estoque" },
+  { tabela: "ativo_param_cor_manutencao", cd_cor: "#ffab00", rotulo: "Ativo: cor do status Manutenção" },
+  { tabela: "ativo_param_cor_operacional", cd_cor: "#00c853", rotulo: "Ativo: cor do status Operacional" },
+  { tabela: "manutencao_param_cor_cancelada", cd_cor: "#d50000", rotulo: "Manutenção: cor do status Cancelada" },
+  { tabela: "manutencao_param_cor_concluida", cd_cor: "#00c853", rotulo: "Manutenção: cor do status Concluída" },
+  { tabela: "manutencao_param_cor_andamento", cd_cor: "#ffab00", rotulo: "Manutenção: cor do status Em andamento" },
+];
+
+const fazer = (verbo) => (DRY_RUN ? `${verbo.endsWith("s") ? "seriam" : "seria"} ${verbo}` : verbo);
 
 /**
  * Próximo número da tabela, calculado aqui (e não pela sequência do banco): uma
@@ -46,95 +97,163 @@ async function proximoNumero(db, tabela) {
   return Number(rows[0].n);
 }
 
-const controle = {
-  dt_criacao: DATA_IMPLANTACAO,
-  dt_alteracao: DATA_IMPLANTACAO,
-  ds_usuario_criacao: USUARIO_IMPLANTACAO,
-  ds_usuario_alteracao: USUARIO_IMPLANTACAO,
-};
-
-async function semearPerfilAdministrador(db) {
-  const { rows } = await db.query("select nr_sequencia from perfil where lower(btrim(ds_perfil)) = 'administrador' order by nr_sequencia limit 1");
-  if (rows[0]) {
-    console.log(`ℹ️  perfil: Administrador já existe (${rows[0].nr_sequencia})`);
-    return Number(rows[0].nr_sequencia);
-  }
-  const dados = {
-    ds_perfil: "Administrador",
-    ds_observacao: "Perfil padrão do sistema com acesso a todas as funções.",
-    ie_status: "A",
-    config_funcoes: JSON.stringify(TODAS_FUNCOES),
-  };
-  const { rows: novo } = await db.query(
-    `insert into perfil (nr_sequencia, ds_perfil, ds_observacao, ie_status, config_funcoes, dt_criacao, dt_alteracao, ds_usuario_criacao, ds_usuario_alteracao)
-     values ($7, $1, $2, $3, $4::jsonb, $5, $5, $6, $6) returning nr_sequencia`,
-    [dados.ds_perfil, dados.ds_observacao, dados.ie_status, dados.config_funcoes, DATA_IMPLANTACAO, USUARIO_IMPLANTACAO, await proximoNumero(db, "perfil")]
+/** Insere um registro (com as colunas de controle), grava a auditoria e devolve o nr_sequencia. */
+async function inserir(db, tabela, dados, { auditoria = dados } = {}) {
+  const linha = { nr_sequencia: dados.nr_sequencia ?? (await proximoNumero(db, tabela)), ...dados, ...controle };
+  const nomes = Object.keys(linha);
+  const { rows } = await db.query(
+    `insert into ${tabela} (${nomes.join(", ")}) values (${nomes.map((_, i) => `$${i + 1}`).join(", ")}) returning nr_sequencia`,
+    nomes.map((n) => linha[n])
   );
-  const nr = Number(novo[0].nr_sequencia);
-  await auditarCriacao(db, "perfil", nr, USUARIO_IMPLANTACAO, DATA_IMPLANTACAO, { nr_sequencia: nr, ...dados, ...controle });
-  console.log(`✅ perfil: Administrador ${DRY_RUN ? "seria inserido" : "inserido"} (${nr})`);
+  const nr = Number(rows[0].nr_sequencia);
+  await auditarCriacao(db, tabela, nr, USUARIO_IMPLANTACAO, DATA_IMPLANTACAO, { nr_sequencia: nr, ...auditoria, ...controle });
   return nr;
 }
 
-async function semearUsuarioAdministrador(db, perfilSeq) {
-  const { rows } = await db.query(
-    "select nr_sequencia, config_perfis from usuario where lower(btrim(ds_usuario)) = $1 order by nr_sequencia limit 1",
-    [USUARIO_ADMIN.ds_usuario]
-  );
-  const existente = rows[0];
-  if (existente) {
-    const perfis = Array.isArray(existente.config_perfis) ? existente.config_perfis : [];
-    if (perfis.includes(perfilSeq)) {
-      console.log(`ℹ️  usuario: administrador já existe e já possui o perfil (${perfilSeq})`);
-      return;
-    }
-    await db.query(
-      "update usuario set config_perfis = $1::jsonb, config_perfil_ativo = $2 where nr_sequencia = $3",
-      [JSON.stringify([...perfis, perfilSeq]), String(perfilSeq), existente.nr_sequencia]
-    );
-    console.log(`✅ usuario: administrador existente ${DRY_RUN ? "receberia" : "recebeu"} o perfil (${perfilSeq})`);
+async function semearPerfil(db) {
+  const { rows } = await db.query("select nr_sequencia from perfil where lower(btrim(ds_perfil)) = lower($1) order by nr_sequencia limit 1", [PERFIL_QUASAR]);
+  if (rows[0]) {
+    console.log(`ℹ️  perfil: ${PERFIL_QUASAR} já existe (${rows[0].nr_sequencia})`);
+    return Number(rows[0].nr_sequencia);
+  }
+  const nr = await inserir(db, "perfil", {
+    ds_perfil: PERFIL_QUASAR,
+    ds_observacao: "Perfil do sistema: acesso a todas as funções. Não pode ser alterado.",
+    ie_status: "A",
+    config_funcoes: JSON.stringify(TODAS_FUNCOES),
+  });
+  console.log(`✅ perfil: ${PERFIL_QUASAR} ${fazer("inserido")} (${nr})`);
+  return nr;
+}
+
+async function semearUsuario(db, perfilSeq) {
+  const { rows } = await db.query("select nr_sequencia from usuario where lower(btrim(ds_usuario)) = $1 limit 1", [USUARIO_QUASAR.ds_usuario]);
+  if (rows[0]) {
+    console.log(`ℹ️  usuario: ${USUARIO_QUASAR.ds_usuario} já existe (${rows[0].nr_sequencia})`);
     return;
   }
-
   const dados = {
-    ds_usuario: USUARIO_ADMIN.ds_usuario,
-    ds_usuario_alternativo: USUARIO_ADMIN.ds_usuario_alternativo,
-    ds_observacao: "",
+    ds_usuario: USUARIO_QUASAR.ds_usuario,
+    ds_usuario_alternativo: USUARIO_QUASAR.ds_usuario_alternativo,
+    ds_observacao: "Usuário do sistema. Não pode ser alterado.",
     ie_status: "A",
     ie_base_conhecimento: "S",
     ie_central_suporte: "S",
+    ie_parametros_funcao: "S",
+    ie_ver_auditoria: "S",
     config_perfis: JSON.stringify([perfilSeq]),
     config_perfil_ativo: String(perfilSeq),
   };
-  // SHA-256 em hexadecimal — mesmo formato conferido no login (src/lib/server/senha.ts)
-  const hash = createHash("sha256").update(USUARIO_ADMIN.senha).digest("hex");
-  const { rows: novo } = await db.query(
-    `insert into usuario (nr_sequencia, ds_usuario, ds_usuario_alternativo, ds_senha, ds_observacao, ie_status, ie_base_conhecimento, ie_central_suporte,
-                          config_perfis, config_perfil_ativo, dt_criacao, dt_alteracao, ds_usuario_criacao, ds_usuario_alteracao)
-     values ($12, $1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $10, $11, $11) returning nr_sequencia`,
-    [dados.ds_usuario, dados.ds_usuario_alternativo, hash, dados.ds_observacao, dados.ie_status, dados.ie_base_conhecimento,
-      dados.ie_central_suporte, dados.config_perfis, dados.config_perfil_ativo, DATA_IMPLANTACAO, USUARIO_IMPLANTACAO, await proximoNumero(db, "usuario")]
-  );
-  const nr = Number(novo[0].nr_sequencia);
+  // SHA-256 em hexadecimal — mesmo formato conferido no login (src/lib/server/senha.ts).
+  const ds_senha = createHash("sha256").update(USUARIO_QUASAR.senha).digest("hex");
   // A auditoria nunca guarda a senha.
-  await auditarCriacao(db, "usuario", nr, USUARIO_IMPLANTACAO, DATA_IMPLANTACAO, { nr_sequencia: nr, ...dados, ...controle });
-  console.log(`✅ usuario: administrador ${DRY_RUN ? "seria inserido" : "inserido"} (${nr}) com o perfil (${perfilSeq})`);
+  const nr = await inserir(db, "usuario", { ...dados, ds_senha }, { auditoria: dados });
+  console.log(`✅ usuario: ${USUARIO_QUASAR.ds_usuario} ${fazer("inserido")} (${nr}) com o perfil ${PERFIL_QUASAR} (${perfilSeq})`);
 }
 
-console.log(`🌱 Seeder — Implantação inicial${DRY_RUN ? " (dry-run)" : ""}`);
+async function semearAviso(db) {
+  const { rows } = await db.query("select count(*)::int as n from aviso");
+  if (rows[0].n > 0) {
+    console.log("ℹ️  aviso: já existe");
+    return;
+  }
+  await inserir(db, "aviso", {
+    nr_sequencia: 1,
+    ds_esqueceu_senha: readFileSync("scripts/dados/aviso-esqueceu-senha.html", "utf8").replace(/\r\n/g, "\n").trim(),
+    ds_politica_privacidade: readFileSync("scripts/dados/aviso-politica-privacidade.html", "utf8").replace(/\r\n/g, "\n").trim(),
+  });
+  console.log(`✅ aviso: Esqueceu sua senha? e Política de Privacidade ${fazer("inseridos")}`);
+}
+
+/** Cadastro da logo; o arquivo vai ao Storage antes do COMMIT (devolve o envio pendente). */
+async function semearImagem(db) {
+  const { rows } = await db.query("select nr_sequencia from imagem where ds_caminho_storage = $1", [IMAGEM_LOGO.caminho]);
+  if (rows[0]) {
+    console.log(`ℹ️  imagem: ${IMAGEM_LOGO.ds_imagem} já existe (${rows[0].nr_sequencia})`);
+    return null;
+  }
+  const bytes = readFileSync(IMAGEM_LOGO.arquivoLocal);
+  const nr = await inserir(db, "imagem", {
+    ds_imagem: IMAGEM_LOGO.ds_imagem,
+    ie_arquivo: IMAGEM_LOGO.caminho,
+    ds_arquivo: IMAGEM_LOGO.caminho.split("/").pop(),
+    ds_mime: IMAGEM_LOGO.mime,
+    nr_tamanho: bytes.length,
+    ds_caminho_storage: IMAGEM_LOGO.caminho,
+  });
+  console.log(`✅ imagem: ${IMAGEM_LOGO.ds_imagem} ${fazer("inserida")} (${nr})`);
+  return bytes;
+}
+
+async function semearCadastrosGerais(db) {
+  const { colecoes } = JSON.parse(readFileSync(ARQUIVO_CG, "utf8"));
+  let total = 0;
+  for (const [tabela, itens] of Object.entries(colecoes)) {
+    if (!TABELAS_CG.has(tabela)) throw new Error(`Tabela não permitida em ${ARQUIVO_CG}: ${tabela}`);
+    const { rows } = await db.query(`select count(*)::int as n from ${tabela}`);
+    if (rows[0].n > 0) {
+      console.log(`ℹ️  ${tabela.padEnd(20)} já tem ${rows[0].n} registro(s) — pulada`);
+      continue;
+    }
+    // Inserção em lote: uma consulta para os registros e outra para a auditoria.
+    const linhas = itens.map((item) => {
+      const invalida = Object.keys(item).find((c) => !COLUNAS_CG.test(c));
+      if (invalida) throw new Error(`${tabela}: coluna não permitida no arquivo: ${invalida}`);
+      return { ...item, ...controle };
+    });
+    const nomes = [...new Set(linhas.flatMap((l) => Object.keys(l)))];
+    const valores = [];
+    const tuplas = linhas.map((l) => `(${nomes.map((n) => { valores.push(l[n] ?? null); return "$" + valores.length; }).join(", ")})`);
+    await db.query(`insert into ${tabela} (${nomes.join(", ")}) values ${tuplas.join(", ")}`, valores);
+    await db.query(
+      `insert into log_auditoria (ds_colecao, nr_seq_registro, nr_seq_usuario, usuario_nome, acao, "timestamp", detalhes)
+       select $1, (d->>'nr_sequencia')::bigint, null, $2, 'create', $3, d from jsonb_array_elements($4::jsonb) as d`,
+      [tabela, USUARIO_IMPLANTACAO, DATA_IMPLANTACAO, JSON.stringify(linhas)]
+    );
+    await ajustarSequencia(db, tabela);
+    console.log(`✅ ${tabela.padEnd(20)} ${itens.length} registro(s) ${fazer("inseridos")}`);
+    total += itens.length;
+  }
+  return total;
+}
+
+async function semearParametros(db) {
+  for (const { tabela, rotulo, ...valores } of PARAMETROS) {
+    const { rows } = await db.query(`select count(*)::int as n from ${tabela}`);
+    if (rows[0].n > 0) {
+      console.log(`ℹ️  parâmetro: ${rotulo} já existe`);
+      continue;
+    }
+    await inserir(db, tabela, { nr_sequencia: 1, ...valores });
+    await ajustarSequencia(db, tabela);
+    console.log(`✅ parâmetro: ${rotulo} ${fazer("inserido")} (${valores.cd_cor ?? valores.ds_regra})`);
+  }
+}
+
+console.log(`🌱 Seeder — o que já vem com o sistema${DRY_RUN ? " (dry-run)" : ""}`);
+// Chave do Storage conferida antes de qualquer gravação (a logo vai para lá).
+const st = DRY_RUN ? null : storage(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, "o arquivo .env usado");
 const db = await conectar();
 try {
   await db.query("BEGIN");
-  const perfilSeq = await semearPerfilAdministrador(db);
-  await semearUsuarioAdministrador(db, perfilSeq);
-  await ajustarSequencia(db, "perfil");
-  await ajustarSequencia(db, "usuario");
+  const perfilSeq = await semearPerfil(db);
+  await semearUsuario(db, perfilSeq);
+  await semearAviso(db);
+  const logo = await semearImagem(db);
+  const totalCg = await semearCadastrosGerais(db);
+  await semearParametros(db);
+  for (const t of ["perfil", "usuario", "aviso", "imagem"]) await ajustarSequencia(db, t);
   if (DRY_RUN) {
     await db.query("ROLLBACK");
-    console.log("\n👀 Dry-run concluído. Nada foi gravado.");
+    console.log(`\n👀 Dry-run concluído (${totalCg} registro(s) de Cadastros Gerais). Nada foi gravado nem enviado.`);
   } else {
+    // A logo vai ao Storage antes do COMMIT: se o envio falhar, nada é gravado.
+    if (logo) {
+      await st.enviar(IMAGEM_LOGO.caminho, logo, IMAGEM_LOGO.mime);
+      console.log(`☁️  Storage: ${IMAGEM_LOGO.caminho} enviada`);
+    }
     await db.query("COMMIT");
-    console.log("\n🎉 Concluído!");
+    console.log(`\n🎉 Concluído! Entre com o usuário ${USUARIO_QUASAR.ds_usuario}.`);
   }
 } catch (erro) {
   await db.query("ROLLBACK").catch(() => undefined);

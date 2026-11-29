@@ -183,7 +183,7 @@ export const FORMULARIOS_GENERICOS: Record<string, SecaoGenerica[]> = {
       { campo: "ie_status", rotulo: "Status", span: 2, tipo: "dropdown", formatar: status },
       { campo: "ie_perguntar", rotulo: "Perguntar", span: 2, tipo: "check" },
       { campo: "ie_obrigatorio", rotulo: "Obrigatório", span: 2, tipo: "check" },
-      { campo: "ie_tipo", rotulo: "Tipo", span: 2, tipo: "dropdown", formatar: (v) => (v === "D" ? "Dropdown" : v === "I" ? "Input" : "") },
+      { campo: "ie_tipo", rotulo: "Tipo", span: 2, tipo: "dropdown", formatar: (v) => (v === "D" ? "Dropdown" : v === "DT" ? "Data" : v === "I" ? "Input" : "") },
       { campo: "ds_sql", rotulo: "SQL", span: 12, tipo: "textoLongo" },
     ],
   }],

@@ -519,6 +519,8 @@ export default function ColaboradorListView({
                       return (
                       <tr
                         key={colaborador.id}
+                        // Linha do clique (as marcadas na caixa também ficam destacadas): menu de contexto fora das linhas.
+                        data-registro-clicado={selectedId === colaborador.id ? 'true' : undefined}
                         className={`cursor-[context-menu] hover:bg-[#eee] ${selectedId === colaborador.id || marcado ? 'row-selected' : ''} ${colaborador.ie_status === 'D' ? 'registro-desligado' : ''}`}
                         onClick={() => setSelectedId((prev) => (prev === colaborador.id ? null : colaborador.id ?? null))}
                         onContextMenu={(e) => {
@@ -646,6 +648,7 @@ export default function ColaboradorListView({
                         showPlaceholder={false}
                         className="min-w-[130px]"
                       />
+                      <span className="text-sm text-slate-600 whitespace-nowrap">{selecionados.length} registro(s) selecionado(s)</span>
                     </div>
                   </div>
 

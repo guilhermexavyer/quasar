@@ -5,22 +5,25 @@ import type { Registro } from "@/lib/server/esquema";
 import { ErroAcesso } from "@/lib/server/http";
 import type { PerfilEmUso } from "@/lib/server/repositorio";
 import type { Sessao } from "@/lib/server/sessao";
+import { ehImagemProtegida, ehPerfilQuasar, ehUsuarioQuasar } from "@/lib/registrosProtegidos";
 
 /**
  * Regras de acesso aplicadas no servidor nesta etapa (as mesmas que a tela já
  * aplicava, agora sem depender do navegador):
- *   - o usuário 'administrador' e o perfil 'Administrador' só podem ser
- *     alterados/excluídos pelo próprio administrador;
+ *   - o usuário 'quasar', o perfil 'Quasar' e a logo do sistema (registros que já vêm
+ *     com o sistema, src/lib/registrosProtegidos.ts) não podem ser alterados nem excluídos;
+ *   - o perfil 'Quasar' libera todas as permissões, sempre;
  *   - gerir usuários e perfis exige a permissão correspondente do perfil ativo.
  * PENDÊNCIA: checagem por função/permissão nas demais tabelas.
  */
 
+/** Usuário 'quasar': acesso total sem perfis e o único que usa o perfil 'Quasar'. */
 export function ehAdministrador(usuario: Registro | null | undefined): boolean {
-  return String(usuario?.ds_usuario ?? "").trim().toLowerCase() === "administrador";
+  return ehUsuarioQuasar(usuario);
 }
 
 function ehPerfilAdministrador(perfil: Registro | null | undefined): boolean {
-  return String(perfil?.ds_perfil ?? "").trim().toLowerCase() === "administrador";
+  return ehPerfilQuasar(perfil);
 }
 
 /** nr_sequencia dos perfis delegados ao usuário (config_perfis). */
@@ -53,6 +56,8 @@ async function permissoesAtivas(sessao: Sessao): Promise<PermissoesConfig | null
   if (perfis.length === 0) return ehAdministrador(sessao.usuario) ? null : {};
   const nrAtivo = Number(sessao.usuario.config_perfil_ativo);
   const ativo = perfis.find((p) => Number(p.nr_sequencia) === nrAtivo) ?? perfis[0];
+  // Perfil Quasar: tudo liberado, inclusive permissões criadas no futuro.
+  if (ehPerfilAdministrador(ativo)) return null;
   const bruto = ativo.config_permissoes;
   const texto = bruto == null ? null : typeof bruto === "string" ? bruto : JSON.stringify(bruto);
   const versao = ativo.config_permissoes_v == null ? undefined : Number(ativo.config_permissoes_v);
@@ -91,7 +96,7 @@ async function exigirPermissao(sessao: Sessao, permissao: string) {
 }
 
 /** Tabelas com regra própria de escrita (exigirAcessoEscrita); nas demais, basta a sessão. */
-export const TABELAS_COM_REGRA_DE_ESCRITA = new Set(["usuario", "perfil", "relatorio", "relatorio_banda", "relatorio_banda_elemento", "relatorio_parametro"]);
+export const TABELAS_COM_REGRA_DE_ESCRITA = new Set(["usuario", "perfil", "imagem", "relatorio", "relatorio_banda", "relatorio_banda_elemento", "relatorio_parametro"]);
 
 /**
  * Relatório de origem Quasar ('Q'): desenvolvido pela equipe do Quasar, não pode ser
@@ -122,21 +127,23 @@ export async function exigirAcessoEscrita(
   sessao: Sessao, tabela: string, operacao: "criar" | "atualizar" | "excluir",
   atual: Registro | null, dados?: Registro
 ): Promise<void> {
-  // O usuário 'administrador' e o perfil 'Administrador' são o acesso padrão do
-  // sistema: ninguém os altera nem exclui, nem o próprio administrador.
-  if (tabela === "usuario") {
+  // O usuário 'quasar', o perfil 'Quasar' e a logo do sistema já vêm com o sistema:
+  // ninguém os altera nem exclui, nem o próprio usuário 'quasar'.
+  if (tabela === "imagem") {
+    if (ehImagemProtegida(atual)) throw new ErroAcesso("A imagem do sistema não pode ser alterada nem excluída.");
+  } else if (tabela === "usuario") {
     const ehProprio = atual != null && Number(atual.nr_sequencia) === sessao.nrUsuario;
     const chaves = Object.keys(dados ?? {});
     // Trocar a própria senha (menu do usuário) é sempre permitido, inclusive ao administrador.
     if (operacao === "atualizar" && ehProprio && chaves.length === 1 && chaves[0] === "ds_senha") return;
-    if (ehAdministrador(atual)) throw new ErroAcesso("O usuário administrador não pode ser alterado.");
+    if (ehAdministrador(atual)) throw new ErroAcesso("O usuário quasar não pode ser alterado.");
     if (operacao !== "excluir" && ehAdministrador(dados)) throw new ErroAcesso("Nome de usuário reservado.");
     await exigirPermissao(sessao, "acessar_usuarios");
   } else if (tabela === "perfil") {
     // Migração automática da versão das permissões, feita pela tela de qualquer usuário.
     const chaves = Object.keys(dados ?? {}).sort().join(",");
     if (operacao === "atualizar" && chaves === "config_permissoes,config_permissoes_v" && !ehPerfilAdministrador(atual)) return;
-    if (ehPerfilAdministrador(atual)) throw new ErroAcesso("O perfil Administrador não pode ser alterado.");
+    if (ehPerfilAdministrador(atual)) throw new ErroAcesso("O perfil Quasar não pode ser alterado.");
     if (operacao !== "excluir" && ehPerfilAdministrador(dados)) throw new ErroAcesso("Nome de perfil reservado.");
     await exigirPermissao(sessao, "acessar_perfis");
   } else if (tabela === "relatorio") {
