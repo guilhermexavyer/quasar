@@ -50,6 +50,7 @@
  */
 
 import { atualizarNomesDeTabelas } from "@/lib/tabelasRenomeadas";
+import { codigoAtualDoElemento } from "@/lib/relatorioElementoCodigos";
 
 export const FORMATO_EXPORTACAO_RELATORIO = "1";
 
@@ -67,7 +68,7 @@ export const CAMPOS_EXPORTADOS = {
     "cd_background_registro", "cd_background_label", "ds_sql",
   ],
   elemento: [
-    "ds_elemento", "nr_camada", "ie_tipo", "qt_esquerda", "qt_topo", "qt_largura", "qt_altura",
+    "ds_elemento", "nr_ordem", "ie_tipo", "qt_esquerda", "qt_topo", "qt_largura", "qt_altura",
     "qt_padding_superior", "qt_padding_inferior", "qt_padding_esquerda", "qt_padding_direita",
     "ie_alinhamento", "ie_fonte", "qt_fonte", "ie_estilo", "ie_mascara", "qt_casas_decimais", "ie_status",
     "cd_cor", "cd_background", "ie_quebrar_linha",
@@ -194,16 +195,16 @@ const OPCOES_IMPORTACAO: Record<string, readonly string[]> = {
   "relatorio.ie_borda": ["solid_fina", "solid_grossa", "dupla", "tracejada", "pontilhada"],
   "banda.ie_tipo": ["cabecalho", "detalhe", "rodape"],
   "parametro.ie_tipo": ["I", "D", "DT"],
-  "elemento.ie_tipo": ["sql", "conteudo", "imagem", "parametro", "pagina", "data_hora", "usuario", "linha"],
-  "elemento.ie_alinhamento": ["centro", "direita", "esquerda"],
-  "elemento.ie_fonte": ["arial", "calibri", "courier_new", "times_new_roman", "verdana"],
-  "elemento.ie_estilo": ["italico", "italico_sublinhado", "negrito", "negrito_italico", "negrito_sublinhado", "sublinhado", "negrito_italico_sublinhado"],
-  "elemento.ie_mascara": ["cep", "cnpj", "cpf", "data", "data_hora", "hora", "moeda", "numero", "porcentagem"],
+  "elemento.ie_tipo": ["SQL", "C", "I", "P", "PG", "DH", "U", "L"],
+  "elemento.ie_alinhamento": ["C", "D", "E", "J"],
+  "elemento.ie_fonte": ["A", "C", "CN", "TNR", "V"],
+  "elemento.ie_estilo": ["I", "IS", "N", "NI", "NS", "S", "T"],
+  "elemento.ie_mascara": ["CEP", "CNPJ", "CPF", "D", "DH", "H", "M", "N", "P"],
 };
 const SIM_NAO = ["S", "N"];
 const STATUS = ["A", "I"];
 const CAMPOS_SIM_NAO = /^ie_(borda_|nova_pagina|exibir_label|imprimir_vazio|alternar_background|quebrar_linha|perguntar|obrigatorio)/;
-/** Campos numéricos: inteiros (qt_*, nr_ordem, nr_camada) ou decimais (margens e medidas do papel). */
+/** Campos numéricos: inteiros (qt_*, nr_ordem; nr_camada = Ordem do elemento antes da 0052) ou decimais (margens e medidas do papel). */
 const ehDecimal = (campo: string) => campo.startsWith("nr_margem_") || campo === "qt_largura" || campo === "qt_altura";
 const ehNumero = (campo: string) => campo.startsWith("qt_") || campo === "nr_ordem" || campo === "nr_camada" || campo.startsWith("nr_margem_");
 const ehCor = (campo: string) => campo === "cd_cor" || campo.startsWith("cd_background");
@@ -231,8 +232,11 @@ export function lerRelatorioXml(texto: string): { dados: RelatorioImportado | nu
   const lerCampos = (el: Element, tipo: keyof typeof CAMPOS_EXPORTADOS, rotulo: string): Record<string, string> => {
     const saida: Record<string, string> = {};
     for (const campo of CAMPOS_EXPORTADOS[tipo]) {
-      const valor = filho(el, campo)?.textContent ?? "";
-      if (valor === "") continue;
+      // Arquivo exportado antes da 0052: a Ordem do elemento vinha como nr_camada.
+      const bruto = filho(el, campo)?.textContent || (tipo === "elemento" && campo === "nr_ordem" ? filho(el, "nr_camada")?.textContent ?? "" : "");
+      if (bruto === "") continue;
+      // Arquivo exportado antes da 0053: códigos antigos (ex.: "conteudo") viram os atuais ("C").
+      const valor = tipo === "elemento" ? codigoAtualDoElemento(campo, bruto) : bruto;
       const opcoes = OPCOES_IMPORTACAO[`${tipo}.${campo}`] ?? (campo === "ie_status" ? STATUS : CAMPOS_SIM_NAO.test(campo) ? SIM_NAO : null);
       if (opcoes && !opcoes.includes(valor)) problemas.push(`${rotulo}: valor "${valor}" inválido em ${campo}.`);
       else if (ehNumero(campo) && !(ehDecimal(campo) ? /^\d+(\.\d+)?$/ : /^\d+$/).test(valor)) problemas.push(`${rotulo}: ${campo} deve ser um número (veio "${valor}").`);

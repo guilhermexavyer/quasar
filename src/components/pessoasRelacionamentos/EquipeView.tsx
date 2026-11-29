@@ -909,6 +909,7 @@ function MembrosDaEquipe({
         <div className="flex items-center gap-3">
           {!aberto && <AbasRegistros abas={[{ valor: "membros", rotulo: "Membros" }]} ativa="membros" />}
           {!aberto && <button type="button" onClick={novoMembro} className={CLASSE_LINK}>Adicionar</button>}
+          {aberto && <button type="button" onClick={fecharFormulario} className={CLASSE_LINK}>Fechar</button>}
         </div>
       </div>
 

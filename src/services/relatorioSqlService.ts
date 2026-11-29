@@ -187,55 +187,60 @@ export async function excluirBandaSql(id: string, nrBanda?: number | null): Prom
  *   - Página: "Página X de Y"; Data/hora: data e hora da geração; Usuário: quem gerou;
  *   - Linha: linha reta na caixa do elemento (horizontal se Tamanho >= Altura; senão vertical).
  */
-export type TipoElemento = "sql" | "conteudo" | "imagem" | "parametro" | "pagina" | "data_hora" | "usuario" | "linha";
+export type TipoElemento = "SQL" | "C" | "I" | "P" | "PG" | "DH" | "U" | "L";
 export const TIPOS_ELEMENTO: { value: TipoElemento; label: string }[] = [
-  { value: "sql", label: "SQL" },
-  { value: "conteudo", label: "Conteúdo" },
-  { value: "imagem", label: "Imagem" },
-  { value: "parametro", label: "Parâmetro" },
-  { value: "pagina", label: "Página" },
-  { value: "data_hora", label: "Data/hora" },
-  { value: "usuario", label: "Usuário" },
-  { value: "linha", label: "Linha" },
+  { value: "SQL", label: "SQL" },
+  { value: "C", label: "Conteúdo" },
+  { value: "I", label: "Imagem" },
+  { value: "P", label: "Parâmetro" },
+  { value: "PG", label: "Página" },
+  { value: "DH", label: "Data/hora" },
+  { value: "U", label: "Usuário" },
+  { value: "L", label: "Linha" },
 ];
 /** Máscara do valor (SQL e Parâmetro), em ordem alfabética. */
 export const MASCARAS_ELEMENTO = [
-  { value: "cep", label: "CEP" },
-  { value: "cnpj", label: "CNPJ" },
-  { value: "cpf", label: "CPF" },
-  { value: "data", label: "Data" },
-  { value: "data_hora", label: "Data e hora" },
-  { value: "hora", label: "Hora" },
-  { value: "moeda", label: "Moeda" },
-  { value: "numero", label: "Número" },
-  { value: "porcentagem", label: "Porcentagem" },
+  { value: "CEP", label: "CEP" },
+  { value: "CNPJ", label: "CNPJ" },
+  { value: "CPF", label: "CPF" },
+  { value: "D", label: "Data" },
+  { value: "DH", label: "Data e hora" },
+  { value: "H", label: "Hora" },
+  { value: "M", label: "Moeda" },
+  { value: "N", label: "Número" },
+  { value: "P", label: "Porcentagem" },
 ];
+/** Máscaras de data e hora (as únicas do elemento Data/hora). */
+export const MASCARAS_DATA_HORA = ["D", "DH", "H"];
+/** Máscaras numéricas (com Casas decimais). */
+export const MASCARAS_NUMERICAS = ["N", "M", "P"];
 /** Estilo do texto, em ordem alfabética. */
 export const ESTILOS_ELEMENTO = [
-  { value: "italico", label: "Itálico" },
-  { value: "italico_sublinhado", label: "Itálico + Sublinhado" },
-  { value: "negrito", label: "Negrito" },
-  { value: "negrito_italico", label: "Negrito + Itálico" },
-  { value: "negrito_sublinhado", label: "Negrito + Sublinhado" },
-  { value: "sublinhado", label: "Sublinhado" },
-  { value: "negrito_italico_sublinhado", label: "Todos" },
+  { value: "I", label: "Itálico" },
+  { value: "IS", label: "Itálico + Sublinhado" },
+  { value: "N", label: "Negrito" },
+  { value: "NI", label: "Negrito + Itálico" },
+  { value: "NS", label: "Negrito + Sublinhado" },
+  { value: "S", label: "Sublinhado" },
+  { value: "T", label: "Todos" },
 ];
 /** Alinhamento do texto, em ordem alfabética (sem "---": padrão Esquerda). */
 export const ALINHAMENTOS_ELEMENTO = [
-  { value: "centro", label: "Centro" },
-  { value: "direita", label: "Direita" },
-  { value: "esquerda", label: "Esquerda" },
+  { value: "C", label: "Centro" },
+  { value: "D", label: "Direita" },
+  { value: "E", label: "Esquerda" },
+  { value: "J", label: "Justificado" },
 ];
-export const ALINHAMENTO_ELEMENTO_PADRAO = "esquerda";
+export const ALINHAMENTO_ELEMENTO_PADRAO = "E";
 /** Fontes do elemento (no PDF, cada uma usa a fonte padrão do PDF mais parecida). */
 /** Fonte padrão (sem "---"). */
-export const FONTE_ELEMENTO_PADRAO = "arial";
+export const FONTE_ELEMENTO_PADRAO = "A";
 export const FONTES_ELEMENTO = [
-  { value: "arial", label: "Arial" },
-  { value: "calibri", label: "Calibri" },
-  { value: "courier_new", label: "Courier New" },
-  { value: "times_new_roman", label: "Times New Roman" },
-  { value: "verdana", label: "Verdana" },
+  { value: "A", label: "Arial" },
+  { value: "C", label: "Calibri" },
+  { value: "CN", label: "Courier New" },
+  { value: "TNR", label: "Times New Roman" },
+  { value: "V", label: "Verdana" },
 ];
 
 /** Elemento de uma banda do PDF (relatorio_banda_elemento). Medidas em pixels (px). */
@@ -273,8 +278,8 @@ export interface ElementoBanda {
   qt_padding_inferior?: number | string | null;
   qt_padding_esquerda?: number | string | null;
   qt_padding_direita?: number | string | null;
-  /** Camada no PDF: o de menor Camada sai por cima (empate ou vazio: o de menor Sequência). */
-  nr_camada?: number | string | null;
+  /** Ordem no PDF: o de menor Ordem sai por cima (empate ou vazio: o de menor Sequência). */
+  nr_ordem?: number | string | null;
   /** Bordas do elemento: 'S' desenha a borda daquele lado. */
   ie_borda_superior?: "S" | "N" | null;
   ie_borda_inferior?: "S" | "N" | null;
@@ -301,7 +306,7 @@ export async function salvarElementoBanda(elemento: ElementoBanda): Promise<Elem
     nr_seq_banda: elemento.nr_seq_banda,
     nr_seq_relatorio: elemento.nr_seq_relatorio,
     ds_elemento: textoOuNulo(elemento.ds_elemento),
-    nr_camada: inteiroOuNulo(elemento.nr_camada),
+    nr_ordem: inteiroOuNulo(elemento.nr_ordem),
     ie_status: elemento.ie_status === "I" ? "I" : "A",
     ie_tipo: elemento.ie_tipo || null,
     nr_seq_imagem: inteiroOuNulo(elemento.nr_seq_imagem),
@@ -657,7 +662,7 @@ export async function importarRelatorioXml(texto: string, nomeArquivo: string): 
           ...(e.campos as unknown as ElementoBanda),
           nr_seq_banda: banda.nr_sequencia,
           nr_seq_relatorio: nrRelatorio,
-          nr_camada: numeroOuNulo(e.campos.nr_camada),
+          nr_ordem: numeroOuNulo(e.campos.nr_ordem),
           nr_seq_imagem: null,
         });
         if (el.id) criados.push({ tabela: "relatorio_banda_elemento", id: el.id });

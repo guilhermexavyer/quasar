@@ -289,6 +289,9 @@ export default function PessoaFisicaDetalheView({
           >
             Adicionar
           </button>
+          <button type="button" onClick={onVoltar} className="inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2">
+            Fechar
+          </button>
         </div>
       </div>
 

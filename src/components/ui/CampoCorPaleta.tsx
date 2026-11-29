@@ -46,6 +46,8 @@ interface CampoCorPaletaProps {
   rotuloVazio?: string;
   /** Somente leitura: mostra a cor, sem abrir a paleta (ex.: registros excluídos). */
   somenteLeitura?: boolean;
+  /** Lado do quadrado em px (padrão 34, a altura dos campos; ex.: 22 na linha em edição de uma lista). */
+  tamanho?: number;
 }
 
 /**
@@ -57,7 +59,7 @@ interface CampoCorPaletaProps {
  * abaixo do campo; sem espaço, acima) para não ser cortada pela área de rolagem; fecha ao
  * escolher, ao clicar fora, com Esc, ao rolar ou ao redimensionar a janela.
  */
-export default function CampoCorPaleta({ valor, onChange, disabled, erro, rotuloAcessivel, semTransparente, rotuloVazio = "Transparente", somenteLeitura }: CampoCorPaletaProps) {
+export default function CampoCorPaleta({ valor, onChange, disabled, erro, rotuloAcessivel, semTransparente, rotuloVazio = "Transparente", somenteLeitura, tamanho = 34 }: CampoCorPaletaProps) {
   const [pos, setPos] = useState<{ top: number; left: number; dark: boolean } | null>(null);
   const botaoRef = useRef<HTMLButtonElement | null>(null);
   const popupRef = useRef<HTMLDivElement | null>(null);
@@ -101,7 +103,7 @@ export default function CampoCorPaleta({ valor, onChange, disabled, erro, rotulo
   const nomeDe = (cor: string) => cor || rotuloVazio;
   const inativo = disabled && !somenteLeitura;
   return (
-    <div className="shrink-0" style={{ width: 34, height: 34 }}>
+    <div className="shrink-0" style={{ width: tamanho, height: tamanho }}>
       <button
         ref={botaoRef}
         type="button"

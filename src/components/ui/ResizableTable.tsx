@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { prepararStringColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, medirCabecalhoColuna, medirCelula } from "@/lib/colunasUtils";
+import { prepararStringColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, medirCabecalhoColuna, medirCelulas } from "@/lib/colunasUtils";
 import { elementoVisivel, useVersaoVisivel } from "@/lib/visibilidade";
 import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 
@@ -150,6 +150,20 @@ export default function ResizableTable<T>({
   const tableRef = useRef<HTMLTableElement>(null);
   // Refaz as larguras quando a função volta a aparecer (montada escondida, ex.: após o F5).
   const versaoVisivel = useVersaoVisivel(tableRef);
+  // Lápis da linha (rowOverlay) sempre na borda esquerda visível: acompanha a rolagem horizontal da lista.
+  const comSobreposto = !!rowOverlay;
+  useLayoutEffect(() => {
+    const tabela = tableRef.current;
+    if (!comSobreposto || !tabela) return;
+    let rolagem: HTMLElement | null = tabela.parentElement;
+    while (rolagem && !/(auto|scroll)/.test(getComputedStyle(rolagem).overflowX)) rolagem = rolagem.parentElement;
+    if (!rolagem) return;
+    const alvo = rolagem;
+    const atualizar = () => tabela.style.setProperty("--rt-rolagem-x", `${alvo.scrollLeft}px`);
+    atualizar();
+    alvo.addEventListener("scroll", atualizar, { passive: true });
+    return () => alvo.removeEventListener("scroll", atualizar);
+  }, [comSobreposto, versaoVisivel]);
   const [columnOrder, setColumnOrder] = useState<string[]>(() => columns.map((c) => c.key));
   const [dragCol, setDragCol] = useState<string | null>(null);
   const minWidthsRef = useRef<Record<string, number>>({});
@@ -213,16 +227,9 @@ export default function ResizableTable<T>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columnsKey, fixadas.join(','), storageKeySuffix]);
 
-  function measureHeaderMinWidth(th: HTMLElement): number {
-    return medirCabecalhoColuna(th);
-  }
-
   function measureColumnContentWidth(table: HTMLTableElement, domIdx: number): number {
-    let maior = 0;
-    table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`).forEach((td) => {
-      maior = Math.max(maior, medirCelula(td));
-    });
-    return maior;
+    // Todas as células da coluna medidas de uma vez (uma só recalculada da tabela).
+    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`))));
   }
 
   function applyWidths(table: HTMLTableElement, widths: Record<string, number>) {
@@ -253,10 +260,34 @@ export default function ResizableTable<T>({
     if (ths.length !== columnOrder.length || columnOrder.some((k) => !columns.some((c) => c.key === k))) return;
 
     if (Object.keys(minWidthsRef.current).length === 0) {
-      ths.forEach((th, domIdx) => {
-        const key = columnOrder[domIdx];
-        minWidthsRef.current[key] = measureHeaderMinWidth(th);
+      // Todos os cabeçalhos medidos de uma vez.
+      const larguras = medirCelulas(Array.from(ths), (clone) => {
+        clone.querySelectorAll(".resizer-handle, .rt-resizer-handle").forEach((el) => el.remove());
       });
+      ths.forEach((_, domIdx) => {
+        minWidthsRef.current[columnOrder[domIdx]] = larguras[domIdx];
+      });
+    }
+
+    // Conteúdo: só das colunas que dependem dele (a largura salva pelo usuário dispensa a
+    // medição), todas as células de uma vez — uma só recalculada da tabela, em vez de uma
+    // por célula (lista com muitas linhas e colunas levava segundos para aparecer).
+    const precisaConteudo = (key: string) => {
+      const colDef = columns.find((c) => c.key === key);
+      if (colDef?.status) return false;
+      if (colDef?.fixed) return true;
+      const savedW = ajustadasRef.current[key];
+      return !(savedW && savedW > 0) && !((colDef?.width ?? 0) > 0);
+    };
+    const celulasPorColuna = Array.from(ths).map((_, domIdx) =>
+      precisaConteudo(columnOrder[domIdx]) ? Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`)) : []
+    );
+    const medidas = medirCelulas(celulasPorColuna.flat());
+    const conteudoPorColuna: number[] = [];
+    let posicao = 0;
+    for (const celulas of celulasPorColuna) {
+      conteudoPorColuna.push(Math.max(0, ...medidas.slice(posicao, posicao + celulas.length)));
+      posicao += celulas.length;
     }
 
     const widths: Record<string, number> = {};
@@ -264,7 +295,7 @@ export default function ResizableTable<T>({
       const key = columnOrder[domIdx];
       const minW = minWidthsRef.current[key] || 0;
       const savedW = ajustadasRef.current[key];
-      const contentW = Math.max(measureColumnContentWidth(table, domIdx), larguraColunaSequencia(table, domIdx, rows));
+      const contentW = Math.max(conteudoPorColuna[domIdx], larguraColunaSequencia(table, domIdx, rows));
       const colDef = columns.find((c) => c.key === key);
       const defW = colDef?.width ?? 0;
       // Coluna fixa (ex.: ícone de pré-visualização): o usuário não altera a
@@ -463,7 +494,7 @@ export default function ResizableTable<T>({
         ${CSS_CABECALHO_SEQUENCIA}
       `}</style>
       <div className="relative h-full w-full">
-        <table ref={tableRef} className="text-sm" style={{ tableLayout: "fixed", width: "100%", borderCollapse: "separate", borderSpacing: 0 }}>
+        <table ref={tableRef} data-lista-registros="" className="text-sm" style={{ tableLayout: "fixed", width: "100%", borderCollapse: "separate", borderSpacing: 0 }}>
           <thead>
             <tr className="bg-[#bbb]">
               {columnOrder.map((key) => {
@@ -546,7 +577,8 @@ export default function ResizableTable<T>({
                         <span className="rt-cell-content">{content}</span>
                         {sobreposto && (
                           <span
-                            className="invisible group-hover/linha:visible absolute inset-y-0 left-0 z-[1] flex items-center pl-[6px] pr-[18px] rt-sobreposto"
+                            className="invisible group-hover/linha:visible absolute inset-y-0 z-[1] flex items-center pl-[6px] pr-[18px] rt-sobreposto"
+                            style={{ left: "var(--rt-rolagem-x, 0px)" }}
                             onClick={(e) => e.stopPropagation()}
                             onDoubleClick={(e) => e.stopPropagation()}
                           >

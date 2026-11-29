@@ -98,17 +98,30 @@ export const CSS_CABECALHO_SEQUENCIA =
  * coluna ficava mais larga que o texto. `ajustar` altera o clone antes de medir.
  */
 export function medirCelula(celula: HTMLElement, ajustar?: (clone: HTMLElement) => void): number {
-  const clone = celula.cloneNode(true) as HTMLElement;
-  ajustar?.(clone);
-  Object.assign(clone.style, {
-    position: "absolute", left: "0", top: "0", visibility: "hidden", pointerEvents: "none",
-    display: "inline-block", whiteSpace: "nowrap", width: "max-content", minWidth: "0", maxWidth: "none",
-    overflow: "visible", textOverflow: "clip", boxSizing: "border-box",
+  return medirCelulas([celula], ajustar)[0] ?? 0;
+}
+
+/**
+ * Larguras naturais de várias células de uma vez (ver medirCelula): primeiro insere todos os
+ * clones, depois lê as larguras e só então remove. A tabela é recalculada uma única vez —
+ * medir célula por célula recalcula a tabela inteira a cada uma (lista com muitas linhas e
+ * colunas levava segundos para aparecer).
+ */
+export function medirCelulas(celulas: readonly HTMLElement[], ajustar?: (clone: HTMLElement) => void): number[] {
+  const clones = celulas.map((celula) => {
+    const clone = celula.cloneNode(true) as HTMLElement;
+    ajustar?.(clone);
+    Object.assign(clone.style, {
+      position: "absolute", left: "0", top: "0", visibility: "hidden", pointerEvents: "none",
+      display: "inline-block", whiteSpace: "nowrap", width: "max-content", minWidth: "0", maxWidth: "none",
+      overflow: "visible", textOverflow: "clip", boxSizing: "border-box",
+    });
+    celula.parentNode?.insertBefore(clone, celula.nextSibling);
+    return clone;
   });
-  celula.parentNode?.insertBefore(clone, celula.nextSibling);
-  const largura = clone.getBoundingClientRect().width;
-  clone.remove();
-  return Math.ceil(largura);
+  const larguras = clones.map((clone) => Math.ceil(clone.getBoundingClientRect().width));
+  clones.forEach((clone) => clone.remove());
+  return larguras;
 }
 
 /**
@@ -123,11 +136,7 @@ export function medirCabecalhoColuna(th: HTMLElement): number {
 
 /** Maior largura natural entre as células da coluna (registros da página atual). */
 export function medirConteudoColuna(table: HTMLTableElement, domIdx: number): number {
-  let maior = 0;
-  table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`).forEach((td) => {
-    maior = Math.max(maior, medirCelula(td));
-  });
-  return maior;
+  return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`))));
 }
 
 /**

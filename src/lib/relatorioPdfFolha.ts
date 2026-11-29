@@ -3,7 +3,7 @@ import { desenharBordaPagina } from "@/lib/relatorioPdf";
 import type { Relatorio } from "@/types/relatorio";
 import type { FormatoPapel } from "@/types/formatoPapel";
 import type { Imagem } from "@/types/imagem";
-import { bandasQueSaem, compararOrdemBanda, elementosPorCamada, itemAtivo, nomeDoParametro } from "@/lib/relatorioSql";
+import { bandasQueSaem, compararOrdemBanda, elementosPorOrdem, itemAtivo, nomeDoParametro } from "@/lib/relatorioSql";
 import {
   bandaEhDetalhe,
   obterParametrosSql,
@@ -130,16 +130,17 @@ export function layoutDaFolha(
 /* ── Elementos ── */
 
 const FONTES_PDF: Record<string, string> = {
-  arial: "helvetica", calibri: "helvetica", verdana: "helvetica", times_new_roman: "times", courier_new: "courier",
+  A: "helvetica", C: "helvetica", V: "helvetica", TNR: "times", CN: "courier",
 };
 
 function estiloDaFonte(estilo: string | null | undefined): { fontStyle: string; sublinhado: boolean } {
-  const e = estilo ?? "";
-  const negrito = e.includes("negrito");
-  const italico = e.includes("italico");
+  // N = Negrito, I = Itálico, S = Sublinhado (NI, NS, IS); T = Todos.
+  const e = estilo === "T" ? "NIS" : estilo ?? "";
+  const negrito = e.includes("N");
+  const italico = e.includes("I");
   return {
     fontStyle: negrito && italico ? "bolditalic" : negrito ? "bold" : italico ? "italic" : "normal",
-    sublinhado: e.includes("sublinhado"),
+    sublinhado: e.includes("S"),
   };
 }
 
@@ -190,32 +191,32 @@ function paraNumero(valor: unknown): number | null {
 export function formatarValor(valor: unknown, tipo: DadosRelatorio["colunas"][number]["tipo"] | undefined, elemento: Pick<ElementoBanda, "ie_mascara" | "qt_casas_decimais">): string {
   if (valor === null || valor === undefined || valor === "") return "";
   const mascara = elemento.ie_mascara ?? "";
-  if (mascara === "data" || mascara === "data_hora" || mascara === "hora") {
+  if (mascara === "D" || mascara === "DH" || mascara === "H") {
     const d = paraData(valor);
     if (d) {
-      if (mascara === "data") return d.toLocaleDateString("pt-BR");
+      if (mascara === "D") return d.toLocaleDateString("pt-BR");
       const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      return mascara === "hora" ? hora : `${d.toLocaleDateString("pt-BR")} ${hora}`;
+      return mascara === "H" ? hora : `${d.toLocaleDateString("pt-BR")} ${hora}`;
     }
-  } else if (mascara === "cep" || mascara === "cpf" || mascara === "cnpj") {
+  } else if (mascara === "CEP" || mascara === "CPF" || mascara === "CNPJ") {
     // Só os dígitos (zeros à esquerda completados, para colunas numéricas). Com mais
     // dígitos do que o documento tem, o valor sai como o banco devolve.
     const formatos = {
-      cep: [8, /^(\d{5})(\d{3})$/, "$1-$2"],
-      cpf: [11, /^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4"],
-      cnpj: [14, /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5"],
+      CEP: [8, /^(\d{5})(\d{3})$/, "$1-$2"],
+      CPF: [11, /^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4"],
+      CNPJ: [14, /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5"],
     } as const;
     const [tamanho, padrao, troca] = formatos[mascara];
     const digitos = String(valor).replace(/\D/g, "");
     if (digitos && digitos.length <= tamanho) return digitos.padStart(tamanho, "0").replace(padrao, troca);
-  } else if (mascara === "numero" || mascara === "moeda" || mascara === "porcentagem") {
+  } else if (mascara === "N" || mascara === "M" || mascara === "P") {
     const n = paraNumero(valor);
     if (n !== null) {
       const casas = Math.min(10, Math.max(0, numero(elemento.qt_casas_decimais) ?? 2));
       const opcoes = { minimumFractionDigits: casas, maximumFractionDigits: casas };
-      if (mascara === "moeda") return n.toLocaleString("pt-BR", { ...opcoes, style: "currency", currency: "BRL" });
+      if (mascara === "M") return n.toLocaleString("pt-BR", { ...opcoes, style: "currency", currency: "BRL" });
       const texto = n.toLocaleString("pt-BR", opcoes);
-      return mascara === "porcentagem" ? `${texto}%` : texto;
+      return mascara === "P" ? `${texto}%` : texto;
     }
   }
   return textoDoValor(valor, tipo);
@@ -299,7 +300,7 @@ const semEstilo = (elemento: ElementoBanda): ElementoBanda => ({ ...elemento, ie
  * com fonte, estilo, cor e alinhamento dentro da caixa menos o padding de cada lado.
  */
 function desenharElemento(doc: jsPDF, elemento: ElementoBanda, xBase: number, yBase: number, texto: string): void {
-  const { padding, largura, altura, linhas } = medidasDoElemento(doc, elemento, texto);
+  const { padding, largura, altura, linhas, fimDeParagrafo } = medidasDoElemento(doc, elemento, texto);
   const x = xBase + pxParaMm(numero(elemento.qt_esquerda) ?? 0);
   const y = yBase + pxParaMm(numero(elemento.qt_topo) ?? 0);
 
@@ -309,7 +310,7 @@ function desenharElemento(doc: jsPDF, elemento: ElementoBanda, xBase: number, yB
   }
   if (linhas.length > 0) {
     const desenhar = () => desenharTexto(
-      doc, elemento, linhas,
+      doc, elemento, linhas, fimDeParagrafo,
       x + padding.esquerda, Math.max(0, largura - padding.esquerda - padding.direita),
       y + padding.superior, Math.max(0, altura - padding.superior - padding.inferior),
     );
@@ -338,8 +339,9 @@ function aplicarFonte(doc: jsPDF, elemento: ElementoBanda): void {
 }
 
 /**
- * Caixa (mm) e linhas do texto do elemento. Linhas: Quebrar linha quebra no Tamanho (largura);
- * o Enter sempre quebra. Sem Tamanho, a largura da maior linha; sem Altura, a altura de todas
+ * Caixa (mm) e linhas do texto do elemento. Linhas: Quebrar linha (e o alinhamento Justificado)
+ * quebra no Tamanho (largura); o Enter sempre quebra. `fimDeParagrafo`: a linha termina um
+ * parágrafo (antes de um Enter ou no fim do texto) — no Justificado, ela não é esticada. Sem Tamanho, a largura da maior linha; sem Altura, a altura de todas
  * as linhas (vazio = uma linha), mais o padding.
  */
 function medidasDoElemento(doc: jsPDF, elemento: ElementoBanda, texto: string) {
@@ -351,37 +353,59 @@ function medidasDoElemento(doc: jsPDF, elemento: ElementoBanda, texto: string) {
     ? pxParaMm(larguraPx)
     : Math.max(0, ...texto.split(/\r?\n/).map((l) => doc.getTextWidth(l))) + padding.esquerda + padding.direita;
   const larguraTexto = Math.max(0, largura - padding.esquerda - padding.direita);
-  const linhas: string[] = !texto
-    ? []
-    : elemento.ie_quebrar_linha === "S" && larguraTexto > 0
-      ? doc.splitTextToSize(texto.replace(/\r\n?/g, "\n"), larguraTexto)
-      : texto.split(/\r?\n/);
+  const quebrar = (elemento.ie_quebrar_linha === "S" || elemento.ie_alinhamento === "J") && larguraTexto > 0;
+  const linhas: string[] = [];
+  const fimDeParagrafo: boolean[] = [];
+  if (texto) {
+    for (const paragrafo of texto.split(/\r\n?|\n/)) {
+      const partes: string[] = quebrar && paragrafo ? doc.splitTextToSize(paragrafo, larguraTexto) : [paragrafo];
+      partes.forEach((parte, i) => {
+        linhas.push(parte);
+        fimDeParagrafo.push(i === partes.length - 1);
+      });
+    }
+  }
   const alturaPx = numero(elemento.qt_altura);
   const altura = alturaPx ? pxParaMm(alturaPx) : Math.max(1, linhas.length) * linhaMm + padding.superior + padding.inferior;
-  return { padding, largura, altura, linhas };
+  return { padding, largura, altura, linhas, fimDeParagrafo };
 }
 
 /** Até onde (mm, a partir do topo da banda) o elemento desce com o texto dado: Topo + altura da caixa. */
 function fundoDoElementoMm(doc: jsPDF, elemento: ElementoBanda, texto: string): number {
-  if (elemento.ie_tipo === "imagem" || elemento.ie_tipo === "linha") return pxParaMm(alturaDosElementosPx([elemento]));
+  if (elemento.ie_tipo === "I" || elemento.ie_tipo === "L") return pxParaMm(alturaDosElementosPx([elemento]));
   return pxParaMm(numero(elemento.qt_topo) ?? 0) + medidasDoElemento(doc, elemento, texto).altura;
 }
 
 /**
  * Linhas do texto na caixa. Uma linha: centralizada na Altura. Várias linhas: uma embaixo da
- * outra, a partir do topo da caixa.
+ * outra, a partir do topo da caixa. Justificado: as linhas quebradas no Tamanho ocupam toda a
+ * largura (o espaço que sobra é dividido entre as palavras); a última de cada parágrafo fica à
+ * esquerda.
  */
-function desenharTexto(doc: jsPDF, elemento: ElementoBanda, linhas: string[], x: number, largura: number, y: number, altura: number): void {
-  const alinhamento = elemento.ie_alinhamento === "centro" ? "center" : elemento.ie_alinhamento === "direita" ? "right" : "left";
+function desenharTexto(doc: jsPDF, elemento: ElementoBanda, linhas: string[], fimDeParagrafo: boolean[], x: number, largura: number, y: number, altura: number): void {
+  const justificado = elemento.ie_alinhamento === "J";
+  const alinhamento = elemento.ie_alinhamento === "C" ? "center" : elemento.ie_alinhamento === "D" ? "right" : "left";
   const xTexto = alinhamento === "center" ? x + largura / 2 : alinhamento === "right" ? x + largura : x;
   const linhaMm = tamanhoDaFonte(elemento) * PT_PARA_MM * 1.4;
   const cor = elemento.cd_cor || "#000000";
   doc.setTextColor(cor);
   linhas.forEach((linha, i) => {
     const yTexto = linhas.length === 1 ? y + altura / 2 : y + linhaMm * (i + 0.5);
-    doc.text(linha, xTexto, yTexto, { align: alinhamento, baseline: "middle" });
+    const palavras = linha.trim().split(/\s+/);
+    const larguraPalavras = palavras.reduce((soma, p) => soma + doc.getTextWidth(p), 0);
+    const esticar = justificado && !fimDeParagrafo[i] && palavras.length > 1 && larguraPalavras < largura;
+    if (esticar) {
+      const espaco = (largura - larguraPalavras) / (palavras.length - 1);
+      let xPalavra = x;
+      for (const palavra of palavras) {
+        doc.text(palavra, xPalavra, yTexto, { baseline: "middle" });
+        xPalavra += doc.getTextWidth(palavra) + espaco;
+      }
+    } else {
+      doc.text(linha, xTexto, yTexto, { align: alinhamento, baseline: "middle" });
+    }
     if (estiloDaFonte(elemento.ie_estilo).sublinhado && linha) {
-      const larguraTexto = doc.getTextWidth(linha);
+      const larguraTexto = esticar ? largura : doc.getTextWidth(linha);
       const inicio = alinhamento === "center" ? xTexto - larguraTexto / 2 : alinhamento === "right" ? xTexto - larguraTexto : xTexto;
       const yLinha = yTexto + (tamanhoDaFonte(elemento) * PT_PARA_MM) / 2;
       doc.setDrawColor(cor);
@@ -481,7 +505,7 @@ export async function gerarPdfRelatorio(
     }))
   );
   // Imagens usadas pelos elementos (cada uma baixada uma vez).
-  const usadas = new Set(completas.flatMap((b) => b.elementos).filter((e) => e.ie_tipo === "imagem" && e.nr_seq_imagem != null).map((e) => String(e.nr_seq_imagem)));
+  const usadas = new Set(completas.flatMap((b) => b.elementos).filter((e) => e.ie_tipo === "I" && e.nr_seq_imagem != null).map((e) => String(e.nr_seq_imagem)));
   const carregadas = new Map<string, ImagemCarregada>();
   await Promise.all([...usadas].map(async (nr) => {
     const arquivo = imagens.find((i) => String(i.nr_sequencia) === nr)?.ie_arquivo;
@@ -553,10 +577,10 @@ export function montarPdf(
   /** Texto dos elementos SQL, Conteúdo, Parâmetro, Data/hora e Usuário. */
   const textoDoElemento = (el: ElementoBanda, dadosBanda: DadosRelatorio | undefined, linha: unknown[] | undefined): string => {
     switch (el.ie_tipo) {
-      case "conteudo": return el.ds_conteudo ?? "";
-      case "parametro": return formatarValor(contexto.parametros[(el.cd_alias ?? "").trim().replace(/^:+/, "").toLowerCase()], "texto", el);
-      case "data_hora": return formatarValor(contexto.geradoEm, "datahora", { ie_mascara: el.ie_mascara || "data_hora" });
-      case "usuario": return contexto.usuario;
+      case "C": return el.ds_conteudo ?? "";
+      case "P": return formatarValor(contexto.parametros[(el.cd_alias ?? "").trim().replace(/^:+/, "").toLowerCase()], "texto", el);
+      case "DH": return formatarValor(contexto.geradoEm, "datahora", { ie_mascara: el.ie_mascara || "DH" });
+      case "U": return contexto.usuario;
       default: return valorDoAlias(dadosBanda, linha, el);
     }
   };
@@ -575,18 +599,18 @@ export function montarPdf(
     dentroDaBanda(y, altura, () => {
       // Alternar background: o fundo do registro, na largura da banda, antes dos elementos.
       if (opcoes.fundo) preencherLinha(y, altura, opcoes.fundo);
-      // Camada: de baixo para cima (o de menor Camada, ou de menor Sequência, por último = visível).
-      for (const original of elementosPorCamada(b.elementos)) {
+      // Ordem: de baixo para cima (o de menor Ordem, ou de menor Sequência, por último = visível).
+      for (const original of elementosPorOrdem(b.elementos)) {
         const el = opcoes.estiloPadrao ? semEstilo(original) : original;
-        if (el.ie_tipo === "imagem") {
+        if (el.ie_tipo === "I") {
           desenharImagem(doc, el, margens.esquerda, yElementos, imagens.get(String(el.nr_seq_imagem ?? "")));
           continue;
         }
-        if (el.ie_tipo === "linha") {
+        if (el.ie_tipo === "L") {
           desenharLinha(doc, el, margens.esquerda, yElementos);
           continue;
         }
-        if (el.ie_tipo === "pagina") {
+        if (el.ie_tipo === "PG") {
           // O total de páginas só é conhecido no fim: desenhado depois (paginasPendentes).
           paginasPendentes.push({ pagina: doc.getCurrentPageInfo().pageNumber, elemento: el, y, altura, yElementos });
           continue;
@@ -678,16 +702,16 @@ export function montarPdf(
     const fundoDosLabels = b.banda.cd_background_label || undefined;
     // Registros (cor da banda): todos com a cor; sem ela, o Alternar background.
     const fundoDosRegistros = b.banda.cd_background_registro || undefined;
-    const alturaDosLabels = alturaDaLinha((el) => (el.ie_tipo === "imagem" || el.ie_tipo === "linha" ? "" : el.ds_label ?? ""));
+    const alturaDosLabels = alturaDaLinha((el) => (el.ie_tipo === "I" || el.ie_tipo === "L" ? "" : el.ds_label ?? ""));
     const alturaDoRegistro = (linha: unknown[] | undefined) =>
-      alturaDaLinha((el) => (el.ie_tipo === "pagina" ? "Página 0 de 0" : textoDoElemento(el, dadosBanda, linha)), comLabels);
+      alturaDaLinha((el) => (el.ie_tipo === "PG" ? "Página 0 de 0" : textoDoElemento(el, dadosBanda, linha)), comLabels);
     const desenharLabels = () => {
       const altura = alturaDosLabels;
       aplicarTopo();
       dentroDaBanda(y, altura, () => {
         if (fundoDosLabels) preencherLinha(y, altura, fundoDosLabels);
-        for (const el of elementosPorCamada(b.elementos)) {
-          if (el.ie_tipo === "imagem" || el.ie_tipo === "linha") continue;
+        for (const el of elementosPorOrdem(b.elementos)) {
+          if (el.ie_tipo === "I" || el.ie_tipo === "L") continue;
           desenharElemento(doc, el, margens.esquerda, y - deslocamento, el.ds_label ?? "");
         }
       });

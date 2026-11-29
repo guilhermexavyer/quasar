@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Select from "@/components/ui/Select";
-import { usePaginacaoPersistida } from "@/lib/paginacaoPersistida";
+import { useMostrarTodosOsRegistros, usePaginacaoPersistida } from "@/lib/paginacaoPersistida";
 
 export type PageSize = number | "all";
 
@@ -26,7 +26,9 @@ export function usePagination(totalRecords: number, idPersistencia?: string): Pa
   const persistir = idPersistencia !== undefined;
 
   const currentPage = persistir ? persistida.currentPage : localPage;
-  const pageSize = persistir ? persistida.pageSize : localPageSize;
+  // Exportação da lista (Ctrl+E): todos os registros, também nas listas sem persistência.
+  const todos = useMostrarTodosOsRegistros();
+  const pageSize = persistir || todos ? persistida.pageSize : localPageSize;
   const setCurrentPage = persistir ? persistida.setCurrentPage : setLocalPage;
   const setPageSize = persistir ? persistida.setPageSize : setLocalPageSize;
 

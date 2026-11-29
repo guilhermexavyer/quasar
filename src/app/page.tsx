@@ -160,7 +160,8 @@ import {
   obterParametro,
 } from "@/services/parametroFuncaoService";
 import { gerarCodigoPorRegra, segmentosDoParametro, OPCOES_SEGMENTO_REGRA, QTD_SEGMENTOS_REGRA } from "@/lib/regraCodigoUtils";
-import { EVENTO_SESSAO_EXPIRADA, atualizarPropriaSenha, ouvirCriacoes } from "@/lib/apiCliente";
+import { EVENTO_SESSAO_EXPIRADA, atualizarDado, atualizarPropriaSenha, ouvirCriacoes } from "@/lib/apiCliente";
+import ExportarListaAtalho from "@/components/ui/ExportarListaAtalho";
 import { fetchAuditByPessoaId, fetchAuditByUsuarioId, fetchAuditByDocumentId, AuditEntry } from "@/services/auditService";
 import type { PessoaFisica, ToastStatus } from "@/types/pessoaFisica";
 import type { PessoaJuridica } from "@/types/pessoaJuridica";
@@ -249,12 +250,13 @@ import ImagemFormView from "@/components/administracaoSistema/ImagemFormView";
 import type { Imagem } from "@/types/imagem";
 import { obterImagens, criarImagem, atualizarImagem, excluirImagem, uploadImagem, excluirArquivoImagem, renomearArquivoImagem } from "@/services/imagemService";
 import RelatorioBuilder, { type DadosRelatorioForm } from "@/components/relatorio/RelatorioBuilder";
-import RelatorioListView from "@/components/relatorio/RelatorioListView";
+import RelatorioListView, { COLUNAS_RELATORIO, compararRelatoriosPorColuna } from "@/components/relatorio/RelatorioListView";
 import ImportacaoRelatorioView from "@/components/relatorio/ImportacaoRelatorioView";
 import type { Relatorio } from "@/types/relatorio";
 import { obterRelatorios, criarRelatorio, atualizarRelatorio, excluirRelatorio, duplicarRelatorio } from "@/services/relatorioService";
 
-import { alterarStatusItem, exportarRelatorioXml, baixarPlanilha, obterDadosRelatorio, obterOpcoesParametro, obterParametrosSql, type OpcaoParametro, type ParametroSql } from "@/services/relatorioSqlService";
+import { alterarStatusItem, exportarRelatorioXml, baixarPlanilha, obterDadosRelatorio, obterOpcoesParametro, obterParametrosSql, type OpcaoParametro, type ParametroSql, TIPOS_ELEMENTO, ALINHAMENTOS_ELEMENTO, ESTILOS_ELEMENTO, MASCARAS_ELEMENTO, FONTES_ELEMENTO } from "@/services/relatorioSqlService";
+import { codigoAtualDoElemento } from "@/lib/relatorioElementoCodigos";
 import { gerarPdfRelatorio } from "@/lib/relatorioPdfFolha";
 import { nomeDoParametro } from "@/lib/relatorioSql";
 import AvisosView from "@/components/administracaoSistema/AvisosView";
@@ -437,7 +439,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.101.0";
+const SYSTEM_VERSION = "0.102.0";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -1930,21 +1932,18 @@ export default function Home() {
     // Ordem padrão: coluna # decrescente (mais recente primeiro).
     const list = [...relatorios].filter(relatorioPassaNoFiltro).sort((a, b) => b.nr_sequencia - a.nr_sequencia);
     if (relatorioSortColumn != null && relatorioSortAsc != null) {
-      // Mesma ordem das colunas de RelatorioListView (o índice vem de lá).
-      const keys = ['nr_sequencia', 'ds_relatorio', 'ie_formato', 'dt_criacao', 'dt_alteracao', 'ds_usuario_criacao', 'ds_usuario_alteracao'];
-      const key = keys[relatorioSortColumn];
+      // O índice é o da coluna em COLUNAS_RELATORIO (RelatorioListView); ordena pelo valor exibido.
+      const key = COLUNAS_RELATORIO[relatorioSortColumn]?.key;
       if (key) {
         list.sort((a, b) => {
-          const av = a[key as keyof Relatorio] ?? '';
-          const bv = b[key as keyof Relatorio] ?? '';
-          const cmp = String(av).localeCompare(String(bv), 'pt-BR', { numeric: true });
+          const cmp = compararRelatoriosPorColuna(a, b, key, formatosPapel);
           return relatorioSortAsc ? cmp : -cmp;
         });
       }
     }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [relatorios, relatorioSortColumn, relatorioSortAsc, appliedRelatorioFilterForm, relatorioFiltroExtraAplicado, usuarios]);
+  }, [relatorios, relatorioSortColumn, relatorioSortAsc, appliedRelatorioFilterForm, relatorioFiltroExtraAplicado, usuarios, formatosPapel]);
 
   /** ds_usuario do usuário pela sequência (filtro de Relatórios: Usuário criação/alteração). */
   function dsUsuarioPorSeq(seq: string): string {
@@ -10902,6 +10901,24 @@ export default function Home() {
     }
   }
 
+  /**
+   * Ativa ou inativa o registro do Cadastro Geral (menu de contexto). Com o formulário do
+   * mesmo registro aberto, o Status do formulário acompanha (salvar não desfaz).
+   */
+  async function handleCgStatus(item: CgItem) {
+    if (!item.id) return;
+    const novo = item.ie_status === 'I' ? 'A' : 'I';
+    setMessage("");
+    try {
+      await atualizarDado(cgCollection, item.id, { ie_status: novo });
+      if (cgEditingId === item.id) setCgForm((atual) => ({ ...atual, ie_status: novo }));
+      await loadCgItems();
+      setMessage(novo === 'I' ? 'Registro inativado com sucesso!' : 'Registro ativado com sucesso!');
+    } catch {
+      setMessage(novo === 'I' ? 'Erro ao inativar o registro.' : 'Erro ao ativar o registro.');
+    }
+  }
+
   async function handleCgDelete(id: string) {
     setMessage("");
     try {
@@ -13314,6 +13331,7 @@ export default function Home() {
                     initialColumns={relatorioColunasConfig}
                     openFilter={openRelatorioFilterModal}
                     filtrosAplicados={cardsRelatorio}
+                    formatosPapel={formatosPapel}
                     onColumnsChange={handleRelatorioColumnsChange}
                     selectedRecordId={lastRelatorioEditingIdRef.current}
                   />
@@ -14354,6 +14372,12 @@ export default function Home() {
                 items.push({ label: relatorioClicado.ie_status === 'I' ? 'Ativar' : 'Inativar', onClick: () => { void handleRelatorioStatus(relatorioClicado); setContextMenu(null); } });
               }
               return items.length > 0 ? items : undefined;
+            }
+            if (contextMenu.section === 'cadastrosGerais' && contextMenu.item) {
+              // Ativar/Inativar: o último antes do Excluir; segue a permissão de editar o cadastro.
+              const cgClicado = contextMenu.item as unknown as CgItem;
+              if (!(permissoesCg[cgKind]?.editar ?? true)) return undefined;
+              return [{ label: cgClicado.ie_status === 'I' ? 'Ativar' : 'Inativar', onClick: () => { void handleCgStatus(cgClicado); setContextMenu(null); } }];
             }
             if (contextMenu.section === 'administracaoSistema' && adminManageSelection === 'imagens') {
               const items: { label: string; onClick: () => void }[] = [];
@@ -18191,7 +18215,7 @@ export default function Home() {
             ]
           : isRelatorio && isElemento
           ? [
-              'nr_sequencia', 'nr_camada', 'ds_elemento', 'ie_tipo', 'nr_seq_imagem', 'qt_esquerda', 'qt_topo', 'ie_estilo', 'qt_largura', 'qt_altura',
+              'nr_sequencia', 'nr_ordem', 'ds_elemento', 'ie_tipo', 'nr_seq_imagem', 'qt_esquerda', 'qt_topo', 'ie_estilo', 'qt_largura', 'qt_altura',
               'ie_alinhamento', 'cd_background', 'cd_cor', 'ie_fonte', 'qt_fonte', 'ds_label', 'cd_alias', 'ds_conteudo',
               'ie_borda_superior', 'ie_borda_inferior', 'ie_borda_esquerda', 'ie_borda_direita',
               'nr_seq_banda', 'nr_seq_relatorio',
@@ -18422,7 +18446,7 @@ export default function Home() {
                       bandas_sequencia: 'Bandas',
                       ds_banda: 'Descrição',
                       nr_ordem: 'Ordem',
-                      nr_camada: 'Camada',
+                      nr_camada: 'Ordem', // Ordem do elemento antes da 0052 (logs antigos)
                       ie_tipo_banda: 'Tipo',
                       ie_tipo: 'Tipo',
                       ie_colecao_principal: 'Coleção principal',
@@ -18661,22 +18685,21 @@ export default function Home() {
                         if (s === 'false') return 'Não';
                         return s === 'S' ? 'Sim' : s === 'N' ? 'Não' : '---';
                       }
-                      if (field === 'ie_tipo' && isElemento) {
-                        return String(normalized) === 'sql' ? 'SQL' : String(normalized) === 'conteudo' ? 'Conteúdo' : String(normalized) === 'imagem' ? 'Imagem' : (String(normalized) === '' ? '---' : String(normalized));
+                      // Tipo, Alinhamento, Estilo, Máscara e Fonte do elemento: o texto da opção (log anterior à 0053 vem com o código antigo).
+                      const OPCOES_ELEMENTO: Record<string, readonly { value: string; label: string }[]> = { ie_tipo: TIPOS_ELEMENTO, ie_alinhamento: ALINHAMENTOS_ELEMENTO, ie_estilo: ESTILOS_ELEMENTO, ie_mascara: MASCARAS_ELEMENTO, ie_fonte: FONTES_ELEMENTO };
+                      if (isElemento && OPCOES_ELEMENTO[field]) {
+                        const codigo = codigoAtualDoElemento(field, String(normalized));
+                        return OPCOES_ELEMENTO[field].find((o) => o.value === codigo)?.label ?? (codigo === '' ? '---' : codigo);
                       }
                       if (field === 'nr_seq_imagem' && isElemento) {
                         return imagens.find((i) => String(i.nr_sequencia) === String(normalized))?.ds_imagem ?? String(normalized);
-                      }
-                      if (field === 'ie_fonte' && isElemento) {
-                        const map: Record<string, string> = { 'arial': 'Arial', 'calibri': 'Calibri', 'courier_new': 'Courier New', 'times_new_roman': 'Times New Roman', 'verdana': 'Verdana' };
-                        return map[String(normalized)] ?? (String(normalized) === '' ? '---' : String(normalized));
                       }
                       if (field === 'ie_tipo_elemento') {
                         const map: Record<string, string> = { 'valor': 'Valor', 'conteudo': 'Conteúdo', 'data_geracao': 'Data de geração', 'horario_geracao': 'Horário de geração', 'data_horario_geracao': 'Data e horário de geração', 'usuario_geracao': 'Usuário da geração', 'imagem': 'Imagem', 'numero_pagina': 'Número da página' };
                         return map[String(normalized)] ?? (String(normalized) === '' ? '---' : String(normalized));
                       }
                       if (field === 'ie_alinhamento') {
-                        const map: Record<string, string> = { 'esquerda': 'Esquerda', 'centro': 'Centro', 'direita': 'Direita' };
+                        const map: Record<string, string> = { 'esquerda': 'Esquerda', 'centro': 'Centro', 'direita': 'Direita', 'justificado': 'Justificado' };
                         return map[String(normalized)] ?? (String(normalized) === '' ? '---' : String(normalized));
                       }
                       if (field === 'ie_estilo_label' || field === 'ie_estilo' || field === 'ie_estilo_soma') {
@@ -19264,6 +19287,9 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Ctrl+E: exportar a lista de registros na tela (planilha). */}
+      <ExportarListaAtalho onMensagem={setMessage} />
 
       {confirmAcao && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6">

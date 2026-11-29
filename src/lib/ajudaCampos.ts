@@ -361,7 +361,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
   relatorio_banda_elemento: {
     ie_status: "Ativo ou Inativo. O elemento inativo não sai no PDF (também pelo menu de contexto: Ativar/Inativar).",
     ds_elemento: "Informe a descrição do elemento.",
-    nr_camada: "Informe a camada do elemento no PDF: quando elementos ficam um sobre o outro, o de menor Camada sai por cima (visível). Com a mesma Camada, ou sem Camada (abaixo dos que têm), sai por cima o de menor Sequência.",
+    nr_ordem: "Informe a ordem do elemento no PDF: quando elementos ficam um sobre o outro, o de menor Ordem sai por cima (visível). Com a mesma Ordem, ou sem Ordem (abaixo dos que têm), sai por cima o de menor Sequência.",
     ie_tipo: "SQL exibe o valor da coluna do SQL da banda informada no Atributo; Conteúdo exibe o texto do campo Conteúdo; Imagem exibe a imagem selecionada; Parâmetro exibe o valor do parâmetro (Atributo = nome do parâmetro) informado ao gerar; Página exibe \"Página X de Y\"; Data/hora exibe a data e a hora da geração; Usuário exibe quem gerou o relatório; Linha desenha uma linha reta (horizontal se o Tamanho for maior ou igual à Altura; senão, vertical).",
     nr_seq_imagem: "Selecione a imagem exibida pelo elemento (Administração do Sistema > Imagens). O tamanho é o da Largura e da Altura.",
     qt_esquerda: "Informe a distância, em pixels (px), entre a margem esquerda da folha e o elemento.",
@@ -369,7 +369,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     qt_largura: "Informe o tamanho (largura) do elemento em pixels (px).",
     qt_altura: "Informe a altura do elemento em pixels (px). Vazia, a caixa cresce até caber todas as linhas do texto; preenchida, o texto que passar dela é cortado.",
     ie_estilo: "Selecione o estilo do texto do elemento (negrito, itálico, sublinhado ou combinações). Na banda Detalhe com Exibir labels, vale só para o label (o nome da coluna); os registros saem no estilo padrão.",
-    ie_alinhamento: "Selecione o alinhamento do texto dentro da largura do elemento.",
+    ie_alinhamento: "Selecione o alinhamento do texto dentro da largura do elemento. Justificado: o texto quebra no Tamanho e cada linha ocupa toda a largura (a última linha de cada parágrafo fica à esquerda).",
     cd_background: "Selecione a cor de fundo do elemento (preenche a largura e a altura dele). Na banda Detalhe com Exibir labels, vale só para o label do elemento e os registros saem sem fundo (o fundo da linha toda é o campo Labels da banda).",
     cd_cor: "Selecione a cor do texto do elemento. Na banda Detalhe com Exibir labels, vale só para o label (o nome da coluna); os registros saem no estilo padrão.",
     ie_fonte: "Selecione a fonte do texto do elemento.",

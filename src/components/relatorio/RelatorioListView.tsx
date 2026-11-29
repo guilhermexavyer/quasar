@@ -10,6 +10,7 @@ import ResizableTable from "@/components/ui/ResizableTable";
 import EmptySelectionMessage from "@/components/ui/EmptySelectionMessage";
 import Select from "@/components/ui/Select";
 import { formatDate } from "@/lib/pessoaFisicaUtils";
+import { formatarMedida } from "@/lib/cadastroGeralUtils";
 import PaginationFooter, { usePagination } from "@/components/ui/PaginationFooter";
 import FiltrosAplicados, { type FiltroAplicado } from "@/components/ui/FiltrosAplicados";
 
@@ -41,23 +42,77 @@ interface RelatorioListViewProps {
   openFilter?: () => void;
   /** Cards dos filtros aplicados (ao lado do dropdown Pai). */
   filtrosAplicados?: FiltroAplicado[];
+  /** Formatos do papel (coluna Formato do papel: a descrição). */
+  formatosPapel?: FormatoPapelDaLista[];
 }
 
-function formatCellValue(key: string, value: any): string {
-  if (value == null || value === "") return "";
-  if (key === "dt_alteracao" || key === "dt_criacao") {
-    return formatDate(String(value));
-  }
-  if (key === "ie_origem") {
-    return value === "I" ? "Importação" : value === "Q" ? "Quasar" : "Criação";
-  }
-  if (key === "formato") {
-    return value === "pdf" ? "PDF" : "XLS";
-  }
-  return String(value);
+/** Formato do papel (para a coluna da lista: a descrição no lugar da sequência). */
+export interface FormatoPapelDaLista {
+  nr_sequencia: number;
+  ds_formato_papel?: string | null;
 }
 
-const COLUMNS = [
+const ORIENTACAO: Record<string, string> = { P: "Padrão", I: "Invertido" };
+const BORDA: Record<string, string> = {
+  solid_fina: "Sólida fina",
+  solid_grossa: "Sólida grossa",
+  dupla: "Dupla",
+  tracejada: "Tracejada",
+  pontilhada: "Pontilhada",
+};
+/** Colunas numéricas (ordenadas como número). */
+const COLUNAS_NUMERICAS = new Set(["nr_sequencia", "nr_margem_superior", "nr_margem_inferior", "nr_margem_esquerda", "nr_margem_direita"]);
+
+/**
+ * Texto da coluna para o relatório, como na tela (os campos da Saída como no formulário).
+ * Os campos da Saída só valem para o PDF: no XLS, ficam vazios.
+ */
+export function textoColunaRelatorio(rel: Relatorio, key: string, formatosPapel: FormatoPapelDaLista[] = []): string {
+  const r = rel as unknown as Record<string, unknown>;
+  const pdf = rel.ie_formato === "pdf";
+  switch (key) {
+    case "formato":
+      return rel.ie_formato === "pdf" ? "PDF" : rel.ie_formato ? "XLS" : "";
+    case "ie_origem":
+      return r.ie_origem === "I" ? "Importação" : r.ie_origem === "Q" ? "Quasar" : "Criação";
+    case "dt_criacao":
+    case "dt_alteracao":
+      return r[key] ? formatDate(String(r[key])) : "";
+    case "nr_seq_formato_papel": {
+      if (!pdf || r.nr_seq_formato_papel == null || r.nr_seq_formato_papel === "") return "";
+      return formatosPapel.find((f) => String(f.nr_sequencia) === String(r.nr_seq_formato_papel))?.ds_formato_papel ?? "";
+    }
+    case "ie_orientacao":
+      return pdf ? ORIENTACAO[String(r.ie_orientacao ?? "P")] ?? "" : "";
+    case "ie_borda":
+      return pdf ? BORDA[String(r.ie_borda ?? "")] ?? "" : "";
+    case "nr_margem_superior":
+    case "nr_margem_inferior":
+    case "nr_margem_esquerda":
+    case "nr_margem_direita":
+      return pdf ? formatarMedida(r[key]) : "";
+    default:
+      return r[key] == null ? "" : String(r[key]);
+  }
+}
+
+/** Compara dois relatórios por uma coluna da lista: números como número; datas pela data; o resto pelo texto exibido. */
+export function compararRelatoriosPorColuna(a: Relatorio, b: Relatorio, key: string, formatosPapel: FormatoPapelDaLista[] = []): number {
+  if (key === "dt_criacao" || key === "dt_alteracao") {
+    return String((a as unknown as Record<string, unknown>)[key] ?? "").localeCompare(String((b as unknown as Record<string, unknown>)[key] ?? ""));
+  }
+  const ta = textoColunaRelatorio(a, key, formatosPapel);
+  const tb = textoColunaRelatorio(b, key, formatosPapel);
+  if (COLUNAS_NUMERICAS.has(key)) {
+    const na = ta === "" ? Number.NEGATIVE_INFINITY : Number(ta.replace(",", "."));
+    const nb = tb === "" ? Number.NEGATIVE_INFINITY : Number(tb.replace(",", "."));
+    return na - nb;
+  }
+  return ta.localeCompare(tb, "pt-BR", { numeric: true, sensitivity: "base" });
+}
+
+/** Colunas da lista (a ordem e a largura salvas são pela chave da coluna). */
+export const COLUNAS_RELATORIO = [
   { key: "nr_sequencia", label: "#" },
   { key: "ds_relatorio", label: "Descrição" },
   { key: "formato", label: "Formato" },
@@ -65,9 +120,18 @@ const COLUMNS = [
   { key: "dt_alteracao", label: "Alteração" },
   { key: "ds_usuario_criacao", label: "Usuário criação" },
   { key: "ds_usuario_alteracao", label: "Usuário alteração" },
-  // Coluna nova no fim: a ordem e a largura salvas das colunas são por posição.
   { key: "ie_origem", label: "Origem" },
+  // Saída (os mesmos campos do formulário).
+  { key: "ds_nome_arquivo", label: "Nome do arquivo" },
+  { key: "nr_seq_formato_papel", label: "Formato do papel" },
+  { key: "ie_orientacao", label: "Orientação" },
+  { key: "ie_borda", label: "Borda" },
+  { key: "nr_margem_superior", label: "Margem superior" },
+  { key: "nr_margem_inferior", label: "Margem inferior" },
+  { key: "nr_margem_esquerda", label: "Margem esquerda" },
+  { key: "nr_margem_direita", label: "Margem direita" },
 ];
+const COLUMNS = COLUNAS_RELATORIO;
 
 const COLUMN_KEYS = COLUMNS.map((c) => c.key);
 
@@ -91,6 +155,7 @@ export default function RelatorioListView({
   selectedRecordId,
   openFilter,
   filtrosAplicados,
+  formatosPapel = [],
 }: RelatorioListViewProps) {
   const [selectedId, setSelectedId] = useState<string | null>(selectedRecordId ?? null);
   useEffect(() => { if (selectedRecordId != null) setSelectedId(selectedRecordId); }, [selectedRecordId]);
@@ -193,13 +258,9 @@ export default function RelatorioListView({
               columns={COLUMNS.map((col) => ({
                 key: col.key,
                 label: col.label,
-                render: (row: any) => {
-                  if (col.key === "colecao") return row.colecaoLabel;
-                  if (col.key === "qtdCampos") return row.qtdCampos;
-                  if (col.key === "qtdFiltros") return row.qtdFiltros;
-                  if (col.key === "qtdOrdenacao") return row.qtdOrdenacao;
-                  return formatCellValue(col.key, row[col.key]);
-                },
+                // Margens: números alinhados à direita, como a coluna #.
+                ...(col.key.startsWith("nr_margem_") ? { cellClassName: "text-right" } : {}),
+                render: (row: any) => textoColunaRelatorio(row as Relatorio, col.key, formatosPapel),
               }))}
               rows={paginatedRows}
               rowKey={(row) => row._id}

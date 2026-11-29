@@ -6,7 +6,7 @@ import type { Dispatch, MouseEvent as ReactMouseEvent, SetStateAction } from "re
 import type { ContextMenuState } from "@/types/contextMenu";
 import type { Colaborador } from "@/types/colaborador";
 import { COLABORADOR_COLUMNS as COLUMNS, formatCellValue } from "@/lib/colaboradorUtils";
-import { isValidOrder, prepararColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, type ColunasConfig, medirCabecalhoColuna, medirCelula } from "@/lib/colunasUtils";
+import { isValidOrder, prepararColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, type ColunasConfig, medirCabecalhoColuna, medirCelulas } from "@/lib/colunasUtils";
 import Select from "@/components/ui/Select";
 import { usePaginacaoPersistida } from "@/lib/paginacaoPersistida";
 import EmptySelectionMessage from "@/components/ui/EmptySelectionMessage";
@@ -121,11 +121,8 @@ export default function ColaboradorListView({
   }
 
   function measureColumnContentWidth(table: HTMLTableElement, domIdx: number): number {
-    let maior = 0;
-    table.querySelectorAll<HTMLElement>(seletorTdsDaColuna(domIdx)).forEach((td) => {
-      maior = Math.max(maior, medirCelula(td));
-    });
-    return maior;
+    // Todas as células da coluna medidas de uma vez (uma só recalculada da tabela).
+    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(seletorTdsDaColuna(domIdx)))));
   }
 
   /** Larguras ajustadas pelo usuário, por coluna lógica (0 = automática). */
@@ -471,7 +468,7 @@ export default function ColaboradorListView({
           ) : (
             <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
               <div className="overflow-x-auto overflow-y-auto relative flex-1 min-h-0 h-full">
-                <table ref={tableRef} className="text-sm" style={{ tableLayout: "fixed", width: frozenWidth || "100%", borderCollapse: "separate", borderSpacing: 0 }}>
+                <table ref={tableRef} data-lista-registros="" className="text-sm" style={{ tableLayout: "fixed", width: frozenWidth || "100%", borderCollapse: "separate", borderSpacing: 0 }}>
                   <thead>
                     <tr className="bg-[#bbb]">
                       <th

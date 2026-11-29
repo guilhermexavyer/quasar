@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { isValidOrder, prepararColunasSalvas, type ColunasConfig, medirCabecalhoColuna, medirCelula } from "@/lib/colunasUtils";
+import { isValidOrder, prepararColunasSalvas, type ColunasConfig, medirCabecalhoColuna, medirCelulas } from "@/lib/colunasUtils";
 import type { Cidade } from "@/services/cidadeService";
 
 interface CidadeLookupTableProps {
@@ -314,11 +314,8 @@ export default function CidadeLookupTable({ cidades, onSelect, initialColumns, o
   }
 
   function measureColumnContentWidth(table: HTMLTableElement, domIdx: number): number {
-    let maior = 0;
-    table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`).forEach((td) => {
-      maior = Math.max(maior, medirCelula(td));
-    });
-    return maior;
+    // Todas as células da coluna medidas de uma vez (uma só recalculada da tabela).
+    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`))));
   }
 
   function SortIcon({ column }: { column: number }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState, useSyncExternalStore } from "react";
 
 export type TamanhoPagina = number | "all";
 
@@ -92,6 +92,31 @@ export function limparPaginacaoDaSecao(secao?: string): void {
 }
 
 /**
+ * "Mostrar todos": enquanto ligado, toda tela de registros exibe todos os registros (como
+ * "Todos" no rodapé), sem gravar nada na paginação do usuário. Usado pelo Ctrl+E (exportar a
+ * lista): a exportação lê a tabela da tela com todas as linhas e desliga em seguida.
+ */
+let mostrarTodos = false;
+const ouvintesMostrarTodos = new Set<() => void>();
+
+export function definirMostrarTodosOsRegistros(valor: boolean): void {
+  if (mostrarTodos === valor) return;
+  mostrarTodos = valor;
+  ouvintesMostrarTodos.forEach((ouvinte) => ouvinte());
+}
+
+export function useMostrarTodosOsRegistros(): boolean {
+  return useSyncExternalStore(
+    (ouvinte) => {
+      ouvintesMostrarTodos.add(ouvinte);
+      return () => ouvintesMostrarTodos.delete(ouvinte);
+    },
+    () => mostrarTodos,
+    () => false
+  );
+}
+
+/**
  * Página atual e registros por página persistidos por função + tela.
  * `id` identifica a tela dentro da função (ex.: o valor do dropdown PAI).
  * Trocar a quantidade por página volta para a página 1.
@@ -131,5 +156,6 @@ export function usePaginacaoPersistida(id: string) {
     [atualizar]
   );
 
-  return { pageSize: atual.pageSize, currentPage: atual.currentPage, setPageSize, setCurrentPage };
+  const todos = useMostrarTodosOsRegistros();
+  return { pageSize: todos ? ("all" as const) : atual.pageSize, currentPage: todos ? 1 : atual.currentPage, setPageSize, setCurrentPage };
 }

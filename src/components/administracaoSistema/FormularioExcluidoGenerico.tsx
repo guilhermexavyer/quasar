@@ -8,6 +8,7 @@ import { rotuloTipoFeriado } from "@/lib/periodoLetivoFeriadoUtils";
 import { formatarMedida } from "@/lib/cadastroGeralUtils";
 import { getDataSource } from "@/lib/relatorioDataSources";
 import { rotuloStatusRelacionamento } from "@/lib/relacionamentoUtils";
+import { ALINHAMENTOS_ELEMENTO, ESTILOS_ELEMENTO, FONTES_ELEMENTO, MASCARAS_ELEMENTO, TIPOS_ELEMENTO } from "@/services/relatorioSqlService";
 
 type Dados = Record<string, unknown>;
 
@@ -36,12 +37,6 @@ const rotuloDe = (opcoes: readonly { value: string; label: string }[]) => (v: un
   opcoes.find((o) => o.value === texto(v))?.label ?? texto(v);
 const obj = (v: unknown): Dados => (v && typeof v === "object" ? (v as Dados) : {});
 
-const ESTILOS = [
-  { value: "", label: "---" }, { value: "negrito", label: "Negrito" }, { value: "italico", label: "Itálico" },
-  { value: "sublinhado", label: "Sublinhado" }, { value: "negrito_italico", label: "Negrito + Itálico" },
-  { value: "negrito_sublinhado", label: "Negrito + Sublinhado" }, { value: "italico_sublinhado", label: "Itálico + Sublinhado" },
-  { value: "negrito_italico_sublinhado", label: "Negrito + Itálico + Sublinhado" },
-];
 const TIPOS_BANDA = [
   { value: "lista", label: "Lista" }, { value: "texto_valor", label: "Dados" },
   { value: "cabecalho", label: "Cabeçalho" }, { value: "rodape", label: "Rodapé" },
@@ -50,19 +45,9 @@ const BORDAS_PDF = [
   { value: "", label: "---" }, { value: "solid_fina", label: "Sólida fina" }, { value: "solid_grossa", label: "Sólida grossa" },
   { value: "dupla", label: "Dupla" }, { value: "tracejada", label: "Tracejada" }, { value: "pontilhada", label: "Pontilhada" },
 ];
-const ALINHAMENTOS = [{ value: "centro", label: "Centro" }, { value: "direita", label: "Direita" }, { value: "esquerda", label: "Esquerda" }];
 const TIPOS_BANDA_SQL = [{ value: "cabecalho", label: "Cabeçalho" }, { value: "detalhe", label: "Detalhe" }, { value: "rodape", label: "Rodapé" }];
-const MASCARAS = [
-  { value: "cep", label: "CEP" }, { value: "cnpj", label: "CNPJ" }, { value: "cpf", label: "CPF" }, { value: "data", label: "Data" },
-  { value: "data_hora", label: "Data e hora" }, { value: "hora", label: "Hora" }, { value: "moeda", label: "Moeda" },
-  { value: "numero", label: "Número" }, { value: "porcentagem", label: "Porcentagem" },
-];
 /** Status do relatório, da banda, do elemento e do parâmetro. */
 const status = (v: unknown) => (v === "I" ? "Inativo" : "Ativo");
-const FONTES = [
-  { value: "arial", label: "Arial" }, { value: "calibri", label: "Calibri" }, { value: "courier_new", label: "Courier New" },
-  { value: "times_new_roman", label: "Times New Roman" }, { value: "verdana", label: "Verdana" },
-];
 
 const nomeColecao = (v: unknown) => getDataSource(texto(v))?.label ?? texto(v);
 const pdf = (d: Dados) => obj(d.configPdf);
@@ -253,9 +238,9 @@ export const FORMULARIOS_GENERICOS: Record<string, SecaoGenerica[]> = {
     titulo: "Elemento",
     campos: [
       { campo: "nr_sequencia", rotulo: "Sequência", span: 1 },
-      { campo: "nr_camada", rotulo: "Camada", span: 1 },
+      { campo: "nr_ordem", rotulo: "Ordem", span: 1 },
       { campo: "ds_elemento", rotulo: "Descrição", span: 4 },
-      { campo: "ie_tipo", rotulo: "Tipo", span: 2, tipo: "dropdown", formatar: rotuloDe([{ value: "sql", label: "SQL" }, { value: "conteudo", label: "Conteúdo" }, { value: "imagem", label: "Imagem" }, { value: "parametro", label: "Parâmetro" }, { value: "pagina", label: "Página" }, { value: "data_hora", label: "Data/hora" }, { value: "usuario", label: "Usuário" }, { value: "linha", label: "Linha" }]) },
+      { campo: "ie_tipo", rotulo: "Tipo", span: 2, tipo: "dropdown", formatar: rotuloDe(TIPOS_ELEMENTO) },
       { campo: "nr_seq_imagem", rotulo: "Imagem", span: 4, tipo: "dropdown" },
       { campo: "qt_esquerda", rotulo: "Esquerda", span: 2 },
       { campo: "qt_topo", rotulo: "Topo", span: 2 },
@@ -265,11 +250,11 @@ export const FORMULARIOS_GENERICOS: Record<string, SecaoGenerica[]> = {
       { campo: "qt_padding_inferior", rotulo: "Padding inferior", span: 2 },
       { campo: "qt_padding_esquerda", rotulo: "Padding esquerda", span: 2 },
       { campo: "qt_padding_direita", rotulo: "Padding direita", span: 2 },
-      { campo: "ie_alinhamento", rotulo: "Alinhamento", span: 2, tipo: "dropdown", formatar: rotuloDe(ALINHAMENTOS) },
-      { campo: "ie_fonte", rotulo: "Fonte", span: 2, tipo: "dropdown", formatar: rotuloDe(FONTES) },
+      { campo: "ie_alinhamento", rotulo: "Alinhamento", span: 2, tipo: "dropdown", formatar: rotuloDe(ALINHAMENTOS_ELEMENTO) },
+      { campo: "ie_fonte", rotulo: "Fonte", span: 2, tipo: "dropdown", formatar: rotuloDe(FONTES_ELEMENTO) },
       { campo: "qt_fonte", rotulo: "Tamanho da fonte", span: 2 },
-      { campo: "ie_estilo", rotulo: "Estilo", span: 2, tipo: "dropdown", formatar: rotuloDe(ESTILOS.map((e) => (e.value === "negrito_italico_sublinhado" ? { ...e, label: "Todos" } : e))) },
-      { campo: "ie_mascara", rotulo: "Máscara", span: 2, tipo: "dropdown", formatar: rotuloDe(MASCARAS) },
+      { campo: "ie_estilo", rotulo: "Estilo", span: 2, tipo: "dropdown", formatar: rotuloDe(ESTILOS_ELEMENTO) },
+      { campo: "ie_mascara", rotulo: "Máscara", span: 2, tipo: "dropdown", formatar: rotuloDe(MASCARAS_ELEMENTO) },
       { campo: "qt_casas_decimais", rotulo: "Casas decimais", span: 2 },
       { campo: "ie_status", rotulo: "Status", span: 2, tipo: "dropdown", formatar: status },
       { campo: "cd_cor", rotulo: "Cor", span: 1, tipo: "cor" },

@@ -25,6 +25,8 @@ import {
   salvarElementoBanda,
   excluirElementoBanda,
   ALINHAMENTOS_ELEMENTO,
+  MASCARAS_DATA_HORA,
+  MASCARAS_NUMERICAS,
   ESTILOS_ELEMENTO,
   FONTES_ELEMENTO,
   TIPOS_ELEMENTO,
@@ -202,7 +204,7 @@ function mascararPx(texto: string, minimo1: boolean): string {
   return minimo1 ? sem0.replace(/^0$/, "") : sem0;
 }
 
-/** Ordem da banda (e Camada do elemento) digitada: só dígitos (até 5), sem zeros à esquerda; vazio = sem Ordem. */
+/** Ordem da banda e do elemento digitada: só dígitos (até 5), sem zeros à esquerda; vazio = sem Ordem. */
 function textoParaOrdem(texto: string): number | null {
   const digitos = texto.replace(/\D/g, "").slice(0, 5);
   return digitos === "" ? null : Number(digitos);
@@ -287,6 +289,24 @@ export default function RelatorioBuilder({
   const [carregando, setCarregando] = useState(ehBandas);
   const [gravando, setGravando] = useState(false);
   const [detalhe, setDetalhe] = useState<Detalhe>(null);
+  /**
+   * Fechar o formulário (Cancelar, Fechar, navegação): a lista volta a ser montada, o que pode
+   * demorar com muitos registros. O "Carregando..." aparece antes (um quadro pintado) e sai
+   * quando a lista já está na tela.
+   */
+  const [fechandoDetalhe, setFechandoDetalhe] = useState(false);
+  const fecharDetalhe = (depois?: () => void) => {
+    setFechandoDetalhe(true);
+    requestAnimationFrame(() => setTimeout(() => {
+      setDetalhe(null);
+      depois?.();
+    }, 0));
+  };
+  useEffect(() => {
+    if (!fechandoDetalhe || detalhe) return;
+    const quadro = requestAnimationFrame(() => setFechandoDetalhe(false));
+    return () => cancelAnimationFrame(quadro);
+  }, [fechandoDetalhe, detalhe]);
   const [errosDetalhe, setErrosDetalhe] = useState<string[]>([]);
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
   /** PDF: banda cujos elementos estão abertos (duplo clique na banda). */
@@ -327,9 +347,16 @@ export default function RelatorioBuilder({
     if (coluna === "nr_seq_banda_superior") return nomeDaBanda(b.nr_seq_banda_superior);
     return (b as Record<string, unknown>)[coluna];
   });
-  const { ordenados: elementosOrdenados, props: ordenacaoElementos } = useOrdenacaoTabela("builder.elementos", elementos, (el, coluna) =>
-    coluna === "ie_tipo" ? TIPOS_ELEMENTO.find((t) => t.value === el.ie_tipo)?.label ?? "" : (el as Record<string, unknown>)[coluna],
-  );
+  const { ordenados: elementosOrdenados, props: ordenacaoElementos } = useOrdenacaoTabela("builder.elementos", elementos, (el, coluna) => {
+    // Dropdowns: ordena pelo texto exibido.
+    const opcoes: Record<string, readonly { value: string; label: string }[]> = {
+      ie_tipo: TIPOS_ELEMENTO, ie_alinhamento: ALINHAMENTOS_ELEMENTO, ie_fonte: FONTES_ELEMENTO, ie_estilo: ESTILOS_ELEMENTO, ie_mascara: MASCARAS_ELEMENTO, nr_seq_imagem: opcoesImagem,
+    };
+    // Padding (coluna única): ordena pelo superior.
+    const valor = (el as Record<string, unknown>)[coluna === "qt_padding" ? "qt_padding_superior" : coluna];
+    if (opcoes[coluna]) return opcoes[coluna].find((o) => o.value === String(valor ?? ""))?.label ?? "";
+    return valor;
+  });
   const { ordenados: parametrosOrdenados, props: ordenacaoParametros } = useOrdenacaoTabela("builder.parametros", parametros);
   // Saiu da lista da linha (Ver, Adicionar, outra aba, elementos da banda): a edição é descartada.
   const edicaoNaTela = !edicaoLinha || (!detalhe && (edicaoLinha.tipo === "elemento" ? !!bandaElementos : !bandaElementos && aba === (edicaoLinha.tipo === "banda" ? "bandas" : "parametros")));
@@ -435,10 +462,10 @@ export default function RelatorioBuilder({
   const pdfDesabilitado = (campo: string) => !ehPdf || statusDe(campoRegras, campo) === "D";
 
   /* ── Elemento: campos habilitados pelo tipo da banda e do elemento ── */
-  const CAMPOS_ELEMENTO = ["ds_elemento", "nr_camada", "ie_tipo", "nr_seq_imagem", "qt_esquerda", "qt_topo", "ie_estilo", "qt_largura", "qt_altura", "ie_alinhamento", "cd_background", "cd_cor", "ie_fonte", "qt_fonte", "ds_label", "cd_alias", "ds_conteudo", "ie_mascara", "qt_casas_decimais", "qt_padding_superior", "qt_padding_inferior", "qt_padding_esquerda", "qt_padding_direita"] as const;
+  const CAMPOS_ELEMENTO = ["ds_elemento", "nr_ordem", "ie_tipo", "nr_seq_imagem", "qt_esquerda", "qt_topo", "ie_estilo", "qt_largura", "qt_altura", "ie_alinhamento", "cd_background", "cd_cor", "ie_fonte", "qt_fonte", "ds_label", "cd_alias", "ds_conteudo", "ie_mascara", "qt_casas_decimais", "qt_padding_superior", "qt_padding_inferior", "qt_padding_esquerda", "qt_padding_direita"] as const;
   type CampoElemento = (typeof CAMPOS_ELEMENTO)[number];
   function tipoDoElemento(el: ElementoBanda): TipoElemento {
-    return TIPOS_ELEMENTO.some((t) => t.value === el.ie_tipo) ? (el.ie_tipo as TipoElemento) : "sql";
+    return TIPOS_ELEMENTO.some((t) => t.value === el.ie_tipo) ? (el.ie_tipo as TipoElemento) : "SQL";
   }
   function elementoNormalizado(el: ElementoBanda): ElementoBanda {
     const normalizado: ElementoBanda = { ...el, ie_tipo: tipoDoElemento(el) };
@@ -461,20 +488,20 @@ export default function RelatorioBuilder({
    */
   function elementoDesabilitadoPeloTipo(el: ElementoBanda, campo: CampoElemento): boolean {
     const tipo = tipoDoElemento(el);
-    const semTexto = tipo === "imagem" || tipo === "linha";
-    if (campo === "nr_seq_imagem") return tipo !== "imagem";
+    const semTexto = tipo === "I" || tipo === "L";
+    if (campo === "nr_seq_imagem") return tipo !== "I";
     if (campo === "ds_label") return !bandaComLabels || semTexto;
-    if (campo === "cd_alias") return tipo !== "sql" && tipo !== "parametro";
-    if (campo === "ds_conteudo") return tipo !== "conteudo";
-    if (campo === "ie_mascara") return tipo !== "sql" && tipo !== "parametro" && tipo !== "data_hora";
-    if (campo === "qt_casas_decimais") return (tipo !== "sql" && tipo !== "parametro") || !["numero", "moeda", "porcentagem"].includes(el.ie_mascara ?? "");
-    if (campo === "cd_cor") return tipo === "imagem";
+    if (campo === "cd_alias") return tipo !== "SQL" && tipo !== "P";
+    if (campo === "ds_conteudo") return tipo !== "C";
+    if (campo === "ie_mascara") return tipo !== "SQL" && tipo !== "P" && tipo !== "DH";
+    if (campo === "qt_casas_decimais") return (tipo !== "SQL" && tipo !== "P") || !MASCARAS_NUMERICAS.includes(el.ie_mascara ?? "");
+    if (campo === "cd_cor") return tipo === "I";
     if (campo === "ie_estilo" || campo === "ie_alinhamento" || campo === "ie_fonte" || campo === "qt_fonte" || campo === "cd_background") return semTexto;
     if (campo === "qt_padding_superior" || campo === "qt_padding_inferior" || campo === "qt_padding_esquerda" || campo === "qt_padding_direita") return semTexto;
     return false;
   }
   /** Quebrar linha: só nos textos que podem ser longos (SQL, Conteúdo e Parâmetro). */
-  const quebraHabilitada = (el: ElementoBanda) => ["sql", "conteudo", "parametro"].includes(tipoDoElemento(el));
+  const quebraHabilitada = (el: ElementoBanda) => ["SQL", "C", "P"].includes(tipoDoElemento(el));
   const elementoDesabilitado = (el: ElementoBanda, campo: CampoElemento) =>
     elementoDesabilitadoPeloTipo(el, campo) || statusDe(elementoCampoRegras, campo) === "D";
 
@@ -664,6 +691,34 @@ export default function RelatorioBuilder({
   // Colunas de Bandas e Elementos: na linha em edição (lápis), os campos editáveis; os
   // desabilitados (pela regra do perfil ou pelo tipo) ficam como no formulário.
   const desBanda = (campo: string) => statusDe(bandaCampoRegras, campo) === "D";
+  /**
+   * Checkboxes do formulário da banda (bordas e opções da Detalhe) como colunas: marcáveis só
+   * na linha em edição (lápis), com as mesmas regras do formulário (opções só na banda
+   * Detalhe; Alternar background não vale com cor nos Registros).
+   */
+  const colunaBandaCheck = (campo: (typeof CAMPOS_BORDA)[number]["campo"] | (typeof OPCOES_DETALHE)[number]["campo"], label: string): ResizableTableColumn<BandaSql> => ({
+    key: campo,
+    label,
+    align: "center",
+    render: (b) => {
+      const e = bandaEmEdicao(b);
+      const alvo = e ?? b;
+      const ehOpcao = OPCOES_DETALHE.some((o) => o.campo === campo);
+      const bloqueada = ehOpcao && (!bandaEhDetalhe(alvo) || (campo === "ie_alternar_background" && !!alvo.cd_background_registro));
+      const marcado = !bloqueada && alvo[campo] === "S";
+      if (!e) return <input type="checkbox" className="cg-checkbox align-middle" checked={marcado} disabled readOnly aria-label={label} />;
+      return campoLinha(campo, (
+        <input
+          type="checkbox"
+          className="cg-checkbox align-middle"
+          checked={marcado}
+          onChange={(ev) => alterarLinha({ [campo]: ev.target.checked ? "S" : "N" })}
+          disabled={bloqueada || desBanda(campo)}
+          aria-label={label}
+        />
+      ));
+    },
+  });
   const colunasDeBanda: ResizableTableColumn<BandaSql>[] = [
     { key: "nr_sequencia", label: "#", render: (b) => String(b.nr_sequencia ?? "") },
     {
@@ -741,22 +796,167 @@ export default function RelatorioBuilder({
           },
         }]
       : []),
+    // Checkboxes do formulário (só no PDF, como no formulário). "Quebrar página por registro" = "Quebrar".
+    ...(relatorioPdf
+      ? [
+          ...CAMPOS_BORDA.map(({ campo, label }) => colunaBandaCheck(campo, label)),
+          ...OPCOES_DETALHE.map(({ campo, label }) => colunaBandaCheck(campo, campo === "ie_nova_pagina" ? "Quebrar" : label)),
+        ]
+      : []),
   ];
   /** Medidas em pixels: só o número (o px fica no infobutton do campo). */
   const px = (v: unknown) => (v === null || v === undefined || v === "" ? "" : String(v));
   /** Campo do elemento na linha em edição: vazio e desabilitado quando o tipo não usa o campo. */
-  const inputElementoLinha = (e: ElementoBanda, campo: "ds_elemento" | "ds_label" | "cd_alias" | "qt_esquerda" | "qt_topo" | "qt_largura" | "qt_altura") => {
-    const ehPx = campo.startsWith("qt_");
-    const minimo1 = campo === "qt_largura" || campo === "qt_altura";
-    return inputLinha(
+  type CampoTextoElemento = "ds_elemento" | "ds_label" | "cd_alias" | "qt_esquerda" | "qt_topo" | "qt_largura" | "qt_altura"
+    | "qt_padding_superior" | "qt_padding_inferior" | "qt_padding_esquerda" | "qt_padding_direita" | "qt_fonte" | "qt_casas_decimais";
+  /** Máscara de cada campo da linha (a mesma do formulário). */
+  const mascaraElementoLinha = (campo: CampoTextoElemento, t: string): string | null => {
+    if (campo === "qt_fonte") return t.replace(/\D/g, "").replace(/^0+/, "").slice(0, 3) || null;
+    if (campo === "qt_casas_decimais") return t.replace(/\D/g, "").slice(-1) || null;
+    if (campo.startsWith("qt_")) return mascararPx(t, campo === "qt_largura" || campo === "qt_altura");
+    return t;
+  };
+  const inputElementoLinha = (e: ElementoBanda, campo: CampoTextoElemento) =>
+    inputLinha(
       campo,
       elementoDesabilitadoPeloTipo(e, campo) ? null : e[campo],
-      (t) => alterarLinha({ [campo]: ehPx ? mascararPx(t, minimo1) : t }),
+      (t) => alterarLinha({ [campo]: mascaraElementoLinha(campo, t) }),
       elementoDesabilitado(e, campo),
     );
+  /** Valor exibido de um campo do elemento: vazio quando o tipo não usa o campo (como no formulário). */
+  const valorElemento = (el: ElementoBanda, campo: CampoElemento, valor: unknown) =>
+    elementoDesabilitadoPeloTipo(el, campo) || valor === null || valor === undefined ? "" : String(valor);
+  const rotuloDe = (opcoes: readonly { value: string; label: string }[], valor: unknown) =>
+    opcoes.find((o) => o.value === String(valor ?? ""))?.label ?? "";
+  /** Coluna de dropdown do elemento (na linha em edição, o mesmo dropdown do formulário). */
+  const colunaElementoSelect = (
+    key: "nr_seq_imagem" | "ie_alinhamento" | "ie_fonte" | "ie_estilo" | "ie_mascara",
+    label: string,
+    valor: (el: ElementoBanda) => string,
+    opcoes: (el: ElementoBanda) => { value: string; label: string }[],
+    comVazio: boolean,
+  ): ResizableTableColumn<ElementoBanda> => ({
+    key,
+    label,
+    render: (el) => {
+      const e = elementoEmEdicao(el);
+      if (!e) return elementoDesabilitadoPeloTipo(el, key) ? "" : rotuloDe(opcoes(el), valor(el));
+      return campoLinha(key, (
+        <Select
+          value={elementoDesabilitadoPeloTipo(e, key) ? "" : valor(e)}
+          onChange={(v) => alterarLinha({ [key]: v || (key === "ie_alinhamento" ? ALINHAMENTO_ELEMENTO_PADRAO : key === "ie_fonte" ? FONTE_ELEMENTO_PADRAO : null) })}
+          options={opcoes(e)}
+          showPlaceholder={comVazio}
+          disabled={elementoDesabilitado(e, key)}
+          error={errosLinha.includes(key)}
+          className={SELECT_LINHA}
+        />
+      ));
+    },
+  });
+  /** Cor e Background: amostra e o código da cor; na linha em edição, a paleta do formulário. */
+  const colunaElementoCor = (key: "cd_cor" | "cd_background", label: string, rotuloVazio: string): ResizableTableColumn<ElementoBanda> => ({
+    key,
+    label,
+    render: (el) => {
+      const e = elementoEmEdicao(el);
+      if (e) {
+        return campoLinha(key, (
+          <CampoCorPaleta
+            valor={valorElemento(e, key, e[key])}
+            onChange={(v) => alterarLinha({ [key]: v || null })}
+            disabled={elementoDesabilitado(e, key)}
+            erro={errosLinha.includes(key)}
+            rotuloAcessivel={label}
+            rotuloVazio={rotuloVazio}
+            tamanho={22}
+          />
+        ));
+      }
+      const cor = valorElemento(el, key, el[key]);
+      if (!cor) return "";
+      // Só a amostra; o código fica na dica (e é o que vai para a exportação da lista).
+      return <span className="inline-block h-3 w-3 shrink-0 border border-slate-400 align-middle" style={{ backgroundColor: cor }} title={cor} />;
+    },
+  });
+  /** Paddings numa coluna só: quatro campos pequenos (T = superior, B = inferior, L = esquerda, R = direita). */
+  const CAMPOS_PADDING = [
+    { campo: "qt_padding_superior", sigla: "T", label: "Padding superior" },
+    { campo: "qt_padding_inferior", sigla: "B", label: "Padding inferior" },
+    { campo: "qt_padding_esquerda", sigla: "L", label: "Padding esquerda" },
+    { campo: "qt_padding_direita", sigla: "R", label: "Padding direita" },
+  ] as const;
+  const CAIXA_PADDING = "w-9 shrink-0 rounded-[3px] border px-1 py-0 text-center text-sm leading-[20px]";
+  const colunaElementoPadding: ResizableTableColumn<ElementoBanda> = {
+    key: "qt_padding",
+    label: "Padding",
+    render: (el) => {
+      const e = elementoEmEdicao(el);
+      if (e) {
+        return campoLinha("qt_padding", (
+          <div className="flex gap-1">
+            {CAMPOS_PADDING.map(({ campo, sigla, label }) => {
+              const desabilitado = elementoDesabilitado(e, campo);
+              const valor = elementoDesabilitadoPeloTipo(e, campo) ? null : e[campo];
+              return (
+                <input
+                  key={campo}
+                  value={desabilitado && valor == null ? "" : String(valor ?? "")}
+                  onChange={(ev) => alterarLinha({ [campo]: mascaraElementoLinha(campo, ev.target.value) })}
+                  disabled={desabilitado}
+                  inputMode="numeric"
+                  placeholder={sigla}
+                  title={label}
+                  aria-label={label}
+                  className={`${CAIXA_PADDING} bg-white transition placeholder:text-slate-400 focus:border-[#003056] focus:outline-none disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500 ${errosLinha.includes(campo) ? "border-red-500" : "border-slate-300"}`}
+                />
+              );
+            })}
+          </div>
+        ));
+      }
+      const valores = CAMPOS_PADDING.map(({ campo }) => valorElemento(el, campo, el[campo]));
+      return (
+        <>
+          {/* Texto da exportação da lista (Ctrl+E): as caixas ficam de fora. */}
+          <span hidden>{valores.some((v) => v) ? CAMPOS_PADDING.map(({ sigla }, i) => `${sigla}: ${valores[i]}`).join(" ") : ""}</span>
+          <span className="inline-flex gap-1 align-middle" data-exportar-ignorar="">
+            {CAMPOS_PADDING.map(({ campo, sigla, label }, i) => (
+              // Só o valor (sem a caixa), na mesma posição do campo da linha em edição.
+              <span key={campo} title={label} className={`${CAIXA_PADDING} inline-block border-transparent`}>
+                {valores[i] || " "}
+              </span>
+            ))}
+          </span>
+        </>
+      );
+    },
   };
+  /** Quebrar linha e bordas: checkbox (marcável só na linha em edição). */
+  const colunaElementoCheck = (key: "ie_quebrar_linha" | (typeof CAMPOS_BORDA)[number]["campo"], label: string): ResizableTableColumn<ElementoBanda> => ({
+    key,
+    label,
+    align: "center",
+    render: (el) => {
+      const e = elementoEmEdicao(el);
+      const alvo = e ?? el;
+      const bloqueada = key === "ie_quebrar_linha" && !quebraHabilitada(alvo);
+      const marcado = !bloqueada && alvo[key] === "S";
+      if (!e) return <input type="checkbox" className="cg-checkbox align-middle" checked={marcado} disabled readOnly aria-label={label} />;
+      return campoLinha(key, (
+        <input
+          type="checkbox"
+          className="cg-checkbox align-middle"
+          checked={marcado}
+          onChange={(ev) => alterarLinha({ [key]: ev.target.checked ? "S" : "N" })}
+          disabled={bloqueada || statusDe(elementoCampoRegras, key) === "D"}
+          aria-label={label}
+        />
+      ));
+    },
+  });
   const colunaElemento = (
-    key: "ds_elemento" | "ds_label" | "cd_alias" | "qt_esquerda" | "qt_topo" | "qt_largura" | "qt_altura",
+    key: CampoTextoElemento,
     label: string,
     exibir: (el: ElementoBanda) => string,
   ): ResizableTableColumn<ElementoBanda> => ({
@@ -770,12 +970,12 @@ export default function RelatorioBuilder({
   const colunasDeElemento: ResizableTableColumn<ElementoBanda>[] = [
     { key: "nr_sequencia", label: "#", render: (e) => String(e.nr_sequencia ?? "") },
     {
-      key: "nr_camada",
-      label: "Camada",
+      key: "nr_ordem",
+      label: "Ordem",
       render: (el) => {
         const e = elementoEmEdicao(el);
-        if (e) return inputLinha("nr_camada", e.nr_camada, (t) => alterarLinha({ nr_camada: textoParaOrdem(t) }), elementoDesabilitado(e, "nr_camada"));
-        return el.nr_camada == null || el.nr_camada === "" ? "" : String(el.nr_camada);
+        if (e) return inputLinha("nr_ordem", e.nr_ordem, (t) => alterarLinha({ nr_ordem: textoParaOrdem(t) }), elementoDesabilitado(e, "nr_ordem"));
+        return el.nr_ordem == null || el.nr_ordem === "" ? "" : String(el.nr_ordem);
       },
     },
     colunaElemento("ds_elemento", "Descrição", (e) => e.ds_elemento ?? ""),
@@ -788,7 +988,7 @@ export default function RelatorioBuilder({
         return campoLinha("ie_tipo", (
           <Select
             value={tipoDoElemento(e)}
-            onChange={(v) => alterarLinha({ ie_tipo: (TIPOS_ELEMENTO.some((t) => t.value === v) ? v : "sql") as TipoElemento })}
+            onChange={(v) => alterarLinha({ ie_tipo: (TIPOS_ELEMENTO.some((t) => t.value === v) ? v : "SQL") as TipoElemento })}
             options={TIPOS_ELEMENTO}
             showPlaceholder={false}
             disabled={elementoDesabilitado(e, "ie_tipo")}
@@ -798,12 +998,33 @@ export default function RelatorioBuilder({
         ));
       },
     },
-    ...(bandaComLabels ? [colunaElemento("ds_label", "Label", (e) => e.ds_label ?? "")] : []),
+    // Label: sempre na lista; vazio e desabilitado fora da banda Detalhe com Exibir labels (como no formulário).
+    colunaElemento("ds_label", "Label", (e) => valorElemento(e, "ds_label", e.ds_label)),
     colunaElemento("cd_alias", "Atributo", (e) => e.cd_alias ?? ""),
     colunaElemento("qt_esquerda", "Esquerda", (e) => px(e.qt_esquerda)),
     colunaElemento("qt_topo", "Topo", (e) => px(e.qt_topo)),
     colunaElemento("qt_largura", "Tamanho", (e) => px(e.qt_largura)),
     colunaElemento("qt_altura", "Altura", (e) => px(e.qt_altura)),
+    // Demais campos do formulário (para conferir e editar pelo lápis sem abrir o elemento).
+    colunaElementoSelect("nr_seq_imagem", "Imagem", (e) => String(e.nr_seq_imagem ?? ""), () => opcoesImagem, true),
+    colunaElementoPadding,
+    colunaElementoSelect("ie_alinhamento", "Alinhamento", (e) => e.ie_alinhamento || ALINHAMENTO_ELEMENTO_PADRAO, () => ALINHAMENTOS_ELEMENTO, false),
+    colunaElementoSelect("ie_fonte", "Fonte", (e) => e.ie_fonte || FONTE_ELEMENTO_PADRAO, () => FONTES_ELEMENTO, false),
+    colunaElemento("qt_fonte", "Tamanho da fonte", (e) => valorElemento(e, "qt_fonte", e.qt_fonte)),
+    colunaElementoSelect("ie_estilo", "Estilo", (e) => e.ie_estilo ?? "", () => ESTILOS_ELEMENTO, true),
+    colunaElementoSelect(
+      "ie_mascara",
+      "Máscara",
+      (e) => e.ie_mascara ?? "",
+      // Data/hora: só as máscaras de data e hora (como no formulário).
+      (e) => (tipoDoElemento(e) === "DH" ? MASCARAS_ELEMENTO.filter((m) => MASCARAS_DATA_HORA.includes(m.value)) : MASCARAS_ELEMENTO),
+      true,
+    ),
+    colunaElemento("qt_casas_decimais", "Casas decimais", (e) => valorElemento(e, "qt_casas_decimais", e.qt_casas_decimais)),
+    colunaElementoCor("cd_cor", "Cor", "Padrão"),
+    colunaElementoCor("cd_background", "Background", "Transparente"),
+    colunaElementoCheck("ie_quebrar_linha", "Quebrar linha"),
+    ...CAMPOS_BORDA.map(({ campo, label }) => colunaElementoCheck(campo, label)),
     ...colunasAuditoria<ElementoBanda>(),
   ];
   // Colunas de Parâmetros: na linha em edição (lápis), os campos editáveis (o SQL das opções só no formulário).
@@ -933,7 +1154,7 @@ export default function RelatorioBuilder({
     setErrosDetalhe([]);
     if (bandaElementos) {
       // Esquerda, Topo, Tamanho e Altura começam vazios (vazio = 0); Alinhamento e Fonte com o padrão.
-      setDetalhe({ tipo: "elemento", elemento: { ie_tipo: "sql", ie_alinhamento: ALINHAMENTO_ELEMENTO_PADRAO, ie_fonte: FONTE_ELEMENTO_PADRAO } });
+      setDetalhe({ tipo: "elemento", elemento: { ie_tipo: "SQL", ie_alinhamento: ALINHAMENTO_ELEMENTO_PADRAO, ie_fonte: FONTE_ELEMENTO_PADRAO } });
       return;
     }
     if (aba === "bandas") {
@@ -1116,7 +1337,7 @@ export default function RelatorioBuilder({
         value={desabilitado && valor == null ? "" : String(valor ?? "")}
         onChange={(e) => onChange(e.target.value)}
         disabled={desabilitado}
-        inputMode={campo.startsWith("qt_") || campo === "nr_ordem" || campo === "nr_camada" ? "numeric" : undefined}
+        inputMode={campo.startsWith("qt_") || campo === "nr_ordem" ? "numeric" : undefined}
         aria-label={campo}
         className={classeCampoLinha(campo)}
       />,
@@ -1341,7 +1562,7 @@ export default function RelatorioBuilder({
               itens={[
                 { chave: "relatorio", texto: `Relatório: ${relatorio.nr_sequencia ?? ""} ${relatorio.ds_relatorio ?? ""}`, onClick: () => onNavigateToList?.() },
                 ...(bandaElementos
-                  ? [{ chave: "banda-elementos", texto: `Banda: ${bandaElementos.nr_sequencia ?? ""} ${bandaElementos.ds_banda ?? ""}`, onClick: () => { setDetalhe(null); setBandaElementos(null); } }]
+                  ? [{ chave: "banda-elementos", texto: `Banda: ${bandaElementos.nr_sequencia ?? ""} ${bandaElementos.ds_banda ?? ""}`, onClick: () => (detalhe ? fecharDetalhe(() => setBandaElementos(null)) : setBandaElementos(null)) }]
                   : []),
                 ...(detalhe
                   ? [{
@@ -1351,7 +1572,7 @@ export default function RelatorioBuilder({
                         : detalhe.tipo === "elemento"
                           ? `Elemento: ${detalhe.elemento.nr_sequencia ?? "novo"} ${detalhe.elemento.ds_elemento ?? ""}`
                           : `Parâmetro: ${detalhe.parametro.nr_sequencia ?? "novo"} ${detalhe.parametro.ds_parametro ?? ""}`,
-                      onClick: () => setDetalhe(null),
+                      onClick: () => fecharDetalhe(),
                     }]
                   : []),
               ]}
@@ -1373,6 +1594,12 @@ export default function RelatorioBuilder({
               className={BOTAO_LINK}
             >
               Adicionar
+            </button>
+          )}
+          {/* Formulário (relatório, banda, elemento ou parâmetro): Fechar = Cancelar, como nas demais telas. */}
+          {(!ehBandas || detalhe) && (
+            <button type="button" onClick={() => (ehBandas ? fecharDetalhe() : onCancel())} className={BOTAO_LINK}>
+              Fechar
             </button>
           )}
         </div>
@@ -1744,20 +1971,20 @@ export default function RelatorioBuilder({
               <section>
                 <h2 className="mb-3 border-b border-slate-200 pb-1 text-sm font-semibold text-slate-900">Elemento</h2>
                 <div className="space-y-[15px]">
-                  {/* Linha 1: Sequência, Camada, Descrição, Tipo e Imagem. */}
+                  {/* Linha 1: Sequência, Ordem, Descrição, Tipo e Imagem. */}
                   <div className="grid gap-[15px] sm:grid-cols-12">
                     <div className="sm:col-span-1">
                       {r("Sequência", "nr_sequencia")}
                       <input disabled value={String(el.nr_sequencia ?? "")} className={INPUT} />
                     </div>
                     <div className="sm:col-span-1">
-                      {r("Camada", "nr_camada")}
+                      {r("Ordem", "nr_ordem")}
                       <input
                         inputMode="numeric"
-                        value={String(el.nr_camada ?? "")}
-                        onChange={(e) => setEl({ nr_camada: textoParaOrdem(e.target.value) })}
-                        disabled={des("nr_camada")}
-                        className={comErro(errosDetalhe, "nr_camada")}
+                        value={String(el.nr_ordem ?? "")}
+                        onChange={(e) => setEl({ nr_ordem: textoParaOrdem(e.target.value) })}
+                        disabled={des("nr_ordem")}
+                        className={comErro(errosDetalhe, "nr_ordem")}
                       />
                     </div>
                     <div className="sm:col-span-4">
@@ -1768,7 +1995,7 @@ export default function RelatorioBuilder({
                       {r("Tipo", "ie_tipo")}
                       <Select
                         value={tipoAtual}
-                        onChange={(v) => setEl({ ie_tipo: (TIPOS_ELEMENTO.some((t) => t.value === v) ? v : "sql") as TipoElemento })}
+                        onChange={(v) => setEl({ ie_tipo: (TIPOS_ELEMENTO.some((t) => t.value === v) ? v : "SQL") as TipoElemento })}
                         options={TIPOS_ELEMENTO}
                         showPlaceholder={false}
                         disabled={des("ie_tipo")}
@@ -1826,7 +2053,7 @@ export default function RelatorioBuilder({
                       <Select
                         value={valorDesabilitado("ie_mascara", el.ie_mascara)}
                         onChange={(v) => setEl({ ie_mascara: v || null })}
-                        options={tipoAtual === "data_hora" ? MASCARAS_ELEMENTO.filter((m) => ["data", "data_hora", "hora"].includes(m.value)) : MASCARAS_ELEMENTO}
+                        options={tipoAtual === "DH" ? MASCARAS_ELEMENTO.filter((m) => MASCARAS_DATA_HORA.includes(m.value)) : MASCARAS_ELEMENTO}
                         disabled={des("ie_mascara")}
                         error={errosDetalhe.includes("ie_mascara")}
                       />
@@ -2031,7 +2258,7 @@ export default function RelatorioBuilder({
                 )}
                 <button
                   type="button"
-                  onClick={() => (ehBandas ? setDetalhe(null) : onCancel())}
+                  onClick={() => (ehBandas ? fecharDetalhe() : onCancel())}
                   className="px-4 py-2.5 text-sm text-black transition rounded-[3px] border-b button-cancel cursor-pointer min-w-[96px] justify-center"
                   style={{ backgroundColor: "#bdbdbd", borderBottomColor: "#000" }}
                 >
@@ -2053,7 +2280,7 @@ export default function RelatorioBuilder({
         )}
       </form>
 
-      {(gravando || saving) && <LoadingModal open message="Carregando..." />}
+      {(gravando || saving || fechandoDetalhe) && <LoadingModal open message="Carregando..." />}
     </div>
   );
 }

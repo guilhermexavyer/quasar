@@ -3,7 +3,7 @@
 import { formatDate } from "@/lib/pessoaFisicaUtils";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { isValidOrder, prepararColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, type ColunasConfig, medirCabecalhoColuna, medirCelula } from "@/lib/colunasUtils";
+import { isValidOrder, prepararColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, type ColunasConfig, medirCabecalhoColuna, medirCelulas } from "@/lib/colunasUtils";
 /** Linha do lookup: nr_sequencia + valores já prontos para exibir (texto). */
 export interface LookupLinha {
   id?: string;
@@ -308,11 +308,8 @@ export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, o
   }
 
   function measureColumnContentWidth(table: HTMLTableElement, domIdx: number): number {
-    let maior = 0;
-    table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1 + desloc})`).forEach((td) => {
-      maior = Math.max(maior, medirCelula(td));
-    });
-    return maior;
+    // Todas as células da coluna medidas de uma vez (uma só recalculada da tabela).
+    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1 + desloc})`))));
   }
 
   function SortIcon({ column }: { column: number }) {
