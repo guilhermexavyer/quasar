@@ -19,6 +19,7 @@ export function tipoDoCampo(campo: string): string {
   if (campo.startsWith("vl_")) return "numeric";
   if (campo.startsWith("nr_seq_") || campo === "nr_sequencia") return "bigint";
   if (campo.startsWith("qt_") || campo === "nr_ano") return "integer";
+  if (campo === "dt_feriado") return "text"; // só dia e mês (DD/MM)
   if (campo.startsWith("dt_")) return "date";
   return "text";
 }

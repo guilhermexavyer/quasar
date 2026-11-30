@@ -74,6 +74,12 @@ interface LookupModalProps<T extends { nr_sequencia: number }> extends ConfigLoo
     onConfirmar: (registros: T[]) => void;
     salvando?: boolean;
   };
+  /** Ação por linha: coluna com um ícone, fixa ao lado da coluna de seleção (ver LookupTabela). */
+  acao?: {
+    rotulo: (registro: T) => string;
+    icone: React.ReactNode;
+    onClick: (registro: T) => void;
+  };
 }
 
 const CLASSE_INPUT = "w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none";
@@ -112,6 +118,7 @@ export default function LookupModal<T extends { nr_sequencia: number }>({
   onSelect,
   onClose,
   multipla,
+  acao,
 }: LookupModalProps<T>) {
   // Filtro salvo: só os campos que este lookup conhece, sobre o filtro vazio.
   const [form, setForm] = useState<Record<string, string>>(() =>
@@ -184,7 +191,8 @@ export default function LookupModal<T extends { nr_sequencia: number }>({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6">
+    // data-lookup-colecao: o "Filtrar" busca de novo os registros desta coleção (ver page.tsx).
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6" data-lookup-colecao={colecao}>
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-[1280px] bg-white p-0 shadow-xl shadow-black/20 h-[720px] max-h-[90vh] overflow-hidden">
         <div className="flex h-full">
@@ -235,6 +243,11 @@ export default function LookupModal<T extends { nr_sequencia: number }>({
                     for (const l of resultado) { if (marcar) novo.add(l.nr_sequencia); else novo.delete(l.nr_sequencia); }
                     return novo;
                   }),
+                } : undefined}
+                acao={acao ? {
+                  rotulo: (l) => { const r = porSequencia.get(l.nr_sequencia); return r ? acao.rotulo(r) : ""; },
+                  icone: acao.icone,
+                  onClick: (l) => { const r = porSequencia.get(l.nr_sequencia); if (r) acao.onClick(r); },
                 } : undefined}
               />
             )}

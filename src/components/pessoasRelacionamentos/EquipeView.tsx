@@ -1,5 +1,6 @@
 "use client";
 
+import { useRegistroAbertoPersistido } from "@/lib/registroAbertoPersistido";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Select from "@/components/ui/Select";
 import LoadingModal from "@/components/ui/LoadingModal";
@@ -276,6 +277,14 @@ export default function EquipeView(props: EquipeViewProps) {
   const [menu, setMenu] = useState<{ id: string; x: number; y: number; noVer?: boolean } | null>(null);
   const [aberto, setAberto] = useState<{ id?: string } | null>(novoAoAbrir ? {} : null);
   const [form, setForm] = useState({ ds_equipe: "", ie_status: "A", ds_observacao: "" });
+  // F5: o formulário aberto é reaberto depois da recarga, com o registro atualizado.
+  useRegistroAbertoPersistido<Equipe>({
+    chave: "equipe.aberto",
+    abertoId: aberto && !novoAoAbrir ? (aberto.id ?? null) : undefined,
+    registros,
+    pronto: !carregando && !membrosDe,
+    reabrir: (r) => (r ? abrirEquipe(r) : novaEquipe()),
+  });
   const [erros, setErros] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -735,6 +744,16 @@ function MembrosDaEquipe({
   const [menu, setMenu] = useState<{ id: string; x: number; y: number; noVer?: boolean } | null>(null);
   const [aberto, setAberto] = useState<{ id?: string } | null>(null);
   const [form, setForm] = useState<FormMembro>(FORM_MEMBRO_VAZIO);
+  // F5: o formulário aberto é reaberto depois da recarga, com o registro atualizado.
+  useRegistroAbertoPersistido<EquipeMembro>({
+    chave: "equipe.membro.aberto",
+    escopo: equipe.id ?? "",
+    paiFixo: true,
+    abertoId: aberto ? (aberto.id ?? null) : undefined,
+    registros: membros,
+    pronto: !carregando,
+    reabrir: (m) => (m ? abrirMembro(m) : novoMembro()),
+  });
   const [erros, setErros] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);
   const [lookup, setLookup] = useState<CampoMembro | null>(null);

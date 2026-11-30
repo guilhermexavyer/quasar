@@ -1,0 +1,42 @@
+import type { Horario } from "@/types/horario";
+
+export interface ColDef {
+  key: keyof Horario;
+  label: string;
+  dataClass?: string;
+  headerClass?: string;
+}
+
+export const HORARIO_COLUMNS: ColDef[] = [
+  { key: "nr_sequencia", label: "#", dataClass: "text-right" },
+  { key: "ds_horario", label: "Descrição" },
+  { key: "hr_inicial", label: "Horário inicial" },
+  { key: "hr_final", label: "Horário final" },
+  { key: "ie_status", label: "Status" },
+  { key: "dt_criacao", label: "Criação" },
+  { key: "dt_alteracao", label: "Alteração" },
+  { key: "ds_usuario_criacao", label: "Usuário criação" },
+  { key: "ds_usuario_alteracao", label: "Usuário alteração" },
+];
+
+export const HORARIO_FIELD_INFOS = {
+  nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "horario" },
+  ds_horario: { type: "string", field: "ds_horario", collection: "horario" },
+  hr_inicial: { type: "time", field: "hr_inicial", collection: "horario" },
+  hr_final: { type: "time", field: "hr_final", collection: "horario" },
+  ie_status: { type: "string", field: "ie_status", collection: "horario" },
+  dt_criacao: { type: "string", field: "dt_criacao", collection: "horario" },
+  dt_alteracao: { type: "string", field: "dt_alteracao", collection: "horario" },
+} as const;
+
+/** Máscara de horário enquanto digita: só números, "HH:MM". */
+export function mascararHorario(valor: string): string {
+  const digitos = valor.replace(/\D/g, "").slice(0, 4);
+  return digitos.length > 2 ? `${digitos.slice(0, 2)}:${digitos.slice(2)}` : digitos;
+}
+
+/** "HH:MM" válido (00:00 a 23:59)? */
+export function horarioValido(valor: string): boolean {
+  const m = /^(\d{2}):(\d{2})$/.exec(valor);
+  return !!m && Number(m[1]) <= 23 && Number(m[2]) <= 59;
+}

@@ -68,6 +68,10 @@ interface FormViewProps {
   hideStatus?: boolean;
   /** Esconde o campo Descrição (cadastros sem descrição, ex.: Turmas x Disciplinas). */
   hideDescricao?: boolean;
+  /** Largura da Descrição (classe sm:col-span-*), para campos extras na mesma linha (ex.: Horários). */
+  descricaoColSpan?: string;
+  /** Só para ver (ex.: Plano de Aula): sem Salvar, Salvar e adicionar e Cancelar (fecha pelo "Fechar"). */
+  somenteLeitura?: boolean;
   /**
    * Campos extras, depois da Descrição (ex.: Curso, Período letivo... em Turmas).
    * Recebe os mesmos auxiliares do formulário (rótulo com informações, classe e status do campo).
@@ -116,6 +120,8 @@ export default function CadastroGeralFormView({
   campoErros = [],
   hideStatus = false,
   hideDescricao = false,
+  descricaoColSpan,
+  somenteLeitura = false,
   extraFields,
 }: FormViewProps) {
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -179,7 +185,7 @@ export default function CadastroGeralFormView({
     function onKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (submitting) return;
+        if (submitting || somenteLeitura) return;
         const f = formRef.current;
         // Funções abertas ficam montadas, porém escondidas: só o formulário na tela salva.
         if (!f || !elementoVisivel(f)) return;
@@ -194,7 +200,7 @@ export default function CadastroGeralFormView({
 
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [submitting]);
+  }, [submitting, somenteLeitura]);
 
 
 
@@ -264,7 +270,7 @@ export default function CadastroGeralFormView({
           </div>
 
           {!hideDescricao && (
-          <div className={`${(showCbo || showSigla) ? 'sm:col-span-8' : showDimensoes ? 'sm:col-span-7' : 'sm:col-span-11'} group`}>
+          <div className={`${descricaoColSpan ?? ((showCbo || showSigla) ? 'sm:col-span-8' : showDimensoes ? 'sm:col-span-7' : 'sm:col-span-11')} group`}>
             {renderFieldLabel(descFieldKey, 'Descrição')}
             <input
               disabled={statusDe(descFieldKey) === 'D'}
@@ -401,6 +407,7 @@ export default function CadastroGeralFormView({
               </div>
             </div>
             )}
+            {!somenteLeitura && (
             <div className="flex items-center justify-end gap-3 ml-auto">
               {onSalvarEAdicionar && (
                 <BotaoSalvarEAdicionar
@@ -429,6 +436,7 @@ export default function CadastroGeralFormView({
                 Salvar
               </button>
             </div>
+            )}
           </div>
         </div>
       </form>

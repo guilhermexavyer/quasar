@@ -1,5 +1,6 @@
 "use client";
 
+import { useRegistroAbertoPersistido } from "@/lib/registroAbertoPersistido";
 import LoadingModal from "@/components/ui/LoadingModal";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Aluno } from "@/types/aluno";
@@ -132,6 +133,16 @@ export default function AlunoDetalheView({
   const [sortResp, setSortResp] = useOrdenacaoPersistida<{ coluna: string | null; asc: boolean }>("aluno.responsaveis", { coluna: null, asc: true });
   /** Formulário aberto (null = lista de responsáveis). */
   const [form, setForm] = useState<FormResponsavel | null>(null);
+  // F5: o formulário aberto é reaberto depois da recarga, com o registro atualizado.
+  useRegistroAbertoPersistido<AlunoResponsavel>({
+    chave: "aluno.responsavel.aberto",
+    escopo: aluno.id ?? "",
+    paiFixo: true,
+    abertoId: form ? (form.id ?? null) : undefined,
+    registros: responsaveis,
+    pronto: !carregando && aba === "responsaveis",
+    reabrir: (r) => (r ? abrirResponsavel(r) : novoResponsavel()),
+  });
   /** Campos com erro no último salvar. */
   const [erros, setErros] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);

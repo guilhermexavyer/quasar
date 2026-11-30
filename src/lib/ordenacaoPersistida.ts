@@ -100,3 +100,9 @@ export function useOrdenacaoPersistida<T>(id: string, padrao: T, secao?: string)
 
   return [valor, definir];
 }
+
+/** Valor guardado para `${secao}::${id}` (ou undefined), lido direto do store (vale já na montagem). */
+export function lerEstadoPersistido(chaveCompleta: string): unknown {
+  const mapa = obterStore();
+  return mapa.has(chaveCompleta) ? mapa.get(chaveCompleta) : undefined;
+}

@@ -2,7 +2,7 @@
 
 import { formatDate } from "@/lib/pessoaFisicaUtils";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { MouseEvent as ReactMouseEvent } from "react";
+import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { isValidOrder, prepararColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, type ColunasConfig, medirCabecalhoColuna, medirCelulas } from "@/lib/colunasUtils";
 /** Linha do lookup: nr_sequencia + valores já prontos para exibir (texto). */
 export interface LookupLinha {
@@ -33,6 +33,15 @@ interface LookupTabelaProps<T extends LookupLinha> {
     alternar: (nrSequencia: number, marcar: boolean) => void;
     alternarTodos: (marcar: boolean) => void;
   };
+  /**
+   * Ação por linha (ex.: "Permissões da função" em Delegar funções): coluna com um ícone, fixa
+   * logo depois da coluna de seleção (fora da ordenação, do arraste e do redimensionamento).
+   */
+  acao?: {
+    rotulo: (linha: T) => string;
+    icone: ReactNode;
+    onClick: (linha: T) => void;
+  };
 }
 
 /** Largura da coluna de seleção (a mesma das listas com caixas). */
@@ -46,10 +55,12 @@ const SELETOR_TH_DADOS = "thead tr th:not(.col-selecao)";
  * (clique no cabeçalho), ordem padrão pela coluna # decrescente e duplo clique na linha
  * para selecionar.
  */
-export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, onSelect, initialColumns, onColumnsChange, selecao }: LookupTabelaProps<T>) {
-  /** A coluna de seleção vem antes das de dados: desloca o nth-child das células. */
-  const desloc = selecao ? 1 : 0;
-  const larguraSelecao = selecao ? LARGURA_COLUNA_SELECAO : 0;
+export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, onSelect, initialColumns, onColumnsChange, selecao, acao }: LookupTabelaProps<T>) {
+  /** As colunas de seleção e de ação vêm antes das de dados: deslocam o nth-child das células. */
+  const desloc = (selecao ? 1 : 0) + (acao ? 1 : 0);
+  const larguraSelecao = (selecao ? LARGURA_COLUNA_SELECAO : 0) + (acao ? LARGURA_COLUNA_SELECAO : 0);
+  /** A coluna de ação fica fixa logo depois da de seleção. */
+  const esquerdaAcao = selecao ? LARGURA_COLUNA_SELECAO : 0;
   const ativos = linhas;
   const tableRef = useRef<HTMLTableElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -374,6 +385,13 @@ export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, o
                       </div>
                     </th>
                   )}
+                  {acao && (
+                    <th
+                      scope="col"
+                      className="col-selecao sticky top-0 z-40 bg-[#bbb] px-[4px] py-[3px] min-w-0 align-middle border-r border-b border-[#666] select-none"
+                      style={{ left: esquerdaAcao, width: LARGURA_COLUNA_SELECAO, maxWidth: LARGURA_COLUNA_SELECAO, borderRightColor: "#666", borderBottomColor: "#999", backgroundClip: "padding-box", boxShadow: "inset 0 -1px 0 #999" }}
+                    />
+                  )}
                   {columnOrder.map((logicalIdx) => {
                     const col = lookupColumns[logicalIdx];
                     const isDragSource = dragCol === logicalIdx;
@@ -423,6 +441,25 @@ export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, o
                             checked={selecao.marcados.has(ativo.nr_sequencia)}
                             onChange={(e) => selecao.alternar(ativo.nr_sequencia, e.target.checked)}
                           />
+                        </span>
+                      </td>
+                    )}
+                    {acao && (
+                      <td
+                        className="col-selecao sticky z-20 bg-white px-[4px] py-[1px] min-w-0 align-middle"
+                        style={{ left: esquerdaAcao, width: LARGURA_COLUNA_SELECAO, maxWidth: LARGURA_COLUNA_SELECAO, borderBottom: "0.5px solid rgba(0,0,0,0.06)" }}
+                        onClick={(e) => e.stopPropagation()}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={() => acao.onClick(ativo)}
+                            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] text-[#999] hover:text-[#666] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5]"
+                            aria-label={acao.rotulo(ativo)}
+                          >
+                            {acao.icone}
+                          </button>
                         </span>
                       </td>
                     )}

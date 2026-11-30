@@ -225,6 +225,25 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     ds_disciplina: "Informe o nome da disciplina.",
     ds_observacao: "Informações complementares sobre a disciplina (ex.: ementa, carga horária).",
   },
+  horario: {
+    ds_horario: "Informe o nome do horário (ex.: 1º horário, Intervalo).",
+    hr_inicial: "Informe o horário de início (HH:MM).",
+    hr_final: "Informe o horário de término (HH:MM). Deve ser depois do horário inicial.",
+    ie_status: "Ativo ou Inativo. Também pode ser alterado pelo menu de contexto (Ativar/Inativar).",
+  },
+  horario_aula: {
+    nr_seq_turma_disciplina: "Informe a sequência ou localize a turma x disciplina que tem aula neste horário.",
+    ie_dia_semana: "Selecione o dia da semana da aula.",
+    nr_seq_horario: "Informe a sequência ou localize o horário da aula (Estrutura Acadêmica > Horários).",
+    ie_status: "Ativo ou Inativo. Horário de aula inativo não é levado em conta ao gerar o plano de aula.",
+  },
+  plano_aula: {
+    nr_seq_turma_disciplina: "Turma x Disciplina da aula (gerado em Turmas x Disciplinas > Gerar plano de aula).",
+    dt_aula: "Data da aula: um dia do período letivo da turma em que a Turma x Disciplina tem horário de aula.",
+    ie_dia_semana: "Dia da semana da aula (vem do horário de aula).",
+    nr_seq_horario: "Horário da aula (vem do horário de aula).",
+    ie_tipos_feriado: "Os dias dos feriados do período letivo dos tipos marcados (Municipal, Estadual, Nacional) ficam sem plano de aula. Desmarque um tipo para gerar aulas também nos feriados dele.",
+  },
   turma: {
     ds_turma: "Informe o nome da turma (ex.: 1º Ano A).",
     nr_seq_curso: "Informe a sequência ou localize o curso da turma.",
@@ -249,9 +268,9 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     ie_status: "Situação do período letivo (Em andamento ou Encerrado).",
   },
   periodo_letivo_feriado: {
-    dt_feriado: "Informe a data do feriado (DD/MM/AAAA).",
+    dt_feriado: "Informe o dia e o mês do feriado (DD/MM). O ano é o do período letivo.",
     ds_feriado: "Informe o nome do feriado (ex.: Tiradentes).",
-    ie_tipo_feriado: "Selecione a abrangência do feriado: Federal, Estadual ou Municipal.",
+    ie_tipo_feriado: "Selecione a abrangência do feriado: Nacional, Estadual ou Municipal.",
   },
 
   /* ── Patrimônio ── */

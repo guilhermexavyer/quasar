@@ -102,6 +102,19 @@ export default function ContextMenu({
     document.dispatchEvent(new MouseEvent("mousedown"));
   };
 
+  // Sem nenhuma opção (ex.: "Ver" do usuário ou do perfil Quasar), o menu nem aparece.
+  const temOpcao =
+    showView ||
+    showChangePassword ||
+    (showChangeIngresso && !!onChangeIngresso) ||
+    (showChangeStatus && !!onChangeStatus) ||
+    !!onDelegateFunctions ||
+    !!onDelegatePerfis ||
+    !!onDuplicate ||
+    (customItems?.length ?? 0) > 0 ||
+    showDelete;
+  if (!temOpcao) return null;
+
   return (
     <div
       ref={(el) => manterNaTela(el)} className="fixed z-50 min-w-[160px] border border-slate-200 bg-white p-[3px] flex flex-col gap-[3px]"

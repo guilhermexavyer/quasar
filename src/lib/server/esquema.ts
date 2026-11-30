@@ -34,7 +34,7 @@ export const TABELAS_REGISTRO_UNICO = new Set([
 export const TABELAS_DADOS = new Set([
   "sexo", "estado_civil", "cor_raca", "profissao", "orgao_emissor", "logradouro",
   "grau_parentesco", "cargo", "vinculo_contratual", "localizacao", "marca",
-  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "disciplina", "turma", "turma_disciplina",
+  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "disciplina", "horario", "horario_aula", "plano_aula", "turma", "turma_disciplina",
   "pessoa_fisica", "pessoa_fisica_residencial", "pessoa_fisica_comercial", "pessoa_fisica_saude", "pessoa_juridica", "aluno", "aluno_responsavel", "aluno_documento", "colaborador", "colaborador_documento", "fornecedor", "prestador_servico", "equipe", "equipe_membro", "periodo_letivo", "periodo_letivo_feriado",
   "ativo", "ativo_responsavel", "manutencao",
   "copia",
@@ -52,7 +52,7 @@ const CHAVES_IGNORADAS = new Set(["id", "_idRegistro"]);
 /** config_* guardados como texto simples (não são JSON). */
 const CONFIG_TEXTO = new Set(["config_tema", "config_perfil_ativo"]);
 
-export type TipoColuna = "texto" | "inteiro" | "numero" | "logico" | "data" | "instante" | "json" | "lista";
+export type TipoColuna = "texto" | "inteiro" | "numero" | "logico" | "data" | "hora" | "instante" | "json" | "lista";
 export type Colunas = Map<string, TipoColuna>;
 export type Registro = Record<string, unknown>;
 
@@ -119,6 +119,8 @@ function tipoDe(dataType: string): TipoColuna {
       return "logico";
     case "date":
       return "data";
+    case "time without time zone":
+      return "hora";
     case "timestamp with time zone":
     case "timestamp without time zone":
       return "instante";
@@ -231,6 +233,10 @@ export function paraTela(tabela: string, colunas: Colunas, linha: Registro): Reg
       continue;
     }
     if (valor === null || valor === undefined) continue;
+    if (tipo === "hora") {
+      saida[coluna] = String(valor).slice(0, 5); // 'HH:MM:SS' → 'HH:MM'
+      continue;
+    }
     if (ehConfigJson(coluna, tipo)) {
       saida[coluna] = typeof valor === "string" ? valor : JSON.stringify(valor);
     } else if (tabela === "imagem" && coluna === "ie_arquivo" && String(valor).startsWith(PASTA)) {
@@ -261,6 +267,14 @@ function converter(coluna: string, tipo: TipoColuna, valor: unknown): unknown {
   switch (tipo) {
     case "data":
       return dataParaBanco(valor, coluna);
+    case "hora": {
+      // 'HH:MM' (ou 'HH:MM:SS') → 'HH:MM:00'; vazio = sem valor.
+      const texto = String(valor).trim();
+      if (texto === "") return null;
+      const m = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(texto);
+      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) throw new ErroValidacao(`Horário inválido em ${coluna}.`);
+      return `${m[1]}:${m[2]}:00`;
+    }
     case "instante": {
       if (valor === "") return null;
       const d = new Date(String(valor));

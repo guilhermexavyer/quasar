@@ -13,10 +13,38 @@ export const FIELD_INFOS = {
 /** Tipos de feriado (dropdown Tipo). */
 export const TIPO_FERIADO_OPTIONS = [
   { value: 'E', label: 'Estadual' },
-  { value: 'F', label: 'Federal' },
   { value: 'M', label: 'Municipal' },
+  { value: 'N', label: 'Nacional' },
 ];
 
 export function rotuloTipoFeriado(valor?: string | null): string {
+  // 'F' (Federal) virou 'N' (Nacional): logs antigos continuam legíveis.
+  if (valor === 'F') return 'Nacional';
   return TIPO_FERIADO_OPTIONS.find((o) => o.value === valor)?.label ?? '';
+}
+
+/* ── Data do feriado: só dia e mês (DD/MM); o ano é o do período letivo ── */
+
+/** Máscara do dia e mês enquanto digita: só números, "DD/MM". */
+export function mascararDiaMes(valor: string): string {
+  const digitos = valor.replace(/\D/g, '').slice(0, 4);
+  return digitos.length > 2 ? `${digitos.slice(0, 2)}/${digitos.slice(2)}` : digitos;
+}
+
+/** Dias de cada mês (fevereiro com 29: o feriado vale para qualquer ano do período). */
+const DIAS_DO_MES = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/** "DD/MM" válido (dia existente no mês)? */
+export function diaMesValido(valor: string): boolean {
+  const m = /^(\d{2})\/(\d{2})$/.exec(valor);
+  if (!m) return false;
+  const dia = Number(m[1]);
+  const mes = Number(m[2]);
+  return mes >= 1 && mes <= 12 && dia >= 1 && dia <= DIAS_DO_MES[mes - 1];
+}
+
+/** "DD/MM" → número MMDD, para ordenar pela data no ano (0 se inválido). */
+export function chaveDiaMes(valor?: string | null): number {
+  const m = /^(\d{2})\/(\d{2})/.exec(String(valor ?? ''));
+  return m ? Number(m[2]) * 100 + Number(m[1]) : 0;
 }

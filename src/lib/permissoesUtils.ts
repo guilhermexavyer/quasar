@@ -126,6 +126,24 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
 
     { key: "editar_disciplina", label: "Permite editar" },
     { key: "excluir_disciplina", label: "Permite excluir" },
+    // Horários
+    { key: "acessar_horario", label: "Permite acessar Horários" },
+    { key: "adicionar_horario", label: "Permite adicionar" },
+    { key: "ver_horario", label: "Permite ver" },
+
+    { key: "editar_horario", label: "Permite editar" },
+    { key: "excluir_horario", label: "Permite excluir" },
+    // Horários de Aula
+    { key: "acessar_horario_aula", label: "Permite acessar Horários de Aula" },
+    { key: "adicionar_horario_aula", label: "Permite adicionar" },
+    { key: "ver_horario_aula", label: "Permite ver" },
+
+    { key: "editar_horario_aula", label: "Permite editar" },
+    { key: "excluir_horario_aula", label: "Permite excluir" },
+    // Plano de Aula (sem adicionar/editar: os planos são gerados em Turmas x Disciplinas)
+    { key: "acessar_plano_aula", label: "Permite acessar Plano de Aula" },
+    { key: "ver_plano_aula", label: "Permite ver" },
+    { key: "excluir_plano_aula", label: "Permite excluir" },
     // Período letivo
     { key: "acessar_periodo_letivo", label: "Permite acessar Período letivo" },
     { key: "adicionar_periodo_letivo", label: "Permite adicionar" },
@@ -149,6 +167,7 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "ver_turma_disciplina", label: "Permite ver" },
 
     { key: "editar_turma_disciplina", label: "Permite editar" },
+    { key: "gerar_plano_aula", label: "Permite gerar plano de aula" },
     { key: "excluir_turma_disciplina", label: "Permite excluir" },
   ],
   patrimonio: [
@@ -417,7 +436,19 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
     },
     {
       titulo: 'Turmas x Disciplinas',
-      chaves: ['acessar_turma_disciplina', 'adicionar_turma_disciplina', 'ver_turma_disciplina', 'editar_turma_disciplina', 'excluir_turma_disciplina'],
+      chaves: ['acessar_turma_disciplina', 'adicionar_turma_disciplina', 'ver_turma_disciplina', 'editar_turma_disciplina', 'gerar_plano_aula', 'excluir_turma_disciplina'],
+    },
+    {
+      titulo: 'Horários',
+      chaves: ['acessar_horario', 'adicionar_horario', 'ver_horario', 'editar_horario', 'excluir_horario'],
+    },
+    {
+      titulo: 'Horários de Aula',
+      chaves: ['acessar_horario_aula', 'adicionar_horario_aula', 'ver_horario_aula', 'editar_horario_aula', 'excluir_horario_aula'],
+    },
+    {
+      titulo: 'Plano de Aula',
+      chaves: ['acessar_plano_aula', 'ver_plano_aula', 'excluir_plano_aula'],
     },
   ],
   patrimonio: [
@@ -572,6 +603,9 @@ export const EA_SUBMODULOS: { value: string; label: string; permissao: string }[
   { value: 'turmas', label: 'Turmas', permissao: 'acessar_turma' },
   { value: 'disciplinas', label: 'Disciplinas', permissao: 'acessar_disciplina' },
   { value: 'turmasDisciplinas', label: 'Turmas x Disciplinas', permissao: 'acessar_turma_disciplina' },
+  { value: 'horarios', label: 'Horários', permissao: 'acessar_horario' },
+  { value: 'horariosAula', label: 'Horários de Aula', permissao: 'acessar_horario_aula' },
+  { value: 'planosAula', label: 'Plano de Aula', permissao: 'acessar_plano_aula' },
 ];
 
 /** Configuração de permissões: `funcao` → lista de chaves de permissão concedidas. */
@@ -583,7 +617,7 @@ export type PermissoesConfig = Record<string, string[]>;
  * salvas antes da adição são migradas uma única vez (ver `migrarPermissoesConfig`),
  * concedendo as permissões novas por padrão.
  */
-export const PERMISSOES_CONFIG_VERSION = 33;
+export const PERMISSOES_CONFIG_VERSION = 36;
 
 /**
  * Permissões que mudaram de função (e de chave). Na migração, a nova só é
@@ -597,6 +631,12 @@ export const PERMISSOES_CONFIG_VERSION = 33;
  * Versão 32: Equipes ganhou "Assumir ativos" (assumir_ativos_equipe, nova: concedida por padrão).
  * Versão 33: Alunos e Colaboradores ganharam a aba Documentos (documentos_aluno e
  * documentos_colaborador, novas: concedidas por padrão).
+ * Versão 34: Estrutura Acadêmica ganhou Horários (acessar/adicionar/ver/editar/excluir_horario,
+ * novas: concedidas por padrão).
+ * Versão 35: Estrutura Acadêmica ganhou Horários de Aula (acessar/adicionar/ver/editar/excluir_horario_aula,
+ * novas: concedidas por padrão).
+ * Versão 36: Turmas x Disciplinas ganhou "Gerar plano de aula" (gerar_plano_aula) e Estrutura
+ * Acadêmica ganhou Plano de Aula (acessar/ver/excluir_plano_aula), novas: concedidas por padrão.
  */
 const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["cadastrosGerais", "acessar_categoria_ativo"], para: ["patrimonio", "acessar_categoria"] },
@@ -844,4 +884,49 @@ export function cgSubmodulosPermitidos(config: PermissoesConfig | undefined): st
   if (!salvos) return CG_SUBMODULOS.map((s) => s.value);
   // Configuração salva (mesmo vazia): libera apenas o que está marcado.
   return CG_SUBMODULOS.filter((s) => salvos.includes(s.permissao)).map((s) => s.value);
+}
+
+/**
+ * Histórico das permissões de uma opção do dropdown Pai (grupo) de uma função, num perfil
+ * (rodapé e "Histórico de auditoria" do modal "Permissões da função"). As permissões ficam
+ * dentro de perfil.config_permissoes, então o histórico vem dos logs do perfil: entra cada log
+ * em que as permissões do grupo mudaram em relação ao anterior. O primeiro (a função passou a
+ * ter configuração) vira a criação ("create"), os demais, alterações. Recebe e devolve os logs
+ * do mais recente para o mais antigo; `detalhes` passa a ter só o Dropdown (ds_dropdown) e as
+ * permissões concedidas (ds_permissoes).
+ */
+export function auditoriaDasPermissoes<T extends { acao?: string; detalhes?: unknown }>(
+  logs: T[],
+  funcao: string,
+  grupo: { titulo: string; chaves: string[] }
+): T[] {
+  const rotulos = new Map((PERMISSOES_POR_FUNCAO[funcao] ?? []).map((p) => [p.key, p.label]));
+  const concedidasNoLog = (log: T): string[] | undefined => {
+    const detalhes = log.detalhes as { config_permissoes?: unknown; config_permissoes_v?: unknown } | undefined;
+    const bruto = detalhes?.config_permissoes;
+    if (bruto === undefined || bruto === null) return undefined;
+    const versao = detalhes?.config_permissoes_v == null ? undefined : Number(detalhes.config_permissoes_v);
+    const config = parsePermissoesConfigMigrada(typeof bruto === "string" ? bruto : JSON.stringify(bruto), versao);
+    const salvas = config[funcao];
+    if (!salvas) return undefined; // função ainda sem configuração neste log
+    return grupo.chaves.filter((c) => salvas.includes(c));
+  };
+  const resultado: T[] = [];
+  let anterior: string | undefined;
+  for (const log of [...logs].reverse()) {
+    const concedidas = concedidasNoLog(log);
+    if (concedidas === undefined) continue;
+    const assinatura = concedidas.join(",");
+    if (assinatura === anterior) continue;
+    resultado.push({
+      ...log,
+      acao: resultado.length === 0 ? "create" : "update",
+      detalhes: {
+        ds_dropdown: grupo.titulo,
+        ds_permissoes: concedidas.length > 0 ? concedidas.map((c) => rotulos.get(c) ?? c).join(", ") : "Nenhuma",
+      },
+    });
+    anterior = assinatura;
+  }
+  return resultado.reverse();
 }

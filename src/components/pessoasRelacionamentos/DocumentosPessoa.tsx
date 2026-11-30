@@ -1,5 +1,6 @@
 "use client";
 
+import { useRegistroAbertoPersistido } from "@/lib/registroAbertoPersistido";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import LoadingModal from "@/components/ui/LoadingModal";
 import ResizableTable, { proximaOrdenacao, type ConfigColunasTabela, type ResizableTableColumn } from "@/components/ui/ResizableTable";
@@ -91,6 +92,16 @@ export default function DocumentosPessoa({
   const [menu, setMenu] = useState<{ id: string; x: number; y: number; noVer?: boolean } | null>(null);
   const [ordem, setOrdem] = useOrdenacaoPersistida<{ coluna: string | null; asc: boolean }>(`${colecao}.lista`, { coluna: null, asc: true });
   const [form, setForm] = useState<FormDocumento | null>(null);
+  // F5: o formulário aberto é reaberto depois da recarga, com o registro atualizado.
+  useRegistroAbertoPersistido<Documento>({
+    chave: `${colecao}.aberto`,
+    escopo: String(nrDono),
+    paiFixo: true,
+    abertoId: form ? (form.id ?? null) : undefined,
+    registros: documentos,
+    pronto: !carregando,
+    reabrir: (d) => (d ? abrir(d) : novo()),
+  });
   const [erros, setErros] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);
   const [preview, setPreview] = useState<Documento | null>(null);

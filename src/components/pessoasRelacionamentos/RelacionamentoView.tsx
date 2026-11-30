@@ -1,5 +1,6 @@
 "use client";
 
+import { useRegistroAbertoPersistido } from "@/lib/registroAbertoPersistido";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Select from "@/components/ui/Select";
 import LoadingModal from "@/components/ui/LoadingModal";
@@ -153,6 +154,14 @@ export default function RelacionamentoView({
   /** Formulário aberto: `id` do registro em edição (ausente = novo). null = lista. */
   const [aberto, setAberto] = useState<{ id?: string } | null>(novoAoAbrir ? {} : null);
   const [form, setForm] = useState<FormRelacionamento>(FORM_VAZIO);
+  // F5: o formulário aberto é reaberto depois da recarga, com o registro atualizado.
+  useRegistroAbertoPersistido<Relacionamento>({
+    chave: `${colecao}.aberto`,
+    abertoId: aberto ? (aberto.id ?? null) : undefined,
+    registros,
+    pronto: !carregando,
+    reabrir: (r) => (r ? abrirRegistro(r) : novoRegistro()),
+  });
   const [erros, setErros] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);

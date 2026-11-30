@@ -24,6 +24,11 @@ export interface Usuario {
   config_colunas_periodo_letivo?: string;
   config_colunas_curso?: string;
   config_colunas_disciplina?: string;
+  config_colunas_horario?: string;
+  config_colunas_horario_aula?: string;
+  config_colunas_plano_aula?: string;
+  /** Turmas x Disciplinas > duplo clique > Planos de Aula. */
+  config_colunas_turma_disciplina_plano_aula?: string;
   config_colunas_turma?: string;
   config_colunas_turma_disciplina?: string;
   /* Controle de Cópias */
@@ -60,11 +65,13 @@ export interface Usuario {
   config_colunas_lookup_prestador_servico?: string;
   config_colunas_lookup_curso?: string;
   config_colunas_lookup_disciplina?: string;
+  config_colunas_lookup_horario?: string;
   config_colunas_lookup_turma?: string;
   config_colunas_lookup_periodo_letivo?: string;
   config_colunas_lookup_localizacao?: string;
   config_colunas_lookup_usuario?: string;
   config_colunas_lookup_perfil?: string;
+  config_colunas_lookup_funcao?: string;
   config_colunas_lookup_equipe?: string;
   /* Administração do Sistema > Campos (painéis) e Patrimônio > Parâmetros */
   config_colunas_campos_perfil?: string;

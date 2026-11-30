@@ -4,10 +4,10 @@ export interface PeriodoLetivoFeriado {
   nr_sequencia: number;
   /** Período letivo ao qual o feriado pertence (nr_sequencia do período). */
   nr_seq_periodo_letivo: number;
-  /** Data do feriado (DD/MM/AAAA). */
+  /** Dia e mês do feriado (DD/MM); o ano é o do período letivo. */
   dt_feriado?: string;
   ds_feriado?: string;
-  /** Tipo: 'M' (Municipal) / 'E' (Estadual) / 'F' (Federal). */
+  /** Tipo: 'E' (Estadual) / 'M' (Municipal) / 'N' (Nacional). */
   ie_tipo_feriado?: string;
   dt_criacao: string;
   dt_alteracao: string;

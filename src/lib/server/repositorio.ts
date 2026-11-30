@@ -201,6 +201,36 @@ export async function criar(tabela: string, dados: Registro, sessao: Sessao, opc
   });
 }
 
+/**
+ * Cria vários registros de uma vez, numa só transação (ex.: os planos de aula gerados a
+ * partir de Turmas x Disciplinas): cada um com os campos de controle e a própria auditoria
+ * ("create"). Ou todos são gravados, ou nenhum.
+ */
+export async function criarEmLote(tabela: string, lista: Registro[], sessao: Sessao): Promise<number> {
+  if (lista.length === 0) return 0;
+  const colunas = await colunasDe(tabela);
+  const agora = new Date().toISOString();
+  return transacao(async (db) => {
+    for (const dados of lista) {
+      const { valores, desconhecidas } = paraBanco(colunas, dados);
+      avisarDesconhecidas(tabela, desconhecidas);
+      valores.set("dt_criacao", agora);
+      valores.set("dt_alteracao", agora);
+      valores.set("ds_usuario_criacao", sessao.nomeUsuario);
+      valores.set("ds_usuario_alteracao", sessao.nomeUsuario);
+      const nomes = [...valores.keys()];
+      const { rows } = await db.query<Registro>(
+        `insert into ${ident(tabela)} (${nomes.map(ident).join(", ")})
+         values (${nomes.map((n, i) => parametro(colunas.get(n)!, i + 1)).join(", ")}) returning *`,
+        nomes.map((n) => valores.get(n))
+      );
+      const linha = rows[0];
+      await registrarAuditoria(db, tabela, Number(linha.nr_sequencia), "create", agora, sessao, paraHistorico(tabela, colunas, linha));
+    }
+    return lista.length;
+  });
+}
+
 /* ── Atualização ── */
 
 export interface ResultadoAtualizacao {

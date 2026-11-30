@@ -11,6 +11,11 @@ import EmptySelectionMessage from "@/components/ui/EmptySelectionMessage";
 import { elementoVisivel, useVersaoVisivel } from "@/lib/visibilidade";
 import FiltrosAplicados, { type FiltroAplicado } from "@/components/ui/FiltrosAplicados";
 
+/** Largura da coluna de seleção (checkbox), quando a lista tem seleção de vários registros. */
+const LARGURA_COLUNA_SELECAO = 32;
+/** Cabeçalhos das colunas de dados (sem o da seleção). */
+const SELETOR_TH_DADOS = 'thead tr th:not(.col-selecao)';
+
 export interface CadastroGeralColumn {
   key: string;
   label: string;
@@ -41,6 +46,16 @@ interface ListViewProps<T extends { id?: string }> {
   onColumnsChange?: (config: ColunasConfig) => void;
   /** Função dona da lista (menu de contexto). Padrão: Cadastros Gerais. */
   contextMenuSection?: ContextMenuState['section'];
+  /**
+   * Seleção de vários registros (coluna de checkbox e "X registro(s) selecionado(s)" no rodapé),
+   * como em Alunos. Sem `onSelecionadosChange`, a lista não tem seleção.
+   */
+  selecionados?: string[];
+  onSelecionadosChange?: (ids: string[]) => void;
+  /** "Adicionar" visível, mas desabilitado (telas só de consulta, ex.: Plano de Aula). */
+  adicionarDesabilitado?: boolean;
+  /** Duplo clique na linha (ex.: Turmas x Disciplinas abre os Planos de Aula). */
+  onOpenDetalhe?: (item: T) => void;
 }
 
 export default function CadastroGeralListView<T extends { id?: string }>({
@@ -64,8 +79,16 @@ export default function CadastroGeralListView<T extends { id?: string }>({
   onSortChange,
   initialColumns,
   onColumnsChange,
+  selecionados = [],
+  onSelecionadosChange,
+  adicionarDesabilitado = false,
+  onOpenDetalhe,
 }: ListViewProps<T>) {
   const tableRef = useRef<HTMLTableElement>(null);
+  // Com seleção, a 1ª coluna da tabela é a do checkbox: as de dados começam uma depois.
+  const comSelecao = !!onSelecionadosChange;
+  const deslocamento = comSelecao ? 1 : 0;
+  const larguraSelecao = comSelecao ? LARGURA_COLUNA_SELECAO : 0;
   // Refaz as larguras quando a função volta a aparecer (montada escondida, ex.: após o F5).
   const versaoVisivel = useVersaoVisivel(tableRef);
   const savedColumns = prepararColunasSalvas(initialColumns, columns);
@@ -98,7 +121,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
     const table = tableRef.current;
     if (!table) return [];
 
-    const ths = table.querySelectorAll<HTMLElement>("thead tr th");
+    const ths = table.querySelectorAll<HTMLElement>(SELETOR_TH_DADOS);
     if (ths.length === 0) return [];
 
     const widths = new Array(columns.length).fill(0);
@@ -113,7 +136,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
 
   function measureColumnContentWidth(table: HTMLTableElement, domIdx: number): number {
     // Todas as células da coluna medidas de uma vez (uma só recalculada da tabela).
-    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`))));
+    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1 + deslocamento})`))));
   }
 
   /** Larguras ajustadas pelo usuário, por coluna lógica (0 = automática). */
@@ -136,7 +159,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
       const logicalIdx = columnOrder[domIdx];
       const minW = minWidthsRef.current[logicalIdx] || 0;
       const savedW = currentWidthsRef.current[logicalIdx];
-      const contentW = Math.max(measureColumnContentWidth(table, domIdx), larguraColunaSequencia(table, domIdx, items));
+      const contentW = Math.max(measureColumnContentWidth(table, domIdx), larguraColunaSequencia(table, domIdx + deslocamento, items));
       // Largura ajustada pelo usuário (salva) ou automática (maior conteúdo / cabeçalho).
       const finalWidth = savedW && savedW > 0 ? savedW : Math.max(minW, contentW);
       // eslint-disable-next-line react-hooks/immutability
@@ -174,7 +197,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
       if (!didDragRef.current) return;
 
       const wrapper = tableRef.current.closest<HTMLElement>('.overflow-x-auto');
-      const ths = tableRef.current.querySelectorAll<HTMLElement>("thead tr th");
+      const ths = tableRef.current.querySelectorAll<HTMLElement>(SELETOR_TH_DADOS);
       let targetIdx = ths.length;
       for (let i = 0; i < ths.length; i++) {
         const rect = ths[i].getBoundingClientRect();
@@ -232,6 +255,19 @@ export default function CadastroGeralListView<T extends { id?: string }>({
     ? items
     : items.slice((currentPageSafe - 1) * pageSize, currentPageSafe * pageSize);
 
+  // Seleção: o checkbox do cabeçalho marca todos os registros da página exibida
+  // (conforme o dropdown do rodapé) e, ao desmarcar, desmarca todos.
+  const idsDaPagina = paginatedItems.map((r) => r.id).filter((id): id is string => !!id);
+  const todosDaPaginaMarcados = idsDaPagina.length > 0 && idsDaPagina.every((id) => selecionados.includes(id));
+  function alternarTodosDaPagina(marcar: boolean) {
+    if (!onSelecionadosChange) return;
+    onSelecionadosChange(marcar ? [...new Set([...selecionados, ...idsDaPagina])] : []);
+  }
+  function alternarRegistro(id: string | undefined, marcar: boolean) {
+    if (!id || !onSelecionadosChange) return;
+    onSelecionadosChange(marcar ? [...new Set([...selecionados, id])] : selecionados.filter((x) => x !== id));
+  }
+
   // O campo de página acompanha a página exibida (já limitada ao total de páginas).
   useEffect(() => {
     setPageInput(String(currentPageSafe));
@@ -268,7 +304,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
   }
 
   function freezeTableColumns(table: HTMLTableElement) {
-    const ths = table.querySelectorAll<HTMLElement>("thead tr th");
+    const ths = table.querySelectorAll<HTMLElement>(SELETOR_TH_DADOS);
     ths.forEach((th) => {
       th.style.boxSizing = "border-box";
       th.style.width = `${th.offsetWidth}px`;
@@ -276,7 +312,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
       th.style.minWidth = "0px";
     });
 
-    const totalWidth = Array.from(ths).reduce((sum, th) => sum + th.offsetWidth, 0);
+    const totalWidth = larguraSelecao + Array.from(ths).reduce((sum, th) => sum + th.offsetWidth, 0);
     table.style.width = `${totalWidth}px`;
     setFrozenWidth(`${totalWidth}px`);
     return ths;
@@ -294,7 +330,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
     th.style.minWidth = "0px";
 
     table.querySelectorAll<HTMLElement>(
-      `tbody tr td:nth-child(${domIdx + 1})`
+      `tbody tr td:nth-child(${domIdx + 1 + deslocamento})`
     ).forEach((td) => {
       td.style.width = `${width}px`;
       td.style.maxWidth = `${width}px`;
@@ -304,7 +340,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
     const totalWidth = Array.from(ths).reduce((sum, thEl, i) => {
       if (i === domIdx) return sum + width;
       return sum + (parseFloat(thEl.style.width) || thEl.offsetWidth);
-    }, 0);
+    }, larguraSelecao);
     table.style.width = `${totalWidth}px`;
     return totalWidth;
   }
@@ -327,7 +363,7 @@ export default function CadastroGeralListView<T extends { id?: string }>({
     // medido antes de a fonte carregar e sair menor, cortando o nome com "...".
     const minW = medirCabecalhoColuna(ths[domIdx]);
     minWidthsRef.current[logicalIdx] = minW;
-    const finalWidth = Math.max(minW, Math.ceil(maxWidth), larguraColunaSequencia(table, domIdx, items));
+    const finalWidth = Math.max(minW, Math.ceil(maxWidth), larguraColunaSequencia(table, domIdx + deslocamento, items));
     const totalWidth = applyColumnWidth(table, ths, domIdx, finalWidth);
     setFrozenWidth(`${totalWidth}px`);
     // O auto-ajuste (duplo clique) também é salvo, como o arrastar da borda.
@@ -420,7 +456,8 @@ export default function CadastroGeralListView<T extends { id?: string }>({
             <button
               type="button"
               onClick={openNewForm}
-              className="inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2"
+              disabled={adicionarDesabilitado}
+              className="inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer disabled:cursor-default disabled:opacity-40 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2"
             >
               Adicionar
             </button>
@@ -448,6 +485,24 @@ export default function CadastroGeralListView<T extends { id?: string }>({
                 <table ref={tableRef} data-lista-registros="" className="text-sm" style={{ tableLayout: "fixed", width: frozenWidth || "100%", borderCollapse: "separate", borderSpacing: 0 }}>
                   <thead>
                     <tr className="bg-[#bbb]">
+                      {comSelecao && (
+                        <th
+                          scope="col"
+                          className="col-selecao sticky top-0 z-30 bg-[#bbb] px-[8px] py-[3px] min-w-0 align-middle border-r border-b border-[#666] select-none"
+                          style={{ width: LARGURA_COLUNA_SELECAO, maxWidth: LARGURA_COLUNA_SELECAO, borderRightColor: '#666', borderBottomColor: '#999', backgroundClip: 'padding-box', boxShadow: 'inset 0 -1px 0 #999' }}
+                          onDragStart={(e) => e.preventDefault()}
+                        >
+                          <div className="flex items-center justify-center">
+                            <input
+                              type="checkbox"
+                              className="cg-checkbox"
+                              aria-label="Selecionar todos os registros da página"
+                              checked={todosDaPaginaMarcados}
+                              onChange={(e) => alternarTodosDaPagina(e.target.checked)}
+                            />
+                          </div>
+                        </th>
+                      )}
                       {columnOrder.map((logicalIdx, visualIdx) => {
                         const col = columns[logicalIdx];
                         const isDragSource = dragCol === logicalIdx;
@@ -472,17 +527,39 @@ export default function CadastroGeralListView<T extends { id?: string }>({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {paginatedItems.map((item) => (
+                    {paginatedItems.map((item) => {
+                      const marcado = !!item.id && selecionados.includes(item.id);
+                      return (
                       <tr
                         key={item.id}
-                        className={`cursor-[context-menu] hover:bg-[#eee] ${selectedId === item.id ? 'row-selected' : ''} ${(item as { ie_status?: string }).ie_status === 'I' ? 'registro-desligado' : ''}`}
+                        // Linha do clique (as marcadas na caixa também ficam destacadas): menu de contexto fora das linhas.
+                        data-registro-clicado={comSelecao && selectedId === item.id ? 'true' : undefined}
+                        className={`${onOpenDetalhe ? 'cursor-pointer' : 'cursor-[context-menu]'} hover:bg-[#eee] ${selectedId === item.id || marcado ? 'row-selected' : ''} ${(item as { ie_status?: string }).ie_status === 'I' ? 'registro-desligado' : ''}`}
                         onClick={() => setSelectedId((prev) => (prev === item.id ? null : item.id ?? null))}
+                        onDoubleClick={onOpenDetalhe ? () => { setSelectedId(item.id ?? null); onOpenDetalhe(item); } : undefined}
                         onContextMenu={(e) => {
                           e.preventDefault();
                           setSelectedId(item.id ?? null);
                           setContextMenu({ x: e.clientX, y: e.clientY, section: contextMenuSection, item: item as unknown as ContextMenuState['item'] });
                         }}
                       >
+                        {comSelecao && (
+                          <td
+                            className="col-selecao px-[8px] py-[3px] min-w-0 align-middle"
+                            style={{ width: LARGURA_COLUNA_SELECAO, maxWidth: LARGURA_COLUNA_SELECAO, borderBottom: '0.5px solid rgba(0,0,0,0.06)' }}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <span className="flex items-center justify-center">
+                              <input
+                                type="checkbox"
+                                className="cg-checkbox"
+                                aria-label={`Selecionar o registro ${(item as { nr_sequencia?: unknown }).nr_sequencia ?? ''}`}
+                                checked={marcado}
+                                onChange={(e) => alternarRegistro(item.id, e.target.checked)}
+                              />
+                            </span>
+                          </td>
+                        )}
                         {columnOrder.map((logicalIdx) => {
                           const col = columns[logicalIdx];
                           const value = (item as unknown as Record<string, unknown>)[col.key];
@@ -495,7 +572,8 @@ export default function CadastroGeralListView<T extends { id?: string }>({
                           );
                         })}
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
                 <div
@@ -582,6 +660,9 @@ export default function CadastroGeralListView<T extends { id?: string }>({
                         showPlaceholder={false}
                         className="min-w-[130px]"
                       />
+                      {comSelecao && (
+                        <span className="text-sm text-slate-600 whitespace-nowrap">{selecionados.length} registro(s) selecionado(s)</span>
+                      )}
                     </div>
                   </div>
 

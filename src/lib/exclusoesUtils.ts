@@ -8,6 +8,9 @@ import { MANUTENCAO_COLUMNS, formatCellValue as formatManutencao } from "@/lib/m
 import { CATEGORIA_ATIVO_COLUMNS } from "@/lib/categoriaAtivoUtils";
 import { CURSO_COLUMNS } from "@/lib/cursoUtils";
 import { DISCIPLINA_COLUMNS } from "@/lib/disciplinaUtils";
+import { HORARIO_COLUMNS } from "@/lib/horarioUtils";
+import { HORARIO_AULA_COLUMNS, formatHorarioAulaCellValue } from "@/lib/horarioAulaUtils";
+import { PLANO_AULA_COLUMNS, PLANO_AULA_COLUNAS_DO_HORARIO, formatPlanoAulaCellValue } from "@/lib/planoAulaUtils";
 import { TURMA_COLUMNS } from "@/lib/turmaUtils";
 import { TURMA_DISCIPLINA_COLUMNS } from "@/lib/turmaDisciplinaUtils";
 import { MODALIDADE_ENSINO_COLUMNS } from "@/lib/modalidadeEnsinoUtils";
@@ -108,6 +111,9 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
   },
   { colecao: "curso", funcao: "Estrutura Acadêmica", dropdown: "Cursos", colunas: proprias(CURSO_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "disciplina", funcao: "Estrutura Acadêmica", dropdown: "Disciplinas", colunas: proprias(DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
+  { colecao: "horario", funcao: "Estrutura Acadêmica", dropdown: "Horários", colunas: proprias(HORARIO_COLUMNS), formatar: formatCadastroGeralCellValue },
+  { colecao: "horario_aula", funcao: "Estrutura Acadêmica", dropdown: "Horários de Aula", colunas: proprias(HORARIO_AULA_COLUMNS), formatar: formatHorarioAulaCellValue },
+  { colecao: "plano_aula", funcao: "Estrutura Acadêmica", dropdown: "Plano de Aula", colunas: proprias(PLANO_AULA_COLUMNS.filter((c) => !(PLANO_AULA_COLUNAS_DO_HORARIO as readonly string[]).includes(c.key))), formatar: formatPlanoAulaCellValue },
   { colecao: "turma", funcao: "Estrutura Acadêmica", dropdown: "Turmas", colunas: proprias(TURMA_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "turma_disciplina", funcao: "Estrutura Acadêmica", dropdown: "Turmas x Disciplinas", colunas: proprias(TURMA_DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
   {

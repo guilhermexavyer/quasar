@@ -301,6 +301,46 @@ export const DATA_SOURCES: DataSourceDef[] = [
       { key: 'dt_alteracao', label: 'Data de alteração', tipo: 'date' },
     ],
   },
+  {
+    value: 'horario',
+    label: 'Horários',
+    campos: [
+      { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
+      { key: 'ds_horario', label: 'Descrição', tipo: 'string' },
+      { key: 'hr_inicial', label: 'Horário inicial', tipo: 'string' },
+      { key: 'hr_final', label: 'Horário final', tipo: 'string' },
+      { key: 'ie_status', label: 'Status', tipo: 'string' },
+      { key: 'dt_criacao', label: 'Data de criação', tipo: 'date' },
+      { key: 'dt_alteracao', label: 'Data de alteração', tipo: 'date' },
+    ],
+  },
+  {
+    value: 'horario_aula',
+    label: 'Horários de Aula',
+    campos: [
+      { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
+      { key: 'nr_seq_turma_disciplina', label: 'Turma x Disciplina', tipo: 'number', isFK: true, fkColecao: 'turma_disciplina', fkLabel: 'nr_sequencia' },
+      { key: 'ie_dia_semana', label: 'Dia da semana', tipo: 'string' },
+      { key: 'nr_seq_horario', label: 'Horário', tipo: 'number', isFK: true, fkColecao: 'horario', fkLabel: 'ds_horario' },
+      { key: 'ie_status', label: 'Status', tipo: 'string' },
+      { key: 'dt_criacao', label: 'Data de criação', tipo: 'date' },
+      { key: 'dt_alteracao', label: 'Data de alteração', tipo: 'date' },
+    ],
+  },
+  {
+    value: 'plano_aula',
+    label: 'Plano de Aula',
+    campos: [
+      { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
+      { key: 'nr_seq_turma_disciplina', label: 'Turma x Disciplina', tipo: 'number', isFK: true, fkColecao: 'turma_disciplina', fkLabel: 'nr_sequencia' },
+      { key: 'nr_seq_horario_aula', label: 'Horário de aula', tipo: 'number', isFK: true, fkColecao: 'horario_aula', fkLabel: 'nr_sequencia' },
+      { key: 'dt_aula', label: 'Data da aula', tipo: 'date' },
+      { key: 'ie_dia_semana', label: 'Dia da semana', tipo: 'string' },
+      { key: 'nr_seq_horario', label: 'Descrição horário', tipo: 'number', isFK: true, fkColecao: 'horario', fkLabel: 'ds_horario' },
+      { key: 'dt_criacao', label: 'Data de criação', tipo: 'date' },
+      { key: 'dt_alteracao', label: 'Data de alteração', tipo: 'date' },
+    ],
+  },
   // ════════════════════════════════════════════════════════════
   //  Controle de Cópias
   // ════════════════════════════════════════════════════════════

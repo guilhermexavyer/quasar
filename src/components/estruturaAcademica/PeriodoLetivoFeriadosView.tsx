@@ -6,8 +6,8 @@ import type { PeriodoLetivo } from "@/types/periodoLetivo";
 import type { PeriodoLetivoFeriado } from "@/types/periodoLetivoFeriado";
 import type { AuditAutor } from "@/services/auditService";
 import type { CampoStatus } from "@/lib/camposConfigUtils";
-import { FIELD_INFOS, TIPO_FERIADO_OPTIONS, rotuloTipoFeriado } from "@/lib/periodoLetivoFeriadoUtils";
-import { applyDateMask, formatDate, parseDateInput } from "@/lib/pessoaFisicaUtils";
+import { FIELD_INFOS, TIPO_FERIADO_OPTIONS, chaveDiaMes, diaMesValido, mascararDiaMes, rotuloTipoFeriado } from "@/lib/periodoLetivoFeriadoUtils";
+import { formatDate } from "@/lib/pessoaFisicaUtils";
 import { atualizarFeriado, criarFeriado, excluirFeriado, observarFeriadosDoPeriodo } from "@/services/periodoLetivoFeriadoService";
 import Select from "@/components/ui/Select";
 import ResizableTable, { proximaOrdenacao, type ConfigColunasTabela, type ResizableTableColumn } from "@/components/ui/ResizableTable";
@@ -69,8 +69,9 @@ interface PeriodoLetivoFeriadosViewProps {
 }
 
 /** Data DD/MM/AAAA → número AAAAMMDD (para ordenar). */
+/** Ordem da data do feriado (DD/MM) no ano. */
 function chaveData(valor?: string): number {
-  return valor ? parseDateInput(valor) ?? 0 : 0;
+  return chaveDiaMes(valor);
 }
 
 /**
@@ -225,9 +226,9 @@ export default function PeriodoLetivoFeriadosView({
       onMessage('Preencha os campos obrigatórios.');
       return;
     }
-    if (form.dt_feriado && parseDateInput(form.dt_feriado) === null) {
+    if (form.dt_feriado && !diaMesValido(form.dt_feriado)) {
       setErros(['dt_feriado']);
-      onMessage('Informe uma data válida.');
+      onMessage('Informe um dia e mês válidos (DD/MM).');
       return;
     }
     setSalvando(true);
@@ -330,12 +331,12 @@ export default function PeriodoLetivoFeriadosView({
               <input
                 type="text"
                 inputMode="numeric"
-                maxLength={10}
-                placeholder="DD/MM/AAAA"
+                maxLength={5}
+                placeholder="DD/MM"
                 disabled={statusDe('dt_feriado') === 'D'}
                 className={classeCampo('dt_feriado')}
                 value={form.dt_feriado}
-                onChange={(e) => setForm({ ...form, dt_feriado: applyDateMask(e.target.value) })}
+                onChange={(e) => setForm({ ...form, dt_feriado: mascararDiaMes(e.target.value) })}
               />
             </div>
             <div className="sm:col-span-6">
