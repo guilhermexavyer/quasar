@@ -29,6 +29,8 @@ import {
   COLECAO_PARAM_MATRICULA_ALUNO,
   COLECAO_PARAM_MATRICULA_COLABORADOR,
   COLECAO_PARAM_TIPOS_ARQUIVO_COPIA,
+  COLECAO_PARAM_TIPOS_ARQUIVO_ALUNO,
+  COLECAO_PARAM_TIPOS_ARQUIVO_COLABORADOR,
   COLECAO_PARAM_COR_COPIA_AGUARDANDO,
   COLECAO_PARAM_COR_COPIA_CANCELADO,
   COLECAO_PARAM_COR_COPIA_ENTREGUE,
@@ -146,11 +148,25 @@ export const PARAMETROS_PESSOAS_RELACIONAMENTOS: ParametroDef[] = [
     tipo: "regra",
   },
   {
+    id: "tipos_arquivo_aluno",
+    dropdown: "Alunos",
+    parametro: "Tipos de arquivo para anexo",
+    colecao: COLECAO_PARAM_TIPOS_ARQUIVO_ALUNO,
+    tipo: "extensoes",
+  },
+  {
     id: "geracao_matricula_colaborador",
     dropdown: "Colaboradores",
     parametro: "Geração da matrícula de colaboradores",
     colecao: COLECAO_PARAM_MATRICULA_COLABORADOR,
     tipo: "regra",
+  },
+  {
+    id: "tipos_arquivo_colaborador",
+    dropdown: "Colaboradores",
+    parametro: "Tipos de arquivo para anexo",
+    colecao: COLECAO_PARAM_TIPOS_ARQUIVO_COLABORADOR,
+    tipo: "extensoes",
   },
 ];
 
@@ -280,7 +296,7 @@ export const PARAMETROS_CONTROLE_COPIAS: ParametroDef[] = [
   {
     id: "tipos_arquivo_copia",
     dropdown: "Cópias",
-    parametro: "Tipos de arquivo para anexar em 'Cópias'",
+    parametro: "Tipos de arquivo para anexo",
     colecao: COLECAO_PARAM_TIPOS_ARQUIVO_COPIA,
     tipo: "extensoes",
   },

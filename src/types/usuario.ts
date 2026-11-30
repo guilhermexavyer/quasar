@@ -38,6 +38,8 @@ export interface Usuario {
   config_colunas_equipe_membro?: string;
   /* Pessoas e Relacionamentos > Alunos > duplo clique (Responsáveis) */
   config_colunas_aluno_responsavel?: string;
+  config_colunas_aluno_documento?: string;
+  config_colunas_colaborador_documento?: string;
   /* Patrimônio > Ativos > duplo clique (Responsáveis / Manutenções) */
   config_colunas_ativo_responsavel?: string;
   config_colunas_ativo_manutencao?: string;
@@ -62,6 +64,7 @@ export interface Usuario {
   config_colunas_lookup_periodo_letivo?: string;
   config_colunas_lookup_localizacao?: string;
   config_colunas_lookup_usuario?: string;
+  config_colunas_lookup_perfil?: string;
   config_colunas_lookup_equipe?: string;
   /* Administração do Sistema > Campos (painéis) e Patrimônio > Parâmetros */
   config_colunas_campos_perfil?: string;

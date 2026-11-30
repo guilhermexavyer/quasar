@@ -2,6 +2,8 @@
 export interface Copia {
   id?: string;
   nr_sequencia: number;
+  /** Descrição da cópia. */
+  ds_copia?: string;
   /** Datas do pedido (DD/MM/AAAA). */
   dt_recebimento?: string;
   dt_impressao?: string;

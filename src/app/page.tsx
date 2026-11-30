@@ -202,6 +202,8 @@ import PessoaJuridicaListView from "@/components/pessoaJuridica/PessoaJuridicaLi
 import PessoaJuridicaFormView from "@/components/pessoaJuridica/PessoaJuridicaFormView";
 import AlunoListView from "@/components/estruturaAcademica/AlunoListView";
 import AlunoDetalheView, { type AlunoDetalheAba } from "@/components/estruturaAcademica/AlunoDetalheView";
+import ColaboradorDetalheView from "@/components/estruturaAcademica/ColaboradorDetalheView";
+import { excluirDocumentosDe } from "@/services/documentoService";
 import AlunoFormView, { type AlunoFormData } from "@/components/estruturaAcademica/AlunoFormView";
 import ColaboradorListView from "@/components/estruturaAcademica/ColaboradorListView";
 import ColaboradorFormView, { type ColaboradorFormData } from "@/components/estruturaAcademica/ColaboradorFormView";
@@ -263,7 +265,7 @@ import AvisosView from "@/components/administracaoSistema/AvisosView";
 import AvisoModal from "@/components/ui/AvisoModal";
 import { filtrarAuditoriaDoAviso, type CampoAviso } from "@/services/avisoService";
 import RegrasView from "@/components/administracaoSistema/RegrasView";
-import { obterRegra, filtrarAuditoriaDaRegra, CAMPOS_REGRA, type IdRegra, type Regra } from "@/services/regraService";
+import { obterRegra, filtrarAuditoriaDaRegra, CAMPOS_REGRA, duracaoToastMs, type IdRegra, type Regra } from "@/services/regraService";
 import { ultimoLogoutProgramado, rotuloDiaLogout } from "@/lib/regraUtils";
 
 import {
@@ -393,7 +395,7 @@ import { SecaoPaginacaoContext, limparPaginacaoDaSecao } from "@/lib/paginacaoPe
 import { useOrdenacaoPersistida, limparOrdenacaoDaSecao } from "@/lib/ordenacaoPersistida";
 import { useAtalhoSalvarModal } from "@/lib/atalhoSalvarModal";
 import { useAtalhoFiltrarModal } from "@/lib/atalhoFiltrarModal";
-import { PERFIL_COLUMNS, parseFuncoesConfig } from "@/lib/perfilUtils";
+import { PERFIL_COLUMNS, formatPerfilCellValue, parseFuncoesConfig } from "@/lib/perfilUtils";
 import { obterPerfis, criarPerfil, atualizarPerfil, excluirPerfil } from "@/services/perfilService";
 
 /* ------------------------------------------------------------------ */
@@ -1167,7 +1169,7 @@ export default function Home() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
-  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'campo' | 'disciplina' | 'turma' | 'turma_disciplina' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro'>('pessoa_fisica');
+  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'campo' | 'disciplina' | 'turma' | 'turma_disciplina' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento'>('pessoa_fisica');
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedAuditIndex, setSelectedAuditIndex] = useState<number | null>(null);
   /** Tipos das colunas do banco (Detalhe da auditoria: datas sem hora exibidas como DD/MM/AAAA). */
@@ -1225,6 +1227,9 @@ export default function Home() {
   const aoCriarDoDesvioRef = useRef<((nr: number) => void) | null>(null);
   /** Regras do sistema (Administração do Sistema > Sistema), ex.: logout automático. */
   const [regraSistema, setRegraSistema] = useState<Regra | null>(null);
+  // Lida pelo toast ao aparecer (mudar a regra não reinicia o toast que já está na tela).
+  const regraSistemaRef = useRef<Regra | null>(null);
+  useEffect(() => { regraSistemaRef.current = regraSistema; }, [regraSistema]);
   /** Início da sessão (ms): o logout automático encerra sessões iniciadas antes do horário programado. */
   const [sessaoInicio, setSessaoInicio] = useState<number | null>(null);
   if (activeSection && !secoesAbertas.includes(activeSection)) {
@@ -1412,7 +1417,7 @@ export default function Home() {
   const [copiaFiltroExtraAplicado, setCopiaFiltroExtraAplicado] = useState(COPIA_FILTRO_VAZIO);
   /** Lookup de Turma x Disciplina aberto: no formulário ou no filtro. */
   const [copiaTurmaDisciplinaLookup, setCopiaTurmaDisciplinaLookup] = useState<'form' | 'filtro' | null>(null);
-  /** Extensões liberadas no parâmetro "Tipos de arquivo para anexar em 'Cópias'". */
+  /** Extensões liberadas no parâmetro "Tipos de arquivo para anexo" (Controle de Cópias). */
   const [extensoesCopia, setExtensoesCopia] = useState<string[]>(EXTENSOES_COPIA_PADRAO);
   /** Parâmetro: a Data do recebimento de uma cópia nova já vem com a data atual. */
   const [recebimentoAutomaticoCopia, setRecebimentoAutomaticoCopia] = useState(false);
@@ -1430,16 +1435,12 @@ export default function Home() {
   const [appliedCategoriaFilterForm, setAppliedCategoriaFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
   const [delegatePerfisUsuario, setDelegatePerfisUsuario] = useState<Usuario | null>(null);
 
-  // Perfis ativos disponíveis no modal "Delegar perfis": ordenados por nome e,
-  // para usuários comuns, sem o perfil Administrador (exclusivo do admin).
+  // Perfis do lookup "Delegar perfis" (o filtro, igual ao de Perfis, decide o Status):
+  // para usuários comuns, sem o perfil Quasar (exclusivo do usuário quasar).
   const delegatePerfisDisponiveis = useMemo(() => {
     const alvoEhAdministrador = isAdministradorUsuario(delegatePerfisUsuario);
-    return perfis
-      .filter((p) => String(p.ie_status ?? '').toUpperCase() === 'A')
-      .filter((p) => alvoEhAdministrador || !isAdministradorPerfil(p))
-      .sort((a, b) => (a.ds_perfil ?? '').localeCompare(b.ds_perfil ?? '', 'pt-BR'));
+    return perfis.filter((p) => alvoEhAdministrador || !isAdministradorPerfil(p));
   }, [delegatePerfisUsuario, perfis]);
-  const [delegatePerfis, setDelegatePerfis] = useState<number[]>([]);
   const [delegatePerfisSaving, setDelegatePerfisSaving] = useState(false);
   const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
   const [pessoaFisicaLookupOpen, setPessoaFisicaLookupOpen] = useState(false);
@@ -1736,6 +1737,8 @@ export default function Home() {
   const [periodoLetivoFeriadoSaving, setPeriodoLetivoFeriadoSaving] = useState(false);
   const [ativoResponsavelSaving, setAtivoResponsavelSaving] = useState(false);
   const [alunoResponsavelSaving, setAlunoResponsavelSaving] = useState(false);
+  // Aba Documentos (Alunos/Colaboradores): modal "Salvando..." enquanto o arquivo sobe.
+  const [documentoSaving, setDocumentoSaving] = useState(false);
   // Cores da bolinha de status do Período letivo (Estrutura Acadêmica > Parâmetros).
   const [coresStatusPeriodoLetivo, setCoresStatusPeriodoLetivo] = useState<Record<string, string>>(CORES_STATUS_PERIODO_LETIVO_PADRAO);
   // Cores da bolinha de status dos Ativos (Patrimônio > Parâmetros).
@@ -2388,6 +2391,7 @@ export default function Home() {
       alterarDataIngresso: permitidaPessoa('alterar_data_ingresso_aluno'),
       alterarStatusAluno: permitidaPessoa('alterar_status_aluno'),
       detalhesAluno: permitidaPessoa('detalhes_aluno'),
+      documentosAluno: permitidaPessoa('documentos_aluno'),
       excluirAluno: permitidaPessoa('excluir_aluno'),
       acessarColaborador: permitidaPessoa('acessar_colaborador'),
       adicionarColaborador: permitidaPessoa('adicionar_colaborador'),
@@ -2397,6 +2401,7 @@ export default function Home() {
       alterarDataAdmissao: permitidaPessoa('alterar_data_admissao_colaborador'),
       alterarStatusColaborador: permitidaPessoa('alterar_status_colaborador'),
       assumirAtivosColaborador: permitidaPessoa('assumir_ativos_colaborador'),
+      documentosColaborador: permitidaPessoa('documentos_colaborador'),
       excluirColaborador: permitidaPessoa('excluir_colaborador'),
       adicionarPeriodoLetivo: permitida('adicionar_periodo_letivo'),
       verPeriodoLetivo: permitida('ver_periodo_letivo'),
@@ -4476,6 +4481,7 @@ export default function Home() {
     setPjInteracted(true);
     setPfDetalheId(null);
     setAlunoDetalheId(null);
+    setColaboradorDetalheId(null);
     setPjManageSelection(value);
     setAlunoForm(emptyAlunoForm);
     setAlunoEditingId(null);
@@ -6234,7 +6240,7 @@ export default function Home() {
   const alunoDetalhe = alunoDetalheId ? alunos.find((a) => a.id === alunoDetalheId) ?? null : null;
   const alunoDetalheIndex = alunoDetalheId ? filteredSortedAlunos.findIndex((a) => a.id === alunoDetalheId) : -1;
   function abrirDetalheDoAluno(aluno: Aluno) {
-    if (!permissoesEA.detalhesAluno || !aluno.id) return;
+    if (!(permissoesEA.detalhesAluno || permissoesEA.documentosAluno) || !aluno.id) return;
     setMessage("");
     setAlunoDetalheAba(undefined);
     setAlunoDetalheId(aluno.id);
@@ -6242,6 +6248,20 @@ export default function Home() {
   function navegarDetalheDoAluno(direcao: -1 | 1) {
     const alvo = filteredSortedAlunos[alunoDetalheIndex + direcao];
     if (alunoDetalheIndex >= 0 && alvo?.id) setAlunoDetalheId(alvo.id);
+  }
+
+  // Documentos de um colaborador (duplo clique na lista).
+  const [colaboradorDetalheId, setColaboradorDetalheId] = useState<string | null>(null);
+  const colaboradorDetalhe = colaboradorDetalheId ? colaboradores.find((c) => c.id === colaboradorDetalheId) ?? null : null;
+  const colaboradorDetalheIndex = colaboradorDetalheId ? filteredSortedColaboradores.findIndex((c) => c.id === colaboradorDetalheId) : -1;
+  function abrirDetalheDoColaborador(colaborador: Colaborador) {
+    if (!permissoesEA.documentosColaborador || !colaborador.id) return;
+    setMessage("");
+    setColaboradorDetalheId(colaborador.id);
+  }
+  function navegarDetalheDoColaborador(direcao: -1 | 1) {
+    const alvo = filteredSortedColaboradores[colaboradorDetalheIndex + direcao];
+    if (colaboradorDetalheIndex >= 0 && alvo?.id) setColaboradorDetalheId(alvo.id);
   }
 
   const hasPrevPeriodoLetivoRecord = currentPeriodoLetivoEditIndex > 0;
@@ -6456,20 +6476,23 @@ export default function Home() {
     });
   }, [filteredUsuarios, adminSortColumn, adminSortAsc]);
 
+  /** Regra do filtro de Perfis: a lista e o lookup "Delegar perfis" usam a mesma. */
+  function passaFiltroPerfil(perfil: Perfil, filtro: { nr_sequencia: string; ds_perfil: string; ie_status: string }): boolean {
+    if (filtro.nr_sequencia) {
+      const q = filtro.nr_sequencia.replace(/\D/g, '');
+      if (!q) return false;
+      if (perfil.nr_sequencia !== Number(q)) return false;
+    }
+    if (filtro.ds_perfil && !(perfil.ds_perfil ?? '').toLowerCase().includes(filtro.ds_perfil.toLowerCase())) return false;
+    if (filtro.ie_status && filtro.ie_status.toUpperCase() !== 'T') {
+      if (String(perfil.ie_status ?? '').toUpperCase() !== filtro.ie_status.toUpperCase()) return false;
+    }
+    return true;
+  }
+
   const filteredPerfis = useMemo(() => {
-    return perfis.filter((perfil) => {
-      if (appliedPerfilFilterForm.nr_sequencia) {
-        const q = appliedPerfilFilterForm.nr_sequencia.replace(/\D/g, '');
-        if (!q) return false;
-        const seq = Number(q);
-        if (perfil.nr_sequencia !== seq) return false;
-      }
-      if (appliedPerfilFilterForm.ds_perfil && !perfil.ds_perfil.toLowerCase().includes(appliedPerfilFilterForm.ds_perfil.toLowerCase())) return false;
-      if (appliedPerfilFilterForm.ie_status && appliedPerfilFilterForm.ie_status.toUpperCase() !== 'T') {
-        if (String(perfil.ie_status ?? '').toUpperCase() !== appliedPerfilFilterForm.ie_status.toUpperCase()) return false;
-      }
-      return true;
-    });
+    return perfis.filter((perfil) => passaFiltroPerfil(perfil, appliedPerfilFilterForm));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [perfis, appliedPerfilFilterForm]);
 
   const filteredSortedPerfis = useMemo(() => {
@@ -7896,6 +7919,7 @@ export default function Home() {
     const texto = (v: number | undefined) => (v != null ? String(v) : '');
     setCopiaForm(emptyCgForm);
     setCopiaExtra({
+      ds_copia: c.ds_copia ?? '',
       dt_recebimento: c.dt_recebimento ?? '',
       dt_impressao: c.dt_impressao ?? '',
       dt_entrega: c.dt_entrega ?? '',
@@ -7990,6 +8014,7 @@ export default function Home() {
     const numero = (v: string) => (v.trim() === '' ? null : Number(v));
     const data = (v: string) => (v.trim() === '' ? null : v.trim());
     const payload = {
+      ds_copia: copiaExtra.ds_copia.trim() === '' ? null : copiaExtra.ds_copia.trim(),
       dt_recebimento: data(copiaExtra.dt_recebimento),
       dt_impressao: data(copiaExtra.dt_impressao),
       dt_entrega: data(copiaExtra.dt_entrega),
@@ -9472,8 +9497,18 @@ export default function Home() {
   /** Exclui o aluno junto com os responsáveis dele (que vão para Exclusões antes do aluno). */
   async function excluirAlunoComResponsaveis(id: string) {
     const aluno = alunos.find((a) => a.id === id);
-    if (aluno) await excluirResponsaveisDoAluno(aluno.nr_sequencia);
+    if (aluno) {
+      await excluirResponsaveisDoAluno(aluno.nr_sequencia);
+      await excluirDocumentosDe('aluno', aluno.nr_sequencia);
+    }
     await excluirAluno(id);
+  }
+
+  /** Exclui o colaborador junto com os documentos dele (que vão para Exclusões antes do colaborador). */
+  async function excluirColaboradorComDocumentos(id: string) {
+    const colaborador = colaboradores.find((c) => c.id === id);
+    if (colaborador) await excluirDocumentosDe('colaborador', colaborador.nr_sequencia);
+    await excluirColaborador(id);
   }
 
   async function handleAlunoDelete(id: string) {
@@ -9523,7 +9558,7 @@ export default function Home() {
     setMessage("");
     let excluidos = 0;
     try {
-      excluidos = await aplicarEmLote(ids, (id) => excluirColaborador(id));
+      excluidos = await aplicarEmLote(ids, (id) => excluirColaboradorComDocumentos(id));
       setMessage(`${ids.length} registros excluídos com sucesso!`);
       setColaboradoresSelecionados([]);
     } catch {
@@ -9535,7 +9570,7 @@ export default function Home() {
   async function handleColaboradorDelete(id: string) {
     setMessage("");
     try {
-      await excluirColaborador(id);
+      await excluirColaboradorComDocumentos(id);
       setMessage("Excluído com sucesso!");
       await loadColaboradores();
     } catch {
@@ -10793,9 +10828,7 @@ export default function Home() {
   }
 
   function openDelegatePerfisModal(usuario: Usuario) {
-    const saved = parsePerfisConfig(usuario.config_perfis);
     setDelegatePerfisUsuario(usuario);
-    setDelegatePerfis(saved);
     setMessage("");
     setDelegatePerfisModalOpen(true);
   }
@@ -10805,19 +10838,15 @@ export default function Home() {
     setDelegatePerfisUsuario(null);
   }
 
-  function toggleDelegatePerfil(nr_sequencia: number) {
-    setDelegatePerfis((prev) =>
-      prev.includes(nr_sequencia)
-        ? prev.filter((s) => s !== nr_sequencia)
-        : [...prev, nr_sequencia]
-    );
-  }
-
-  async function handleDelegatePerfisSave() {
-    if (!delegatePerfisUsuario?.id) return;
+  /** Salva os perfis marcados no lookup "Delegar perfis" (os desmarcados deixam de ser do usuário). */
+  async function handleDelegatePerfisSave(marcados: number[]) {
+    if (!delegatePerfisUsuario?.id || delegatePerfisSaving) return;
     setMessage("");
 
     const current = parsePerfisConfig(delegatePerfisUsuario.config_perfis);
+    // Perfis delegados que não aparecem no lookup (ex.: excluídos) continuam como estavam.
+    const foraDoLookup = current.filter((s) => !delegatePerfisDisponiveis.some((p) => p.nr_sequencia === s));
+    const delegatePerfis = [...new Set([...marcados, ...foraDoLookup])];
     const sameAsSaved =
       current.length === delegatePerfis.length &&
       current.every((s) => delegatePerfis.includes(s));
@@ -11013,9 +11042,10 @@ export default function Home() {
     setToastMounted(true);
     setToastVisible(true);
 
+    // Regras do Sistema > "Tempo de duração de toasts" (vazio = 5 segundos).
     const hideTimer = window.setTimeout(() => {
       setToastVisible(false);
-    }, 3000);
+    }, duracaoToastMs(regraSistemaRef.current));
 
     return () => window.clearTimeout(hideTimer);
   }, [message]);
@@ -11163,7 +11193,7 @@ export default function Home() {
     setSectionViews((prev) => Object.fromEntries(Object.entries(prev).filter(([chave]) => chave !== secao)) as typeof prev);
     if (secao === 'pessoaFisica') {
       setPjManageSelection(''); setPjInteracted(false); setEditingId(null); setPjEditingId(null);
-      setAlunosSelecionados([]); setColaboradoresSelecionados([]); setAlunoEditingId(null); setColaboradorEditingId(null); setAlunoDetalheId(null);
+      setAlunosSelecionados([]); setColaboradoresSelecionados([]); setAlunoEditingId(null); setColaboradorEditingId(null); setAlunoDetalheId(null); setColaboradorDetalheId(null);
     } else if (secao === 'administracaoSistema') {
       setAdminManageSelection(''); setAdminInteracted(false); setAdminEditingId(null); setPerfilEditingId(null); setImagemEditingId(null);
       setCamposPerfilId(null); setCamposFuncao(null); setCamposFuncaoJaSelecionada(false);
@@ -12140,7 +12170,7 @@ export default function Home() {
       origemView: view,
       origemSelecao,
       origemInterna: activeSection === 'pessoaFisica'
-        && (['fornecedores', 'prestadoresServico', 'equipes'].includes(pjManageSelection) || (pjManageSelection === 'alunos' && !!alunoDetalheId)),
+        && (['fornecedores', 'prestadoresServico', 'equipes'].includes(pjManageSelection) || (pjManageSelection === 'alunos' && !!alunoDetalheId) || (pjManageSelection === 'colaboradores' && !!colaboradorDetalheId)),
       criado: null,
       fechado: false,
     });
@@ -12598,7 +12628,7 @@ export default function Home() {
                     onOpenAudit={openAlunoResponsavelAuditModal}
                     resolverNomeAutor={resolverNomeAutorExibicao}
                     onMessage={setMessage}
-                    onSavingChange={setAlunoResponsavelSaving}
+                    onSavingChange={(salvando) => { setAlunoResponsavelSaving(salvando); setDocumentoSaving(salvando); }}
                     confirmar={(titulo, mensagem, acao) => setConfirmAcao({ titulo, mensagem, acao })}
                     pessoasFisicas={pessoasFisicas}
                     nomePessoaFisica={nomePessoaFisicaDoAluno}
@@ -12610,6 +12640,11 @@ export default function Home() {
                     grauParentescoOptions={alunoGrauParentescoOptions}
                     colunasResponsaveis={colunasPorChave('config_colunas_aluno_responsavel')}
                     darkMode={darkMode}
+                    podeResponsaveis={permissoesEA.detalhesAluno}
+                    podeDocumentos={permissoesEA.documentosAluno}
+                    onOpenAuditColecao={abrirAuditoriaDaColecao}
+                    colunasDocumentos={colunasPorChave('config_colunas_aluno_documento')}
+                    campoRegrasDocumentos={campoRegrasDaColecao(campoRegrasAtivas, 'aluno_documento')}
                   />
                 ) : pjManageSelection === 'alunos' ? (
                   <AlunoListView
@@ -12636,9 +12671,32 @@ export default function Home() {
                     onColumnsChange={handleAlunoColumnsChange}
                     columnLookups={alunoPessoaFisicaLookups}
                   />
+                ) : pjManageSelection === 'colaboradores' && colaboradorDetalhe ? (
+                  <ColaboradorDetalheView
+                    key={colaboradorDetalhe.id}
+                    colaborador={colaboradorDetalhe}
+                    nomeColaborador={nomeColaboradorPorSeq(colaboradorDetalhe.nr_sequencia)}
+                    selectOptions={PJ_SELECT_OPTIONS}
+                    manageSelection={pjManageSelection}
+                    onManageSelectionChange={handlePjManageSelectionChange}
+                    allowedSubmodulos={allowedPessoaSubmodulos}
+                    onPrevRecord={() => navegarDetalheDoColaborador(-1)}
+                    onNextRecord={() => navegarDetalheDoColaborador(1)}
+                    hasPrevRecord={colaboradorDetalheIndex > 0}
+                    hasNextRecord={colaboradorDetalheIndex >= 0 && colaboradorDetalheIndex < filteredSortedColaboradores.length - 1}
+                    onVoltar={() => { setMessage(""); setColaboradorDetalheId(null); }}
+                    onOpenAudit={abrirAuditoriaDaColecao}
+                    resolverNomeAutor={resolverNomeAutorExibicao}
+                    onMessage={setMessage}
+                    onSavingChange={setDocumentoSaving}
+                    confirmar={(titulo, mensagem, acao) => setConfirmAcao({ titulo, mensagem, acao })}
+                    colunasDocumentos={colunasPorChave('config_colunas_colaborador_documento')}
+                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'colaborador_documento')}
+                  />
                 ) : pjManageSelection === 'colaboradores' ? (
                   <ColaboradorListView
                     filtrosAplicados={cardsColaborador}
+                    onOpenDetalhe={permissoesEA.documentosColaborador ? abrirDetalheDoColaborador : undefined}
                     message={message}
                     loading={loading}
                     colaboradores={filteredSortedColaboradores}
@@ -16558,100 +16616,31 @@ export default function Home() {
         />
       )}
 
-      {delegatePerfisModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6">
-          <div className="absolute inset-0 bg-black/40" onClick={closeDelegatePerfisModal} />
-          <div className="relative w-full max-w-[560px] bg-white modal-dark p-0 shadow-xl shadow-black/20 max-h-[90vh] flex flex-col">
-            <div className="flex-shrink-0 flex items-center justify-between bg-[#ccc] px-[15px]">
-              <h2 className="text-base font-semibold" style={{ color: '#000' }}>Delegar perfis</h2>
-              <button
-                type="button"
-                onClick={closeDelegatePerfisModal}
-                className="inline-flex h-9 items-center justify-center rounded-[3px] text-slate-700 transition cursor-pointer p-0"
-                aria-label="Fechar"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 6 6 18" />
-                  <path d="M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <div className="p-[15px] overflow-auto">
-              {delegatePerfisDisponiveis.length === 0 ? (
-                <div className="py-8 text-center text-sm text-slate-600">Nenhum perfil ativo encontrado.</div>
-              ) : (
-              <div className="grid gap-3">
-                {delegatePerfisDisponiveis.map((perfil) => {
-                    const enabled = delegatePerfis.includes(perfil.nr_sequencia);
-                    return (
-                      <div
-                        key={perfil.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => toggleDelegatePerfil(perfil.nr_sequencia)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            toggleDelegatePerfil(perfil.nr_sequencia);
-                          }
-                        }}
-                        className="flex cursor-pointer border bg-white transition focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2"
-                        style={{
-                          padding: '10px',
-                          borderStyle: 'solid',
-                          borderWidth: '1px',
-                          borderTopColor: '#ccc',
-                          borderLeftColor: '#ccc',
-                          borderBottomColor: '#ccc',
-                          borderRightColor: '#ccc',
-                        }}
-                      >
-                        <div className="flex w-full items-center justify-between">
-                          <div className="text-sm truncate text-slate-900">{perfil.ds_perfil}</div>
-                          <label
-                            className="flex shrink-0 cursor-pointer items-center"
-                            onClick={(e) => {
-                              // O clique no checkbox só liga/desliga o perfil.
-                              e.stopPropagation();
-                            }}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={enabled}
-                              onChange={() => toggleDelegatePerfil(perfil.nr_sequencia)}
-                              className="cg-checkbox"
-                            />
-                          </label>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-              )}
-            </div>
-
-            <div className="flex-shrink-0 flex justify-end gap-2 px-[15px] pb-[15px] pt-[15px]">
-              <button
-                type="button"
-                onClick={closeDelegatePerfisModal}
-                className="px-4 py-2.5 text-sm text-black transition rounded-[3px] border-b button-cancel cursor-pointer min-w-[96px] justify-center"
-                style={{ backgroundColor: '#bdbdbd', borderBottomColor: '#000' } as React.CSSProperties}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleDelegatePerfisSave}
-                disabled={delegatePerfisSaving}
-                className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center disabled:cursor-default disabled:opacity-40"
-                style={{ backgroundColor: '#003056', borderBottomColor: '#000' } as React.CSSProperties}
-              >
-                Salvar
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* ── Delegar perfis (Usuários): lookup de perfis com seleção múltipla; os do usuário já marcados ── */}
+      {delegatePerfisModalOpen && delegatePerfisUsuario && (
+        <LookupModal
+          titulo={`Perfis: ${delegatePerfisUsuario.ds_usuario ?? delegatePerfisUsuario.nr_sequencia}`}
+          colecao="perfil"
+          // O mesmo filtro de Administração do Sistema > Perfis.
+          vazio={{ nr_sequencia: '', ds_perfil: '', ie_status: 'T' }}
+          campos={[
+            { key: 'nr_sequencia', rotulo: 'Sequência', campo: 'nr_sequencia', tipo: 'numero' },
+            { key: 'ds_perfil', rotulo: 'Perfil', campo: 'ds_perfil' },
+            { key: 'ie_status', rotulo: 'Status', campo: 'ie_status', tipo: 'radio', opcoes: [{ value: 'T', label: 'Todos' }, { value: 'A', label: 'Ativo' }, { value: 'I', label: 'Inativo' }] },
+          ]}
+          filtrar={(p: Perfil, f) => passaFiltroPerfil(p, { nr_sequencia: '', ds_perfil: '', ie_status: 'T', ...f })}
+          registros={delegatePerfisDisponiveis}
+          colunas={colunasDaLista(PERFIL_COLUMNS)}
+          linha={linhaDaLista<Perfil>(PERFIL_COLUMNS, (k, v) => formatPerfilCellValue(k as keyof Perfil, v))}
+          {...colunasPorIndice('config_colunas_lookup_perfil')}
+          {...filtroDoReferenciaLookup('delegar_perfis')}
+          multipla={{
+            iniciais: parsePerfisConfig(delegatePerfisUsuario.config_perfis),
+            onConfirmar: (selecionados) => { void handleDelegatePerfisSave(selecionados.map((p) => p.nr_sequencia)); },
+            salvando: delegatePerfisSaving,
+          }}
+          onClose={closeDelegatePerfisModal}
+        />
       )}
 
       {duplicatePerfilModalOpen && (
@@ -18001,6 +17990,7 @@ export default function Home() {
         const before = estadoDoLog(auditLogs[selectedAuditIndex + 1]) ?? null;
         const isPj = auditDocumentType === 'pessoa_juridica';
         const isImagem = auditDocumentType === 'imagem';
+        const isDocumento = auditDocumentType === 'aluno_documento' || auditDocumentType === 'colaborador_documento';
         const isAviso = auditDocumentType === 'aviso';
         const isRegra = auditDocumentType === 'regra_sistema';
         const isCampo = auditDocumentType === 'campo';
@@ -18100,6 +18090,8 @@ export default function Home() {
           ? [...CAMPOS_REGRA[regraAuditId]]
           : isCampo
           ? ['ds_campo', 'ie_status_campo']
+          : isDocumento
+          ? ['nr_sequencia', auditDocumentType === 'aluno_documento' ? 'nr_seq_aluno' : 'nr_seq_colaborador', 'ds_documento', 'ie_arquivo', 'dt_criacao', 'dt_alteracao']
           : isImagem
           ? [
               'nr_sequencia',
@@ -18126,7 +18118,7 @@ export default function Home() {
           : auditDocumentType === 'turma_disciplina'
           ? ['nr_sequencia', 'nr_seq_turma', 'nr_seq_disciplina', 'ie_status', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'copia'
-          ? ['nr_sequencia', 'dt_recebimento', 'dt_impressao', 'dt_entrega', 'ie_status', 'dt_status', 'ds_motivo_status', 'nr_seq_solicitante', 'nr_seq_turma_disciplina', 'qt_copias', 'qt_folhas', 'ie_frente_verso', 'ie_grampear', 'ie_guilhotinar', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_arquivo', 'dt_criacao', 'dt_alteracao']
+          ? ['nr_sequencia', 'ds_copia', 'dt_recebimento', 'dt_impressao', 'dt_entrega', 'ie_status', 'dt_status', 'ds_motivo_status', 'nr_seq_solicitante', 'nr_seq_turma_disciplina', 'qt_copias', 'qt_folhas', 'ie_frente_verso', 'ie_grampear', 'ie_guilhotinar', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_arquivo', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'turma'
           ? ['nr_sequencia', 'ds_turma', 'nr_seq_curso', 'nr_seq_periodo_letivo', 'qt_max_alunos', 'nr_seq_localizacao', 'nr_seq_modalidade_ensino', 'dt_criacao', 'dt_alteracao']
           : isAtivoResponsavel
@@ -18351,6 +18343,8 @@ export default function Home() {
                       nr_cbo: 'CBO',
                       qt_altura: 'Altura',
                       ds_imagem: 'Descrição',
+                      ds_documento: 'Descrição',
+                      ds_copia: 'Descrição',
                       ds_esqueceu_senha: 'Conteúdo',
                       ds_politica_privacidade: 'Conteúdo',
                       ie_arquivo: 'Arquivo',
@@ -18428,6 +18422,7 @@ export default function Home() {
                       ie_logout_dia: 'Dia',
                       hr_logout: 'Horário',
                       ie_badge_teste: 'Badge de teste',
+                      qt_segundos_toast: 'Tempo',
                       nr_seq_ativo: 'Ativo',
                       nr_seq_colaborador: 'Colaborador',
                       nr_seq_equipe: 'Equipe',
@@ -19435,7 +19430,7 @@ export default function Home() {
         perfilSubmitting || imagemSubmitting || renomearSubmitting || categoriaSubmitting || cursoSubmitting || disciplinaSubmitting || turmaSubmitting || turmaDisciplinaSubmitting || copiaSubmitting || alterarStatusCopiaSaving ||
         alunoSubmitting || colaboradorSubmitting || periodoLetivoSubmitting || statusPeriodoSaving ||
         alterarStatusSaving || alterarIngressoSaving || alterarAdmissaoSaving || alterarStatusColaboradorSaving ||
-        ativoStatusSaving || enviarManutSaving || concluirManutSaving || cancelarManutSaving || periodoLetivoFeriadoSaving || ativoResponsavelSaving || alunoResponsavelSaving || relacionamentoSaving || pfDetalheSaving || ativoTransferirSaving || assumirAtivosSaving ||
+        ativoStatusSaving || enviarManutSaving || concluirManutSaving || cancelarManutSaving || periodoLetivoFeriadoSaving || ativoResponsavelSaving || alunoResponsavelSaving || documentoSaving || relacionamentoSaving || pfDetalheSaving || ativoTransferirSaving || assumirAtivosSaving ||
         delegateFuncoesSaving || permissoesSaving || duplicatePerfilSaving || delegatePerfisSaving || camposStatusSaving || salvandoFiltro
       ) && <LoadingModal open message="Carregando..." />}
 

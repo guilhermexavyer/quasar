@@ -49,10 +49,13 @@ interface ListViewProps {
   /** Ids dos colaboradores marcados na coluna de seleção. */
   selecionados?: string[];
   onSelecionadosChange?: (ids: string[]) => void;
+  /** Duplo clique no colaborador: abre os documentos dele. */
+  onOpenDetalhe?: (colaborador: Colaborador) => void;
 }
 
 export default function ColaboradorListView({
   filtrosAplicados,
+  onOpenDetalhe,
   message,
   loading,
   colaboradores,
@@ -518,8 +521,9 @@ export default function ColaboradorListView({
                         key={colaborador.id}
                         // Linha do clique (as marcadas na caixa também ficam destacadas): menu de contexto fora das linhas.
                         data-registro-clicado={selectedId === colaborador.id ? 'true' : undefined}
-                        className={`cursor-[context-menu] hover:bg-[#eee] ${selectedId === colaborador.id || marcado ? 'row-selected' : ''} ${colaborador.ie_status === 'D' ? 'registro-desligado' : ''}`}
+                        className={`${onOpenDetalhe ? 'cursor-pointer' : 'cursor-[context-menu]'} hover:bg-[#eee] ${selectedId === colaborador.id || marcado ? 'row-selected' : ''} ${colaborador.ie_status === 'D' ? 'registro-desligado' : ''}`}
                         onClick={() => setSelectedId((prev) => (prev === colaborador.id ? null : colaborador.id ?? null))}
+                        onDoubleClick={() => { setSelectedId(colaborador.id ?? null); onOpenDetalhe?.(colaborador); }}
                         onContextMenu={(e) => {
                           e.preventDefault();
                           setSelectedId(colaborador.id ?? null);

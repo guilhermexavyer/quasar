@@ -1,7 +1,7 @@
 "use client";
 
 import LoadingModal from "@/components/ui/LoadingModal";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Aluno } from "@/types/aluno";
 import type { AlunoResponsavel } from "@/types/alunoResponsavel";
 import type { CampoStatus } from "@/lib/camposConfigUtils";
@@ -17,12 +17,13 @@ import RequiredAsterisk from "@/components/ui/RequiredAsterisk";
 import ViewIcon from "@/components/ui/ViewIcon";
 import SearchIcon from "@/components/ui/SearchIcon";
 import { elementoVisivel } from "@/lib/visibilidade";
-import NavegacaoRegistros from "@/components/ui/NavegacaoRegistros";
+import NavegacaoRegistros, { type ItemNavegacao } from "@/components/ui/NavegacaoRegistros";
+import DocumentosPessoa from "@/components/pessoasRelacionamentos/DocumentosPessoa";
 import AbasRegistros from "@/components/ui/AbasRegistros";
 import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 import { manterNaTela } from "@/lib/posicaoNaTela";
 
-export type AlunoDetalheAba = 'responsaveis';
+export type AlunoDetalheAba = 'responsaveis' | 'documentos';
 type Aba = AlunoDetalheAba;
 
 interface FormResponsavel {
@@ -68,6 +69,14 @@ interface AlunoDetalheViewProps {
   grauParentescoOptions: { value: string; label: string }[];
   colunasResponsaveis?: ConfigColunasTabela;
   darkMode?: boolean;
+  /** Permissões das abas (Pessoas e Relacionamentos > Alunos). */
+  podeResponsaveis?: boolean;
+  podeDocumentos?: boolean;
+  /** Auditoria de um documento (coleção aluno_documento). */
+  onOpenAuditColecao?: (colecao: string, id: string) => void;
+  colunasDocumentos?: ConfigColunasTabela;
+  /** Regras de campos do perfil ativo (coleção aluno_documento). */
+  campoRegrasDocumentos?: Record<string, CampoStatus>;
 }
 
 /**
@@ -102,8 +111,18 @@ export default function AlunoDetalheView({
   colunasResponsaveis,
   abaInicial,
   onAbaChange,
+  podeResponsaveis = true,
+  podeDocumentos = true,
+  onOpenAuditColecao,
+  colunasDocumentos,
+  campoRegrasDocumentos,
 }: AlunoDetalheViewProps) {
-  const [aba, setAba] = useState<Aba>(abaInicial ?? 'responsaveis');
+  const abasPermitidas = [
+    ...(podeResponsaveis ? [{ valor: 'responsaveis' as Aba, rotulo: 'Responsáveis' }] : []),
+    ...(podeDocumentos ? [{ valor: 'documentos' as Aba, rotulo: 'Documentos' }] : []),
+  ];
+  const [aba, setAba] = useState<Aba>(() =>
+    abaInicial && abasPermitidas.some((a) => a.valor === abaInicial) ? abaInicial : abasPermitidas[0]?.valor ?? 'responsaveis');
   const [responsaveis, setResponsaveis] = useState<AlunoResponsavel[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
@@ -296,9 +315,9 @@ export default function AlunoDetalheView({
   const erroPessoa = erros.includes('nr_seq_pessoa_fisica');
   const erroGrau = erros.includes('nr_seq_grau_parentesco');
 
-  return (
-    <div className="flex-1 flex flex-col min-h-0">
-      {/* ── Barra superior: dropdown pai, setas, breadcrumb, abas e Adicionar ── */}
+  /** Barra superior: dropdown pai, setas, navegação ("Aluno: ..." + níveis da aba), abas e ações. */
+  function barraSuperior(navegacao: ItemNavegacao[], acoes: ReactNode, emFormulario: boolean) {
+    return (
       <div className="flex items-center justify-between gap-3 min-h-[42px]">
         <div className="flex items-center gap-2 min-w-0">
           <Select
@@ -319,38 +338,59 @@ export default function AlunoDetalheView({
           </div>
           <NavegacaoRegistros
             className="ml-2"
-            itens={[
-              { chave: 'aluno', texto: `Aluno: ${aluno.nr_sequencia ?? ''} ${nomeAluno ?? ''}`, onClick: onVoltar },
-              ...(form
-                ? [{
-                    chave: 'responsavel',
-                    texto: responsavelAberto ? `Responsável: ${responsavelAberto.nr_sequencia ?? ''} ${nomePessoaFisica(responsavelAberto.nr_seq_pessoa_fisica)}` : 'Responsável',
-                    onClick: fecharFormulario,
-                  }]
-                : []),
-            ]}
+            itens={[{ chave: 'aluno', texto: `Aluno: ${aluno.nr_sequencia ?? ''} ${nomeAluno ?? ''}`, onClick: onVoltar }, ...navegacao]}
           />
         </div>
         <div className="flex items-center gap-3">
-          {!form && (
-            <AbasRegistros abas={[{ valor: 'responsaveis' as Aba, rotulo: 'Responsáveis' }]} ativa={aba} onChange={trocarAba} />
-          )}
-          {!form && (
-            <button
-              type="button"
-              onClick={novoResponsavel}
-              className="inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2"
-            >
-              Adicionar
-            </button>
-          )}
-          {form && (
-            <button type="button" onClick={fecharFormulario} className="inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2">
-              Fechar
-            </button>
-          )}
+          {!emFormulario && <AbasRegistros abas={abasPermitidas} ativa={aba} onChange={trocarAba} />}
+          {acoes}
         </div>
       </div>
+    );
+  }
+
+  if (aba === 'documentos') {
+    return (
+      <DocumentosPessoa
+        tipo="aluno"
+        nrDono={aluno.nr_sequencia}
+        barra={({ navegacao, acoes, emFormulario }) => barraSuperior(navegacao, acoes, emFormulario)}
+        onOpenAudit={onOpenAuditColecao}
+        resolverNomeAutor={resolverNomeAutor}
+        onMessage={onMessage}
+        onSavingChange={onSavingChange}
+        confirmar={confirmar}
+        colunas={colunasDocumentos}
+        campoRegras={campoRegrasDocumentos}
+      />
+    );
+  }
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0">
+      {barraSuperior(
+        form
+          ? [{
+              chave: 'responsavel',
+              texto: responsavelAberto ? `Responsável: ${responsavelAberto.nr_sequencia ?? ''} ${nomePessoaFisica(responsavelAberto.nr_seq_pessoa_fisica)}` : 'Responsável',
+              onClick: fecharFormulario,
+            }]
+          : [],
+        form ? (
+          <button type="button" onClick={fecharFormulario} className="inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2">
+            Fechar
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={novoResponsavel}
+            className="inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2"
+          >
+            Adicionar
+          </button>
+        ),
+        !!form,
+      )}
 
       {form ? (
         /* ── Formulário do responsável ── */

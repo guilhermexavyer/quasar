@@ -64,6 +64,20 @@ export const FORMULARIOS_GENERICOS: Record<string, SecaoGenerica[]> = {
       { campo: "nr_seq_grau_parentesco", rotulo: "Grau de parentesco", span: 2 },
     ],
   }],
+  aluno_documento: [{
+    campos: [
+      { campo: "nr_sequencia", rotulo: "Sequência", span: 1 },
+      { campo: "ds_documento", rotulo: "Descrição", span: 11 },
+      { campo: "ie_arquivo", rotulo: "Arquivo", span: 12, formatar: (v) => texto(v).split("/").pop() ?? "" },
+    ],
+  }],
+  colaborador_documento: [{
+    campos: [
+      { campo: "nr_sequencia", rotulo: "Sequência", span: 1 },
+      { campo: "ds_documento", rotulo: "Descrição", span: 11 },
+      { campo: "ie_arquivo", rotulo: "Arquivo", span: 12, formatar: (v) => texto(v).split("/").pop() ?? "" },
+    ],
+  }],
   fornecedor: [{
     titulo: "Identificação",
     campos: [

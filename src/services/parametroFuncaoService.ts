@@ -30,6 +30,9 @@ export const COLECAO_PARAM_COPIA_PERIODO_ENCERRADO = "copia_param_periodo_letivo
 export const COLECAO_PARAM_REDEFINIR_SENHA_PRIMEIRO_LOGIN ="usuario_param_redefinir_senha_primeiro_login";
 /** Extensões permitidas no anexo de Controle de Cópias > Cópias (ds_regra: "pdf,docx,..."). */
 export const COLECAO_PARAM_TIPOS_ARQUIVO_COPIA = "copia_param_tipos_arquivo";
+/** Extensões permitidas nos documentos de Alunos e de Colaboradores (aba Documentos). */
+export const COLECAO_PARAM_TIPOS_ARQUIVO_ALUNO = "aluno_param_tipos_arquivo";
+export const COLECAO_PARAM_TIPOS_ARQUIVO_COLABORADOR = "colaborador_param_tipos_arquivo";
 export const COLECAO_PARAM_COR_COPIA_AGUARDANDO = "copia_param_cor_aguardando";
 /** Sim: a Data do recebimento de uma cópia nova já vem com a data atual. */
 export const COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA = "copia_param_data_recebimento_automatica";

@@ -11,7 +11,7 @@ import type { ConfigColunasTabela } from "@/components/ui/ResizableTable";
 import FieldInfoPopup from "@/components/ui/FieldInfoPopup";
 import { formatDate } from "@/lib/pessoaFisicaUtils";
 import { DIAS_LOGOUT } from "@/lib/regraUtils";
-import { filtrarAuditoriaDaRegra, obterRegra, salvarRegra, CAMPOS_REGRA, type IdRegra, type Regra } from "@/services/regraService";
+import { filtrarAuditoriaDaRegra, obterRegra, salvarRegra, CAMPOS_REGRA, TEMPO_TOAST_PADRAO, type IdRegra, type Regra } from "@/services/regraService";
 import { useLogsDoItem } from "@/lib/logsDoItem";
 import type { AuditAutor } from "@/services/auditService";
 import { elementoVisivel } from "@/lib/visibilidade";
@@ -20,6 +20,7 @@ import { elementoVisivel } from "@/lib/visibilidade";
 const REGRAS: { id: IdRegra; regra: string }[] = [
   { id: "badge_teste", regra: "Badge de teste" },
   { id: "logout_automatico", regra: "Logout automático" },
+  { id: "tempo_toast", regra: "Tempo de duração de toasts" },
 ];
 
 /** Máscara HH:MM enquanto digita (só números; os dois pontos entram sozinhos). */
@@ -33,11 +34,12 @@ const OPCOES_SIM_NAO = [
   { value: "N", label: "Não" },
 ];
 
-type CampoInfo = "ie_logout_dia" | "hr_logout" | "ie_badge_teste";
+type CampoInfo = "ie_logout_dia" | "hr_logout" | "ie_badge_teste" | "qt_segundos_toast";
 const FIELD_INFOS: Record<CampoInfo, { type: string; field: string; collection: string }> = {
   ie_logout_dia: { type: "string", field: "ie_logout_dia", collection: "regra_sistema" },
   hr_logout: { type: "string", field: "hr_logout", collection: "regra_sistema" },
   ie_badge_teste: { type: "string", field: "ie_badge_teste", collection: "regra_sistema" },
+  qt_segundos_toast: { type: "number", field: "qt_segundos_toast", collection: "regra_sistema" },
 };
 
 interface RegrasViewProps {
@@ -124,6 +126,10 @@ export default function RegrasView({
     }
     if (selecionada === "logout_automatico" && valores.hr_logout && !/^([01]\d|2[0-3]):[0-5]\d$/.test(valores.hr_logout)) {
       setErro("Informe um horário válido no formato HH:MM (00:00 a 23:59).");
+      return;
+    }
+    if (selecionada === "tempo_toast" && String(valores.qt_segundos_toast ?? "") !== "" && !(Number(valores.qt_segundos_toast) > 0)) {
+      setErro("Informe o tempo em segundos (maior que zero).");
       return;
     }
     setSaving(true);
@@ -271,6 +277,21 @@ export default function RegrasView({
                         options={OPCOES_SIM_NAO}
                         showPlaceholder={false}
                       />
+                    </div>
+                  )}
+                  {selecionada === "tempo_toast" && (
+                    <div className="grid grid-cols-10 gap-[15px]">
+                      <div className="col-span-3 min-w-0">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          placeholder={`${TEMPO_TOAST_PADRAO} (segundos)`}
+                          value={String(valores.qt_segundos_toast ?? "")}
+                          onChange={(e) => alterar("qt_segundos_toast", e.target.value.replace(/\D/g, "").replace(/^0+/, ""))}
+                          className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]"
+                        />
+                      </div>
                     </div>
                   )}
                   {erro && <p className="mt-3 text-sm text-red-600">{erro}</p>}

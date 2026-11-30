@@ -14,18 +14,30 @@ export interface Regra {
   dt_vigencia_logout?: string;
   /** Badge de teste: "S" mostra o aviso "Homologação (teste)" no menu lateral; "N" ou vazio, não. */
   ie_badge_teste?: string;
+  /** Tempo de duração de toasts: segundos que as mensagens ficam visíveis (vazio = TEMPO_TOAST_PADRAO). */
+  qt_segundos_toast?: number | string;
   dt_criacao?: string;
   dt_alteracao?: string;
   ds_usuario_criacao?: string;
   ds_usuario_alteracao?: string;
 }
 
-export type IdRegra = "logout_automatico" | "badge_teste";
+export type IdRegra = "logout_automatico" | "badge_teste" | "tempo_toast";
+
+/** Segundos de um toast quando a regra "Tempo de duração de toasts" está vazia (o seeder grava o mesmo). */
+export const TEMPO_TOAST_PADRAO = 5;
+
+/** Duração do toast em milissegundos, segundo a regra (vazia ou inválida = padrão). */
+export function duracaoToastMs(regra: Pick<Regra, "qt_segundos_toast"> | null | undefined): number {
+  const segundos = Number(regra?.qt_segundos_toast);
+  return (Number.isFinite(segundos) && segundos > 0 ? segundos : TEMPO_TOAST_PADRAO) * 1000;
+}
 
 /** Campos do documento que pertencem a cada regra. */
 export const CAMPOS_REGRA: Record<IdRegra, (keyof Regra)[]> = {
   logout_automatico: ["ie_logout_dia", "hr_logout"],
   badge_teste: ["ie_badge_teste"],
+  tempo_toast: ["qt_segundos_toast"],
 };
 
 /**

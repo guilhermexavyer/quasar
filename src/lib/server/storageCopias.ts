@@ -65,7 +65,7 @@ function garantirBucket(): Promise<void> {
   return globalBucket.__quasarBucketCopias;
 }
 
-/** Extensões permitidas pelo parâmetro "Tipos de arquivo para anexar em 'Cópias'". */
+/** Extensões permitidas pelo parâmetro "Tipos de arquivo para anexo" de Controle de Cópias. */
 export async function extensoesPermitidas(): Promise<string[]> {
   const { rows } = await query<{ ds_regra: string | null }>("select ds_regra from copia_param_tipos_arquivo where nr_sequencia = 1");
   return extensoesPermitidasCopia(rows.length === 0 ? null : rows[0].ds_regra ?? "");
@@ -130,12 +130,12 @@ export async function assinarEnvio(nome: string, tamanho: number): Promise<{ url
 }
 
 /** URL assinada (curta) para baixar ou abrir o arquivo; null se não existe. */
-export async function urlDeDownload(caminho: string, baixar: boolean): Promise<string | null> {
+export async function urlDeDownload(caminho: string, baixar: boolean, validadeSegundos = VALIDADE_DOWNLOAD_SEGUNDOS): Promise<string | null> {
   const { base, cabecalhos } = config();
   const resposta = await fetch(`${base}/object/sign/${BUCKET_COPIAS}/${codificar(caminho)}`, {
     method: "POST",
     headers: { ...cabecalhos, "Content-Type": "application/json" },
-    body: JSON.stringify({ expiresIn: VALIDADE_DOWNLOAD_SEGUNDOS }),
+    body: JSON.stringify({ expiresIn: validadeSegundos }),
     cache: "no-store",
   });
   if (resposta.status === 400 || resposta.status === 404) return null;

@@ -156,6 +156,24 @@ export async function removerArquivo(caminho: string): Promise<void> {
   );
 }
 
+/**
+ * URL assinada (pública por `validadeSegundos`) do arquivo, ou null se não existe.
+ * Usada pelo visualizador de documentos do Google, que busca o arquivo de fora, sem a sessão.
+ */
+export async function urlAssinada(caminho: string, validadeSegundos: number): Promise<string | null> {
+  const { base, cabecalhos } = config();
+  const resposta = await fetch(`${base}/object/sign/${BUCKET}/${codificar(caminho)}`, {
+    method: "POST",
+    headers: { ...cabecalhos, "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: validadeSegundos }),
+    cache: "no-store",
+  });
+  if (resposta.status === 400 || resposta.status === 404) return null;
+  await exigirOk(resposta, "assinar");
+  const { signedURL } = (await resposta.json()) as { signedURL: string };
+  return `${base}${signedURL.startsWith("/") ? "" : "/"}${signedURL}`;
+}
+
 /** Baixa o arquivo por uma URL assinada de validade curta. null se não existe. */
 export async function baixarArquivo(caminho: string): Promise<Response | null> {
   const { base, cabecalhos } = config();

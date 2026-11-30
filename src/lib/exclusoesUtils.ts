@@ -110,7 +110,17 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
   { colecao: "disciplina", funcao: "Estrutura Acadêmica", dropdown: "Disciplinas", colunas: proprias(DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "turma", funcao: "Estrutura Acadêmica", dropdown: "Turmas", colunas: proprias(TURMA_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "turma_disciplina", funcao: "Estrutura Acadêmica", dropdown: "Turmas x Disciplinas", colunas: proprias(TURMA_DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
+  {
+    colecao: "aluno_documento", funcao: "Pessoas e Relacionamentos", dropdown: "Alunos > Documentos",
+    colunas: [SEQ, { key: "nr_seq_aluno", label: "Aluno", alinharDireita: true }, { key: "ds_documento", label: "Descrição" }, { key: "ie_arquivo", label: "Arquivo" }],
+    formatar: (key, value) => (key === "ie_arquivo" ? String(value ?? "").split("/").pop() ?? "" : String(value ?? "")),
+  },
   { colecao: "colaborador", funcao: "Pessoas e Relacionamentos", dropdown: "Colaboradores", colunas: proprias(COLABORADOR_COLUMNS), formatar: f(formatColaborador) },
+  {
+    colecao: "colaborador_documento", funcao: "Pessoas e Relacionamentos", dropdown: "Colaboradores > Documentos",
+    colunas: [SEQ, { key: "nr_seq_colaborador", label: "Colaborador", alinharDireita: true }, { key: "ds_documento", label: "Descrição" }, { key: "ie_arquivo", label: "Arquivo" }],
+    formatar: (key, value) => (key === "ie_arquivo" ? String(value ?? "").split("/").pop() ?? "" : String(value ?? "")),
+  },
   {
     colecao: "fornecedor", funcao: "Pessoas e Relacionamentos", dropdown: "Fornecedores",
     colunas: [SEQ, { key: "nr_seq_pessoa_fisica", label: "Pessoa física" }, { key: "nr_seq_pessoa_juridica", label: "Pessoa jurídica" }, { key: "ie_status", label: "Status" }],
@@ -198,7 +208,15 @@ export const FILHOS_EXCLUSAO: Record<string, { rotulo: string; campoDescricao: s
   aluno: {
     rotulo: "Aluno",
     campoDescricao: "nr_matricula",
-    abas: [{ aba: "Responsáveis", colecao: "aluno_responsavel", campoPai: "nr_seq_aluno" }],
+    abas: [
+      { aba: "Responsáveis", colecao: "aluno_responsavel", campoPai: "nr_seq_aluno" },
+      { aba: "Documentos", colecao: "aluno_documento", campoPai: "nr_seq_aluno" },
+    ],
+  },
+  colaborador: {
+    rotulo: "Colaborador",
+    campoDescricao: "nr_matricula",
+    abas: [{ aba: "Documentos", colecao: "colaborador_documento", campoPai: "nr_seq_colaborador" }],
   },
   ativo: {
     rotulo: "Ativo",

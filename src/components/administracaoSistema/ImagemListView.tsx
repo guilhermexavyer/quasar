@@ -12,6 +12,8 @@ import { usePaginacaoPersistida } from "@/lib/paginacaoPersistida";
 import { ADMIN_OPCOES_DROPDOWN } from "@/lib/permissoesUtils";
 import EmptySelectionMessage from "@/components/ui/EmptySelectionMessage";
 import { formatDate } from "@/lib/pessoaFisicaUtils";
+import VisualizadorArquivoModal from "@/components/ui/VisualizadorArquivoModal";
+import { api } from "@/lib/apiCliente";
 
 interface ImagemListViewProps {
   loading: boolean;
@@ -68,9 +70,7 @@ export default function ImagemListView({
   }, [currentPageSafe]);
 
   const [previewImg, setPreviewImg] = useState<Imagem | null>(null);
-  // Enquanto o Storage não entrega a imagem, só o modal "Carregando..." aparece (a pré-visualização fica montada, mas oculta).
-  const [previewCarregada, setPreviewCarregada] = useState(false);
-  const abrirPreview = (img: Imagem) => { setPreviewCarregada(false); setPreviewImg(img); };
+  const abrirPreview = (img: Imagem) => setPreviewImg(img);
 
   const IMAGEM_COLUMNS: ResizableTableColumn<Imagem>[] = useMemo(() => [
     // Sem largura fixa: a coluna fixa é medida pelo ícone (ResizableTable).
@@ -251,36 +251,16 @@ export default function ImagemListView({
         )}
       </div>
 
-      {/* Modal de pré-visualização da imagem */}
-      {previewImg && previewImg.ie_arquivo && !previewCarregada && <LoadingModal open message="Carregando..." />}
+      {/* Pré-visualização da imagem: visualizador de documentos do Google (como em Alunos/Colaboradores > Documentos) */}
       {previewImg && previewImg.ie_arquivo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6" style={previewCarregada ? undefined : { visibility: 'hidden' }}>
-          <div className="absolute inset-0 bg-black/40" onClick={() => setPreviewImg(null)} />
-          <div className="relative w-full bg-white modal-dark p-0 shadow-xl shadow-black/20 flex flex-col" style={{ maxWidth: '90vw', maxHeight: '90vh' }}>
-            <div className="flex items-center justify-between bg-[#ccc] px-[15px]">
-              <h2 className="text-base font-semibold" style={{ color: '#000' }}>{previewImg.ds_imagem || previewImg.ie_arquivo.split('/').pop()}</h2>
-              <button type="button" onClick={() => setPreviewImg(null)} className="inline-flex h-9 items-center justify-center rounded-[3px] text-slate-700 transition cursor-pointer p-0" aria-label="Fechar">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
-              </button>
-            </div>
-            <div style={{ flex: '1 1 0%', minHeight: 0, overflow: 'hidden', padding: '15px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <img
-                key={previewImg.ie_arquivo}
-                ref={(el) => { if (el?.complete) setPreviewCarregada(true); }}
-                onLoad={() => setPreviewCarregada(true)}
-                onError={() => setPreviewCarregada(true)}
-                src={previewImg.ie_arquivo} alt={previewImg.ds_imagem} style={{ maxWidth: 'min(87vw, 87vh)', maxHeight: 'min(75vh, 75vw)', objectFit: 'contain', display: 'block' }} />
-            </div>
-            <div className="flex justify-end gap-2 px-[15px] pb-[15px]">
-              <button type="button" onClick={() => setPreviewImg(null)} className="px-4 py-2.5 text-sm text-black transition rounded-[3px] border-b button-cancel cursor-pointer min-w-[96px] justify-center" style={{ backgroundColor: '#bdbdbd', borderBottomColor: '#000' } as React.CSSProperties}>
-                Fechar
-              </button>
-              <button type="button" onClick={() => { const a = document.createElement('a'); a.href = previewImg.ie_arquivo; a.download = previewImg.ie_arquivo.split('/').pop() || 'imagem'; document.body.appendChild(a); a.click(); document.body.removeChild(a); }} className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center" style={{ backgroundColor: '#003056', borderBottomColor: '#000' } as React.CSSProperties}>
-                Baixar
-              </button>
-            </div>
-          </div>
-        </div>
+        <VisualizadorArquivoModal
+          titulo={previewImg.ds_imagem || previewImg.ie_arquivo.split('/').pop() || ''}
+          nome={previewImg.ie_arquivo.split('/').pop() || 'imagem'}
+          obterUrlPublica={async () => (await api.get<{ url: string }>(`${previewImg.ie_arquivo}?visualizar=1`)).url}
+          urlArquivo={previewImg.ie_arquivo}
+          urlBaixar={`${previewImg.ie_arquivo}?baixar=1`}
+          onClose={() => setPreviewImg(null)}
+        />
       )}
     </div>
   );

@@ -6,7 +6,9 @@ import type { Dispatch, MouseEvent as ReactMouseEvent, SetStateAction } from "re
 import type { ContextMenuState } from "@/types/contextMenu";
 import type { Copia } from "@/types/copia";
 import { COPIA_COLUMNS as COLUMNS } from "@/lib/copiaUtils";
-import { extensaoDoArquivo, nomeDoArquivoCopia, urlDoArquivoCopia } from "@/lib/copiaArquivoUtils";
+import { nomeDoArquivoCopia, urlDoArquivoCopia } from "@/lib/copiaArquivoUtils";
+import VisualizadorArquivoModal from "@/components/ui/VisualizadorArquivoModal";
+import { api } from "@/lib/apiCliente";
 import { isValidOrder, prepararColunasSalvas, CSS_CABECALHO_SEQUENCIA, larguraColunaSequencia, type ColunasConfig, medirCabecalhoColuna, medirCelulas } from "@/lib/colunasUtils";
 import Select from "@/components/ui/Select";
 import { usePaginacaoPersistida } from "@/lib/paginacaoPersistida";
@@ -31,7 +33,6 @@ const LARGURA_COLUNA_CLIPE = 30;
 /** Quantas colunas ficam fixas no início (Status e clipe). */
 const COLUNAS_FIXAS = 2;
 /** Imagens abrem na pré-visualização; PDF abre num visualizador; os demais tipos só baixam. */
-const EXTENSOES_IMAGEM_PREVIA = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'];
 
 /** Garante Status e clipe nas primeiras posições (inclusive em ordens salvas antes). */
 function comStatusPrimeiro(order: number[]): number[] {
@@ -691,44 +692,17 @@ export default function CopiaListView({
           )}
         </div>
       </div>
-      {/* Pré-visualização do arquivo (coluna do clipe), como em Administração do Sistema > Imagens. */}
-      {previewCopia && previewCopia.ie_arquivo && (() => {
-        const caminho = previewCopia.ie_arquivo;
-        const nome = nomeDoArquivoCopia(caminho);
-        const ext = extensaoDoArquivo(nome);
-        const url = urlDoArquivoCopia(caminho);
-        return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6">
-            <div className="absolute inset-0 bg-black/40" onClick={() => setPreviewCopia(null)} />
-            <div className="relative w-full bg-white modal-dark p-0 shadow-xl shadow-black/20 flex flex-col" style={{ maxWidth: '90vw', maxHeight: '90vh' }}>
-              <div className="flex items-center justify-between bg-[#ccc] px-[15px]">
-                <h2 className="text-base font-semibold" style={{ color: '#000' }}>{nome}</h2>
-                <button type="button" onClick={() => setPreviewCopia(null)} className="inline-flex h-9 items-center justify-center rounded-[3px] text-slate-700 transition cursor-pointer p-0" aria-label="Fechar">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
-                </button>
-              </div>
-              <div style={{ flex: '1 1 0%', minHeight: 0, overflow: 'hidden', padding: '15px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {ext === 'pdf' ? (
-                  <iframe src={url} title={nome} style={{ width: 'min(85vw, 1000px)', height: '75vh', border: 'none', display: 'block' }} />
-                ) : EXTENSOES_IMAGEM_PREVIA.includes(ext) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={url} alt={nome} style={{ maxWidth: 'min(87vw, 87vh)', maxHeight: 'min(75vh, 75vw)', objectFit: 'contain', display: 'block' }} />
-                ) : (
-                  <p className="px-6 py-10 text-sm text-slate-500">Pré-visualização indisponível para arquivos .{ext}. Use &quot;Baixar&quot; para abrir o arquivo.</p>
-                )}
-              </div>
-              <div className="flex justify-end gap-2 px-[15px] pb-[15px]">
-                <button type="button" onClick={() => setPreviewCopia(null)} className="px-4 py-2.5 text-sm text-black transition rounded-[3px] border-b button-cancel cursor-pointer min-w-[96px] justify-center" style={{ backgroundColor: '#bdbdbd', borderBottomColor: '#000' } as React.CSSProperties}>
-                  Fechar
-                </button>
-                <button type="button" onClick={() => { window.location.href = `${url}&baixar=1`; }} className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center" style={{ backgroundColor: '#003056', borderBottomColor: '#000' } as React.CSSProperties}>
-                  Baixar
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
+      {/* Pré-visualização do arquivo (coluna do clipe): visualizador de documentos do Google, como em Imagens. */}
+      {previewCopia && previewCopia.ie_arquivo && (
+        <VisualizadorArquivoModal
+          titulo={nomeDoArquivoCopia(previewCopia.ie_arquivo)}
+          nome={nomeDoArquivoCopia(previewCopia.ie_arquivo)}
+          obterUrlPublica={async () => (await api.get<{ url: string }>(`${urlDoArquivoCopia(previewCopia.ie_arquivo as string)}&visualizar=1`)).url}
+          urlArquivo={urlDoArquivoCopia(previewCopia.ie_arquivo)}
+          urlBaixar={`${urlDoArquivoCopia(previewCopia.ie_arquivo)}&baixar=1`}
+          onClose={() => setPreviewCopia(null)}
+        />
+      )}
       {legendaStatus && (
         <span
           className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full rounded bg-slate-900 px-2 py-1 text-[11px] font-medium text-white shadow-lg shadow-black/25 whitespace-nowrap"

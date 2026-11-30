@@ -1,0 +1,113 @@
+"use client";
+
+import type { ReactNode } from "react";
+import type { Colaborador } from "@/types/colaborador";
+import Select from "@/components/ui/Select";
+import type { ConfigColunasTabela } from "@/components/ui/ResizableTable";
+import NavegacaoRegistros, { type ItemNavegacao } from "@/components/ui/NavegacaoRegistros";
+import AbasRegistros from "@/components/ui/AbasRegistros";
+import DocumentosPessoa from "@/components/pessoasRelacionamentos/DocumentosPessoa";
+import type { CampoStatus } from "@/lib/camposConfigUtils";
+
+export type ColaboradorDetalheAba = "documentos";
+
+interface ColaboradorDetalheViewProps {
+  colaborador: Colaborador;
+  /** Nome do colaborador (pessoa física vinculada), exibido na navegação. */
+  nomeColaborador: string;
+  selectOptions: { value: string; label: string }[];
+  manageSelection: string;
+  onManageSelectionChange: (v: string) => void;
+  allowedSubmodulos?: string[];
+  /** Navegação entre os colaboradores (setas). */
+  onPrevRecord: () => void;
+  onNextRecord: () => void;
+  hasPrevRecord: boolean;
+  hasNextRecord: boolean;
+  /** Volta para a lista de colaboradores (navegação). */
+  onVoltar: () => void;
+  onOpenAudit?: (colecao: string, id: string) => void;
+  resolverNomeAutor?: (nome: string) => string;
+  onMessage: (mensagem: string) => void;
+  onSavingChange?: (saving: boolean) => void;
+  confirmar: (titulo: string, mensagem: string, acao: () => void) => void;
+  colunasDocumentos?: ConfigColunasTabela;
+  /** Regras de campos do perfil ativo (coleção colaborador_documento). */
+  campoRegras?: Record<string, CampoStatus>;
+}
+
+/**
+ * Duplo clique no colaborador: mesmo molde dos responsáveis de um aluno (dropdown pai,
+ * setas entre os colaboradores, navegação "Colaborador: N ..." e abas), com a aba Documentos.
+ */
+export default function ColaboradorDetalheView({
+  colaborador,
+  nomeColaborador,
+  selectOptions,
+  manageSelection,
+  onManageSelectionChange,
+  allowedSubmodulos = ["colaboradores"],
+  onPrevRecord,
+  onNextRecord,
+  hasPrevRecord,
+  hasNextRecord,
+  onVoltar,
+  onOpenAudit,
+  resolverNomeAutor,
+  onMessage,
+  onSavingChange,
+  confirmar,
+  colunasDocumentos,
+  campoRegras,
+}: ColaboradorDetalheViewProps) {
+  const classeSeta = (ativa: boolean) =>
+    `inline-flex items-center justify-center rounded-[3px] border border-slate-300 bg-[#ddd] px-[5px] py-[5px] text-sm text-black cursor-pointer ${ativa ? "hover:bg-slate-300" : "opacity-40"}`;
+
+  function barraSuperior(navegacao: ItemNavegacao[], acoes: ReactNode, emFormulario: boolean) {
+    return (
+      <div className="flex items-center justify-between gap-3 min-h-[42px]">
+        <div className="flex items-center gap-2 min-w-0">
+          <Select
+            value={manageSelection}
+            onChange={onManageSelectionChange}
+            options={selectOptions.filter((o) => allowedSubmodulos.includes(o.value))}
+            disabled
+            showPlaceholder={false}
+            className="!w-[220px]"
+          />
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={onPrevRecord} disabled={!hasPrevRecord} className={classeSeta(hasPrevRecord)} style={{ borderBottomColor: "#000" }} aria-label="Registro anterior">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
+            </button>
+            <button type="button" onClick={onNextRecord} disabled={!hasNextRecord} className={classeSeta(hasNextRecord)} style={{ borderBottomColor: "#000" }} aria-label="Próximo registro">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18 15 12 9 6" /></svg>
+            </button>
+          </div>
+          <NavegacaoRegistros
+            className="ml-2"
+            itens={[{ chave: "colaborador", texto: `Colaborador: ${colaborador.nr_sequencia ?? ""} ${nomeColaborador ?? ""}`, onClick: onVoltar }, ...navegacao]}
+          />
+        </div>
+        <div className="flex items-center gap-3">
+          {!emFormulario && <AbasRegistros abas={[{ valor: "documentos" as ColaboradorDetalheAba, rotulo: "Documentos" }]} ativa="documentos" />}
+          {acoes}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <DocumentosPessoa
+      tipo="colaborador"
+      nrDono={colaborador.nr_sequencia}
+      barra={({ navegacao, acoes, emFormulario }) => barraSuperior(navegacao, acoes, emFormulario)}
+      onOpenAudit={onOpenAudit}
+      resolverNomeAutor={resolverNomeAutor}
+      onMessage={onMessage}
+      onSavingChange={onSavingChange}
+      confirmar={confirmar}
+      colunas={colunasDocumentos}
+      campoRegras={campoRegras}
+    />
+  );
+}

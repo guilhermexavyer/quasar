@@ -6,6 +6,8 @@ import { ErroAcesso } from "@/lib/server/http";
 import type { PerfilEmUso } from "@/lib/server/repositorio";
 import type { Sessao } from "@/lib/server/sessao";
 import { ehImagemProtegida, ehPerfilQuasar, ehUsuarioQuasar } from "@/lib/registrosProtegidos";
+import { PERMISSAO_DOCUMENTO } from "@/lib/documentoUtils";
+import { tipoDoCaminho } from "@/lib/server/storageDocumentos";
 
 /**
  * Regras de acesso aplicadas no servidor nesta etapa (as mesmas que a tela já
@@ -96,7 +98,7 @@ async function exigirPermissao(sessao: Sessao, permissao: string) {
 }
 
 /** Tabelas com regra própria de escrita (exigirAcessoEscrita); nas demais, basta a sessão. */
-export const TABELAS_COM_REGRA_DE_ESCRITA = new Set(["usuario", "perfil", "imagem", "relatorio", "relatorio_banda", "relatorio_banda_elemento", "relatorio_parametro"]);
+export const TABELAS_COM_REGRA_DE_ESCRITA = new Set(["usuario", "perfil", "imagem", "relatorio", "relatorio_banda", "relatorio_banda_elemento", "relatorio_parametro", "aluno_documento", "colaborador_documento"]);
 
 /**
  * Relatório de origem Quasar ('Q'): desenvolvido pela equipe do Quasar, não pode ser
@@ -146,6 +148,15 @@ export async function exigirAcessoEscrita(
     if (ehPerfilAdministrador(atual)) throw new ErroAcesso("O perfil Quasar não pode ser alterado.");
     if (operacao !== "excluir" && ehPerfilAdministrador(dados)) throw new ErroAcesso("Nome de perfil reservado.");
     await exigirPermissao(sessao, "acessar_perfis");
+  } else if (tabela === "aluno_documento" || tabela === "colaborador_documento") {
+    // Documentos (Alunos/Colaboradores > Documentos): exige a permissão e, se houver arquivo,
+    // que ele tenha sido enviado pela rota /api/documentos/arquivo, na pasta do mesmo tipo.
+    const tipo = tabela === "aluno_documento" ? "aluno" : "colaborador";
+    await exigirPermissaoDaFuncao(sessao, "pessoaFisica", PERMISSAO_DOCUMENTO[tipo]);
+    const arquivo = dados && "ie_arquivo" in dados ? String(dados.ie_arquivo ?? "") : "";
+    if (operacao !== "excluir" && arquivo !== "" && tipoDoCaminho(arquivo) !== tipo) {
+      throw new ErroAcesso("Arquivo do documento inválido. Envie o arquivo novamente.");
+    }
   } else if (tabela === "relatorio") {
     await exigirRelatorioAlteravel(tabela, operacao, atual, dados);
   } else if (tabela === "relatorio_banda" || tabela === "relatorio_banda_elemento" || tabela === "relatorio_parametro") {

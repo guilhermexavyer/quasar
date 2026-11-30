@@ -73,6 +73,7 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "alterar_data_ingresso_aluno", label: "Permite alterar data de ingresso" },
     { key: "alterar_status_aluno", label: "Permite alterar status" },
     { key: "detalhes_aluno", label: "Permite acessar responsáveis do aluno" },
+    { key: "documentos_aluno", label: "Permite acessar documentos do aluno" },
     { key: "excluir_aluno", label: "Permite excluir" },
     // Colaboradores
     { key: "acessar_colaborador", label: "Permite acessar Colaboradores" },
@@ -84,6 +85,7 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "alterar_data_admissao_colaborador", label: "Permite alterar data de admissão" },
     { key: "alterar_status_colaborador", label: "Permite alterar status" },
     { key: "assumir_ativos_colaborador", label: "Permite assumir ativos de outro colaborador" },
+    { key: "documentos_colaborador", label: "Permite acessar documentos do colaborador" },
     { key: "excluir_colaborador", label: "Permite excluir" },
     // Fornecedores
     { key: "acessar_fornecedor", label: "Permite acessar Fornecedores" },
@@ -377,11 +379,11 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
     },
     {
       titulo: 'Alunos',
-      chaves: ['acessar_aluno', 'adicionar_aluno', 'ver_aluno', 'editar_aluno', 'gerar_matricula_aluno', 'alterar_data_ingresso_aluno', 'alterar_status_aluno', 'detalhes_aluno', 'excluir_aluno'],
+      chaves: ['acessar_aluno', 'adicionar_aluno', 'ver_aluno', 'editar_aluno', 'gerar_matricula_aluno', 'alterar_data_ingresso_aluno', 'alterar_status_aluno', 'detalhes_aluno', 'documentos_aluno', 'excluir_aluno'],
     },
     {
       titulo: 'Colaboradores',
-      chaves: ['acessar_colaborador', 'adicionar_colaborador', 'ver_colaborador', 'editar_colaborador', 'gerar_matricula_colaborador', 'alterar_data_admissao_colaborador', 'alterar_status_colaborador', 'assumir_ativos_colaborador', 'excluir_colaborador'],
+      chaves: ['acessar_colaborador', 'adicionar_colaborador', 'ver_colaborador', 'editar_colaborador', 'gerar_matricula_colaborador', 'alterar_data_admissao_colaborador', 'alterar_status_colaborador', 'assumir_ativos_colaborador', 'documentos_colaborador', 'excluir_colaborador'],
     },
     {
       titulo: 'Fornecedores',
@@ -581,7 +583,7 @@ export type PermissoesConfig = Record<string, string[]>;
  * salvas antes da adição são migradas uma única vez (ver `migrarPermissoesConfig`),
  * concedendo as permissões novas por padrão.
  */
-export const PERMISSOES_CONFIG_VERSION = 32;
+export const PERMISSOES_CONFIG_VERSION = 33;
 
 /**
  * Permissões que mudaram de função (e de chave). Na migração, a nova só é
@@ -593,6 +595,8 @@ export const PERMISSOES_CONFIG_VERSION = 32;
  * Versão 31: Alunos e Colaboradores saíram de Estrutura Acadêmica e foram para Pessoas e
  * Relacionamentos (a migração 0045 já move nos perfis da versão 30).
  * Versão 32: Equipes ganhou "Assumir ativos" (assumir_ativos_equipe, nova: concedida por padrão).
+ * Versão 33: Alunos e Colaboradores ganharam a aba Documentos (documentos_aluno e
+ * documentos_colaborador, novas: concedidas por padrão).
  */
 const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["cadastrosGerais", "acessar_categoria_ativo"], para: ["patrimonio", "acessar_categoria"] },

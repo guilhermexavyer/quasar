@@ -55,6 +55,7 @@ export const COPIA_COLUMNS: ColDef[] = [
 
 export const COPIA_FIELD_INFOS = {
   nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "copia" },
+  ds_copia: { type: "string", field: "ds_copia", collection: "copia" },
   dt_recebimento: { type: "string", field: "dt_recebimento", collection: "copia" },
   dt_impressao: { type: "string", field: "dt_impressao", collection: "copia" },
   dt_entrega: { type: "string", field: "dt_entrega", collection: "copia" },

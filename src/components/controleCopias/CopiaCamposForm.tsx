@@ -14,6 +14,8 @@ import { applyDateMask } from "@/lib/pessoaFisicaUtils";
 
 /** Campos próprios da cópia no formulário (texto; vazio = sem valor). */
 export interface CopiaCamposForm {
+  /** Descrição da cópia. */
+  ds_copia: string;
   /** Datas (DD/MM/AAAA). */
   dt_recebimento: string;
   dt_impressao: string;
@@ -36,6 +38,7 @@ export interface CopiaCamposForm {
 }
 
 export const COPIA_CAMPOS_VAZIOS: CopiaCamposForm = {
+  ds_copia: '',
   dt_recebimento: '',
   dt_impressao: '',
   dt_entrega: '',
@@ -191,7 +194,7 @@ export default function CopiaCamposFormView({
 
   // Datas no mesmo padrão dos demais formulários (DD/MM/AAAA, com máscara).
   const data = (campo: 'dt_recebimento' | 'dt_impressao' | 'dt_entrega', rotulo: string) => (
-    <div className="sm:col-span-2 group">
+    <div className="sm:col-span-3 group">
       {renderFieldLabel(campo, rotulo)}
       <input
         type="text"
@@ -208,7 +211,7 @@ export default function CopiaCamposFormView({
 
   return (
     <>
-      {/* Linha 1: Sequência (do formulário padrão), Status, Recebimento, Impressão, Entrega e Data do status. */}
+      {/* Linha 1: Sequência (do formulário padrão), Status e Descrição. */}
       <div className="sm:col-span-3 group">
         {renderFieldLabel('ie_status', 'Status')}
         <Select
@@ -219,10 +222,22 @@ export default function CopiaCamposFormView({
           disabled={somenteLeitura || !novo || statusDe('ie_status') === 'D'}
         />
       </div>
+      <div className="sm:col-span-8 group">
+        {renderFieldLabel('ds_copia', 'Descrição')}
+        <input
+          type="text"
+          disabled={desabilitado('ds_copia')}
+          className={`${inputClass('ds_copia')} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}
+          value={valores.ds_copia}
+          onChange={(e) => onChange('ds_copia', e.target.value)}
+        />
+      </div>
+
+      {/* Linha 2: Recebimento, Impressão, Entrega e Data do status. */}
       {data('dt_recebimento', 'Data do recebimento')}
       {data('dt_impressao', 'Data da impressão')}
       {data('dt_entrega', 'Data da entrega')}
-      <div className="sm:col-span-2 group">
+      <div className="sm:col-span-3 group">
         {renderFieldLabel('dt_status', 'Data do status')}
         <input
           disabled

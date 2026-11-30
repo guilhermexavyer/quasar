@@ -8,6 +8,8 @@ import { assinarEnvio, caminhoValido, urlDeDownload } from "@/lib/server/storage
  *   POST { nome, tamanho } → { url, caminho }: valida o tipo (parâmetro da função) e o tamanho e
  *        devolve a URL assinada para o navegador enviar o arquivo (PUT) direto ao Storage.
  *   GET ?caminho=...&baixar=1 → redireciona para uma URL assinada de validade curta.
+ *   GET ?caminho=...&visualizar=1 → { url }: URL assinada de 10 minutos para o visualizador de
+ *        documentos do Google (que busca o arquivo de fora, sem a sessão do usuário).
  * Exigem sessão e acesso a Cópias.
  */
 export async function POST(request: NextRequest) {
@@ -23,6 +25,11 @@ export async function GET(request: NextRequest) {
     await exigirPermissaoDaFuncao(sessao, "controleCopias", "acessar_copias");
     const caminho = caminhoValido(request.nextUrl.searchParams.get("caminho") ?? "");
     if (!caminho) return erro("Caminho inválido", 400);
+    if (request.nextUrl.searchParams.get("visualizar") === "1") {
+      const publica = await urlDeDownload(caminho, false, 10 * 60);
+      if (!publica) return erro("Arquivo não encontrado", 404);
+      return NextResponse.json({ url: publica }, { headers: { "Cache-Control": "no-store" } });
+    }
     const url = await urlDeDownload(caminho, request.nextUrl.searchParams.get("baixar") === "1");
     if (!url) return erro("Arquivo não encontrado", 404);
     return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "no-store" } });

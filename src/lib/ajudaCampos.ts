@@ -130,6 +130,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     ie_logout_dia: "Selecione o dia da semana em que todos os usuários são desconectados automaticamente.",
     hr_logout: "Informe o horário (HH:MM) do logout automático dos usuários.",
     ie_badge_teste: "Marque para exibir a identificação de ambiente de teste no sistema.",
+    qt_segundos_toast: "Informe por quantos segundos as mensagens (toasts) ficam visíveis na tela. Vazio = 5 segundos.",
   },
 
   /* ── Cadastros Gerais ── */
@@ -174,6 +175,14 @@ const POR_TABELA: Record<string, Record<string, string>> = {
   aluno_responsavel: {
     nr_seq_pessoa_fisica: "Informe a sequência ou localize a pessoa física do responsável pelo aluno.",
     nr_seq_grau_parentesco: "Selecione o grau de parentesco do responsável com o aluno.",
+  },
+  aluno_documento: {
+    ds_documento: "Informe a descrição do documento (ex.: RG, Histórico escolar).",
+    ie_arquivo: "Selecione o arquivo do documento (PDF, Word, planilhas, imagens...). Depois de salvo, não pode ser trocado.",
+  },
+  colaborador_documento: {
+    ds_documento: "Informe a descrição do documento (ex.: Contrato, Carteira de trabalho).",
+    ie_arquivo: "Selecione o arquivo do documento (PDF, Word, planilhas, imagens...). Depois de salvo, não pode ser trocado.",
   },
   colaborador: {
     nr_seq_pessoa_fisica: "Informe a sequência ou localize a pessoa física do colaborador.",
@@ -305,6 +314,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
 
   /* ── Controle de Cópias ── */
   copia: {
+    ds_copia: "Informe a descrição da cópia (ex.: Prova bimestral de Matemática).",
     ie_status: "Situação da cópia (Aguardando, Impresso, Entregue ou Cancelado). Depois do cadastro, muda pelo \"Alterar status\".",
     dt_recebimento: "Informe a data em que o pedido de cópia foi recebido (DD/MM/AAAA).",
     dt_impressao: "Data em que as cópias foram impressas. Preenchida ao mudar o status para Impresso.",
@@ -434,6 +444,8 @@ const PARAMETROS: Record<string, Record<string, string>> = {
   copia_param_periodo_letivo_encerrado: { ie_regra: "Sim: uma cópia pode ser cadastrada (ou alterada) com uma turma x disciplina cujo período letivo está encerrado. Não: essas turmas x disciplinas não aparecem nem podem ser escolhidas." },
   usuario_param_redefinir_senha_primeiro_login: { ie_regra: "Sim: o usuário precisa criar uma nova senha no primeiro login após ter a senha alterada." },
   copia_param_tipos_arquivo: { ds_regra: "Marque os tipos de arquivo que podem ser anexados em Cópias." },
+  aluno_param_tipos_arquivo: { ds_regra: "Marque os tipos de arquivo que podem ser anexados em Alunos > Documentos." },
+  colaborador_param_tipos_arquivo: { ds_regra: "Marque os tipos de arquivo que podem ser anexados em Colaboradores > Documentos." },
   copia_param_data_recebimento_automatica: { ie_regra: "Sim: a Data do recebimento de uma cópia nova já vem com a data atual." },
   copia_param_formato_papel_padrao: { nr_seq_formato_papel: "Formato do papel que já vem selecionado em uma cópia nova." },
   copia_param_tipo_papel_padrao: { nr_seq_tipo_papel: "Tipo de papel que já vem selecionado em uma cópia nova." },

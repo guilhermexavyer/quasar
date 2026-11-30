@@ -15,7 +15,9 @@
  *               Storage). Não pode ser alterada nem excluída.
  *   - Cadastros Gerais → scripts/dados/cadastros-gerais.json.
  *   - Parâmetros (Administração do Sistema > Parâmetros) → cores dos status de Cópias,
- *               Períodos letivos, Ativos e Manutenções, e os tipos de arquivo das Cópias.
+ *               Períodos letivos, Ativos e Manutenções, e os tipos de arquivo para anexo das Cópias,
+ *               dos Alunos e dos Colaboradores.
+ *   - Regras do Sistema → "Tempo de duração de toasts" = 5 segundos (só se estiver vazio).
  * Os nomes protegidos ('quasar', 'Quasar' e o caminho da logo) são os mesmos de
  * src/lib/registrosProtegidos.ts.
  *
@@ -73,7 +75,9 @@ const PARAMETROS = [
   { tabela: "copia_param_cor_cancelado", cd_cor: "#d50000", rotulo: "Cópias: cor do status Cancelado" },
   { tabela: "copia_param_cor_entregue", cd_cor: "#00c853", rotulo: "Cópias: cor do status Entregue" },
   { tabela: "copia_param_cor_impresso", cd_cor: "#448aff", rotulo: "Cópias: cor do status Impresso" },
-  { tabela: "copia_param_tipos_arquivo", ds_regra: "pdf,doc,docx,txt,xls,xlsx,csv,ppt,pptx,jpg,jpeg,png", rotulo: "Cópias: tipos de arquivo" },
+  { tabela: "copia_param_tipos_arquivo", ds_regra: "pdf,doc,docx,txt,xls,xlsx,csv,ppt,pptx,jpg,jpeg,png", rotulo: "Cópias: tipos de arquivo para anexo" },
+  { tabela: "aluno_param_tipos_arquivo", ds_regra: "pdf,doc,docx,txt,xls,xlsx,csv,ppt,pptx,jpg,jpeg,png", rotulo: "Alunos: tipos de arquivo para anexo" },
+  { tabela: "colaborador_param_tipos_arquivo", ds_regra: "pdf,doc,docx,txt,xls,xlsx,csv,ppt,pptx,jpg,jpeg,png", rotulo: "Colaboradores: tipos de arquivo para anexo" },
   { tabela: "periodo_letivo_param_cor_andamento", cd_cor: "#00c853", rotulo: "Período letivo: cor do status Em andamento" },
   { tabela: "periodo_letivo_param_cor_encerrado", cd_cor: "#d50000", rotulo: "Período letivo: cor do status Encerrado" },
   { tabela: "ativo_param_cor_descartado", cd_cor: "#000000", rotulo: "Ativo: cor do status Descartado" },
@@ -230,6 +234,44 @@ async function semearParametros(db) {
   }
 }
 
+/** Regras do Sistema (registro único de regra_sistema): valores que já vêm com o sistema. */
+const REGRAS = [{ regra: "tempo_toast", coluna: "qt_segundos_toast", valor: 5, rotulo: "Tempo de duração de toasts (segundos)" }];
+
+/**
+ * Cada regra só é gravada se estiver vazia. O log de auditoria leva a regra (coluna regra),
+ * como os gravados pela tela, para aparecer no histórico dela.
+ */
+async function semearRegras(db) {
+  for (const { regra, coluna, valor, rotulo } of REGRAS) {
+    const { rows } = await db.query("select * from regra_sistema where nr_sequencia = 1");
+    const atual = rows[0];
+    if (atual && atual[coluna] !== null && atual[coluna] !== undefined) {
+      console.log(`ℹ️  regra: ${rotulo} já configurada (${atual[coluna]})`);
+      continue;
+    }
+    let detalhes;
+    if (!atual) {
+      const linha = { nr_sequencia: 1, [coluna]: valor, ...controle };
+      const nomes = Object.keys(linha);
+      await db.query(`insert into regra_sistema (${nomes.join(", ")}) values (${nomes.map((_, i) => `$${i + 1}`).join(", ")})`, nomes.map((n) => linha[n]));
+      await ajustarSequencia(db, "regra_sistema");
+      detalhes = linha;
+    } else {
+      const { rows: alterado } = await db.query(
+        `update regra_sistema set ${coluna} = $1, dt_alteracao = $2, ds_usuario_alteracao = $3 where nr_sequencia = 1 returning *`,
+        [valor, DATA_IMPLANTACAO, USUARIO_IMPLANTACAO]
+      );
+      detalhes = alterado[0];
+    }
+    await db.query(
+      `insert into log_auditoria (ds_colecao, nr_seq_registro, nr_seq_usuario, usuario_nome, acao, "timestamp", detalhes, regra)
+       values ('regra_sistema', 1, null, $1, $2, $3, $4::jsonb, $5)`,
+      [USUARIO_IMPLANTACAO, atual ? "update" : "create", DATA_IMPLANTACAO, JSON.stringify(detalhes), regra]
+    );
+    console.log(`✅ regra: ${rotulo} ${fazer("gravada")} (${valor})`);
+  }
+}
+
 console.log(`🌱 Seeder — o que já vem com o sistema${DRY_RUN ? " (dry-run)" : ""}`);
 // Chave do Storage conferida antes de qualquer gravação (a logo vai para lá).
 const st = DRY_RUN ? null : storage(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, "o arquivo .env usado");
@@ -242,6 +284,7 @@ try {
   const logo = await semearImagem(db);
   const totalCg = await semearCadastrosGerais(db);
   await semearParametros(db);
+  await semearRegras(db);
   for (const t of ["perfil", "usuario", "aviso", "imagem"]) await ajustarSequencia(db, t);
   if (DRY_RUN) {
     await db.query("ROLLBACK");
