@@ -16,7 +16,7 @@ import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 
 /**
  * Filtro de Logs > Acessos. Pessoa física pela sequência (lookup); datas em
- * DD/MM/AAAA; tipo: "" (todos), M, A ou "sem" (sem logout registrado).
+ * DD/MM/AAAA; tipo: "" (todos), M, A ou S.
  */
 export interface FiltroAcessos {
   nr_sequencia: string;
@@ -44,7 +44,6 @@ const OPCOES_TIPO_LOGOUT = [
   { value: "M", label: "Manual" },
   { value: "A", label: "Automático" },
   { value: "S", label: "Servidor" },
-  { value: "sem", label: "Nenhum" },
 ];
 
 /** "DD/MM/AAAA" → AAAAMMDD (número), ou null se incompleta/inválida. */
@@ -83,6 +82,8 @@ export function normalizarFiltroAcessos(f: Partial<FiltroAcessos> | null | undef
     const valor = f?.[chave];
     out[chave] = typeof valor === "string" ? valor : "";
   }
+  // Tipo de logout fora das opções (ex.: o antigo "Nenhum" de um filtro salvo) vale como todos.
+  if (!OPCOES_TIPO_LOGOUT.some((o) => o.value === out.ie_tipo_logout)) out.ie_tipo_logout = "";
   return out;
 }
 
@@ -94,8 +95,7 @@ export function filtrarAcessos(lista: LogAcesso[], filtro: FiltroAcessos): LogAc
     if (!contem(a.ds_usuario, f.ds_usuario)) return false;
     if (!dentroDoPeriodo(a.dt_login, f.dt_login_inicio, f.dt_login_fim)) return false;
     if (!dentroDoPeriodo(a.dt_logout, f.dt_logout_inicio, f.dt_logout_fim)) return false;
-    if (f.ie_tipo_logout === "sem" && a.ie_tipo_logout) return false;
-    if ((f.ie_tipo_logout === "M" || f.ie_tipo_logout === "A" || f.ie_tipo_logout === "S") && a.ie_tipo_logout !== f.ie_tipo_logout) return false;
+    if (f.ie_tipo_logout && a.ie_tipo_logout !== f.ie_tipo_logout) return false;
     return true;
   });
 }
