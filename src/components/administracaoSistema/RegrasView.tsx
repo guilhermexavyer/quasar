@@ -282,6 +282,7 @@ export default function RegrasView({
                   {selecionada === "tempo_toast" && (
                     <div className="grid grid-cols-10 gap-[15px]">
                       <div className="col-span-3 min-w-0">
+                        {rotulo("qt_segundos_toast", "Tempo")}
                         <input
                           type="text"
                           inputMode="numeric"

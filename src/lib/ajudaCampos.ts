@@ -130,7 +130,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     ie_logout_dia: "Selecione o dia da semana em que todos os usuários são desconectados automaticamente.",
     hr_logout: "Informe o horário (HH:MM) do logout automático dos usuários.",
     ie_badge_teste: "Marque para exibir a identificação de ambiente de teste no sistema.",
-    qt_segundos_toast: "Informe por quantos segundos as mensagens (toasts) ficam visíveis na tela. Vazio = 5 segundos.",
+    qt_segundos_toast: "Informe, em segundos, quanto tempo as mensagens (toasts de sucesso, aviso e erro) ficam na tela antes de sumirem sozinhas. Só números inteiros maiores que zero. Vazio = 5 segundos (padrão). Vale para todos os usuários do sistema.",
   },
 
   /* ── Cadastros Gerais ── */
