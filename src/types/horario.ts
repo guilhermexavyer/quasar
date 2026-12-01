@@ -3,6 +3,8 @@ export interface Horario {
   id?: string;
   nr_sequencia: number;
   ds_horario: string;
+  /** Dia da semana: DOM, SEG, TER, QUA, QUI, SEX ou SAB. */
+  ie_dia_semana?: string | null;
   /** Horário inicial ('HH:MM'). */
   hr_inicial?: string;
   /** Horário final ('HH:MM'). */

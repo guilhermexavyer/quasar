@@ -25,6 +25,8 @@ export const COLECAO_PARAM_FERIADO_PERIODO_ENCERRADO = "periodo_letivo_param_fer
 export const COLECAO_PARAM_TURMA_PERIODO_ENCERRADO = "turma_param_periodo_letivo_encerrado";
 /** Sim: a turma x disciplina pode ter uma turma de período letivo encerrado. */
 export const COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO = "turma_disciplina_param_periodo_encerrado";
+/** Sim: o plano de aula pode ser gerado num horário em que outra turma x disciplina da mesma turma já tem aula. */
+export const COLECAO_PARAM_CONFLITO_HORARIO_PLANO_AULA = "turma_disciplina_param_conflito_horario";
 /** Sim: a cópia pode ter uma turma x disciplina de período letivo encerrado. */
 export const COLECAO_PARAM_COPIA_PERIODO_ENCERRADO = "copia_param_periodo_letivo_encerrado";
 export const COLECAO_PARAM_REDEFINIR_SENHA_PRIMEIRO_LOGIN ="usuario_param_redefinir_senha_primeiro_login";

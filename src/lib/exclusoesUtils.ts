@@ -9,7 +9,7 @@ import { CATEGORIA_ATIVO_COLUMNS } from "@/lib/categoriaAtivoUtils";
 import { CURSO_COLUMNS } from "@/lib/cursoUtils";
 import { DISCIPLINA_COLUMNS } from "@/lib/disciplinaUtils";
 import { HORARIO_COLUMNS } from "@/lib/horarioUtils";
-import { HORARIO_AULA_COLUMNS, formatHorarioAulaCellValue } from "@/lib/horarioAulaUtils";
+import { formatDiaSemanaCellValue } from "@/lib/diaSemanaUtils";
 import { PLANO_AULA_COLUMNS, PLANO_AULA_COLUNAS_DO_HORARIO, formatPlanoAulaCellValue } from "@/lib/planoAulaUtils";
 import { TURMA_COLUMNS } from "@/lib/turmaUtils";
 import { TURMA_DISCIPLINA_COLUMNS } from "@/lib/turmaDisciplinaUtils";
@@ -34,6 +34,7 @@ import { SEXO_COLUMNS } from "@/lib/sexoUtils";
 import { SISTEMA_OPERACIONAL_COLUMNS } from "@/lib/sistemaOperacionalUtils";
 import { VINCULO_CONTRATUAL_COLUMNS } from "@/lib/vinculoContratualUtils";
 import { rotuloTipoFeriado } from "@/lib/periodoLetivoFeriadoUtils";
+import { rotuloTipoProfessor } from "@/lib/turmaDisciplinaProfessorUtils";
 import { rotuloStatusRelacionamento } from "@/lib/relacionamentoUtils";
 
 /** Coluna da tabela de registros excluídos. */
@@ -111,11 +112,15 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
   },
   { colecao: "curso", funcao: "Estrutura Acadêmica", dropdown: "Cursos", colunas: proprias(CURSO_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "disciplina", funcao: "Estrutura Acadêmica", dropdown: "Disciplinas", colunas: proprias(DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
-  { colecao: "horario", funcao: "Estrutura Acadêmica", dropdown: "Horários", colunas: proprias(HORARIO_COLUMNS), formatar: formatCadastroGeralCellValue },
-  { colecao: "horario_aula", funcao: "Estrutura Acadêmica", dropdown: "Horários de Aula", colunas: proprias(HORARIO_AULA_COLUMNS), formatar: formatHorarioAulaCellValue },
+  { colecao: "horario", funcao: "Estrutura Acadêmica", dropdown: "Horários", colunas: proprias(HORARIO_COLUMNS), formatar: formatDiaSemanaCellValue },
   { colecao: "plano_aula", funcao: "Estrutura Acadêmica", dropdown: "Plano de Aula", colunas: proprias(PLANO_AULA_COLUMNS.filter((c) => !(PLANO_AULA_COLUNAS_DO_HORARIO as readonly string[]).includes(c.key))), formatar: formatPlanoAulaCellValue },
   { colecao: "turma", funcao: "Estrutura Acadêmica", dropdown: "Turmas", colunas: proprias(TURMA_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "turma_disciplina", funcao: "Estrutura Acadêmica", dropdown: "Turmas x Disciplinas", colunas: proprias(TURMA_DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
+  {
+    colecao: "turma_disciplina_professor", funcao: "Estrutura Acadêmica", dropdown: "Turmas x Disciplinas > Professores",
+    colunas: [SEQ, { key: "nr_seq_turma_disciplina", label: "Turma x Disciplina", alinharDireita: true }, { key: "nr_seq_professor", label: "Professor", alinharDireita: true }, { key: "ie_tipo", label: "Tipo" }, { key: "dt_inicial", label: "Data inicial" }, { key: "dt_final", label: "Data final" }],
+    formatar: (key, value) => (key === "ie_tipo" ? rotuloTipoProfessor(String(value ?? "")) : String(value ?? "")),
+  },
   {
     colecao: "aluno_documento", funcao: "Pessoas e Relacionamentos", dropdown: "Alunos > Documentos",
     colunas: [SEQ, { key: "nr_seq_aluno", label: "Aluno", alinharDireita: true }, { key: "ds_documento", label: "Descrição" }, { key: "ie_arquivo", label: "Arquivo" }],
@@ -151,6 +156,11 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
     colecao: "periodo_letivo_feriado", funcao: "Estrutura Acadêmica", dropdown: "Período letivo > Feriados",
     colunas: [SEQ, { key: "nr_seq_periodo_letivo", label: "Período letivo", alinharDireita: true }, { key: "dt_feriado", label: "Data" }, { key: "ds_feriado", label: "Descrição" }, { key: "ie_tipo_feriado", label: "Tipo" }],
     formatar: (key, value) => (key === "ie_tipo_feriado" ? rotuloTipoFeriado(String(value ?? "")) : String(value ?? "")),
+  },
+  {
+    colecao: "periodo_letivo_etapa", funcao: "Estrutura Acadêmica", dropdown: "Período letivo > Etapas",
+    colunas: [SEQ, { key: "nr_seq_periodo_letivo", label: "Período letivo", alinharDireita: true }, { key: "ds_etapa", label: "Descrição" }, { key: "dt_inicial", label: "Data inicial" }, { key: "dt_final", label: "Data final" }, { key: "ie_frequencia", label: "Frequência" }, { key: "ie_notas", label: "Notas" }],
+    formatar: (key, value) => (key === "ie_frequencia" || key === "ie_notas" ? (value === "S" ? "Sim" : "Não") : String(value ?? "")),
   },
   {
     colecao: "relatorio", funcao: "Gerenciador de Relatórios", dropdown: "Relatórios",

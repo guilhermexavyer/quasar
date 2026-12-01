@@ -10,6 +10,7 @@ import type { CampoStatus } from "@/lib/camposConfigUtils";
 import { COLECAO_ATIVO_RESPONSAVEL } from "@/lib/ativoResponsavelUtils";
 import { formatCellValue as formatManutencao } from "@/lib/manutencaoUtils";
 import { formatDate } from "@/lib/pessoaFisicaUtils";
+import { setasDoDetalhe } from "@/lib/setasDetalhe";
 import { atualizarAtivoResponsavel, criarAtivoResponsavel, excluirAtivoResponsavel, observarResponsaveisDoAtivo } from "@/services/ativoResponsavelService";
 import { fetchAuditByDocumentId, type AuditEntry } from "@/services/auditService";
 import Select from "@/components/ui/Select";
@@ -516,6 +517,9 @@ export default function AtivoDetalheView({
     }
   }
 
+  // Setas: na lista, entre os ativos; no "Ver" de um responsável, entre os responsáveis.
+  const setas = setasDoDetalhe({ ordenados: responsaveisOrdenados, emFormulario: !!form, abertoId: form?.id, abrir: abrirResponsavel, pai: { anterior: onPrevRecord, proxima: onNextRecord, temAnterior: hasPrevRecord, temProxima: hasNextRecord } });
+
   const classeSeta = (ativa: boolean) =>
     `inline-flex items-center justify-center rounded-[3px] border border-slate-300 bg-[#ddd] px-[5px] py-[5px] text-sm text-black cursor-pointer ${ativa ? 'hover:bg-slate-300' : 'opacity-40'}`;
   const nrForm = Number(form?.nr_seq_colaborador || 0);
@@ -535,10 +539,10 @@ export default function AtivoDetalheView({
             className="!w-[220px]"
           />
           <div className="flex items-center gap-1">
-            <button type="button" onClick={onPrevRecord} disabled={!hasPrevRecord} className={classeSeta(hasPrevRecord)} style={{ borderBottomColor: '#000' }} aria-label="Registro anterior">
+            <button type="button" onClick={setas.anterior} disabled={!setas.temAnterior} className={classeSeta(setas.temAnterior)} style={{ borderBottomColor: '#000' }} aria-label="Registro anterior">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
             </button>
-            <button type="button" onClick={onNextRecord} disabled={!hasNextRecord} className={classeSeta(hasNextRecord)} style={{ borderBottomColor: '#000' }} aria-label="Próximo registro">
+            <button type="button" onClick={setas.proxima} disabled={!setas.temProxima} className={classeSeta(setas.temProxima)} style={{ borderBottomColor: '#000' }} aria-label="Próximo registro">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18 15 12 9 6" /></svg>
             </button>
           </div>

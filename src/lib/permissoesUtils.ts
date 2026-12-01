@@ -133,13 +133,6 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
 
     { key: "editar_horario", label: "Permite editar" },
     { key: "excluir_horario", label: "Permite excluir" },
-    // Horários de Aula
-    { key: "acessar_horario_aula", label: "Permite acessar Horários de Aula" },
-    { key: "adicionar_horario_aula", label: "Permite adicionar" },
-    { key: "ver_horario_aula", label: "Permite ver" },
-
-    { key: "editar_horario_aula", label: "Permite editar" },
-    { key: "excluir_horario_aula", label: "Permite excluir" },
     // Plano de Aula (sem adicionar/editar: os planos são gerados em Turmas x Disciplinas)
     { key: "acessar_plano_aula", label: "Permite acessar Plano de Aula" },
     { key: "ver_plano_aula", label: "Permite ver" },
@@ -153,6 +146,7 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "encerrar_periodo_letivo", label: "Permite encerrar" },
     { key: "reativar_periodo_letivo", label: "Permite reativar" },
     { key: "feriados_periodo_letivo", label: "Permite configurar feriados" },
+    { key: "etapas_periodo_letivo", label: "Permite configurar etapas" },
     { key: "excluir_periodo_letivo", label: "Permite excluir" },
     // Turmas
     { key: "acessar_turma", label: "Permite acessar Turmas" },
@@ -167,6 +161,7 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "ver_turma_disciplina", label: "Permite ver" },
 
     { key: "editar_turma_disciplina", label: "Permite editar" },
+    { key: "professores_turma_disciplina", label: "Permite configurar professores" },
     { key: "gerar_plano_aula", label: "Permite gerar plano de aula" },
     { key: "excluir_turma_disciplina", label: "Permite excluir" },
   ],
@@ -428,7 +423,7 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
     },
     {
       titulo: 'Período letivo',
-      chaves: ['acessar_periodo_letivo', 'adicionar_periodo_letivo', 'ver_periodo_letivo', 'editar_periodo_letivo', 'encerrar_periodo_letivo', 'reativar_periodo_letivo', 'feriados_periodo_letivo', 'excluir_periodo_letivo'],
+      chaves: ['acessar_periodo_letivo', 'adicionar_periodo_letivo', 'ver_periodo_letivo', 'editar_periodo_letivo', 'encerrar_periodo_letivo', 'reativar_periodo_letivo', 'feriados_periodo_letivo', 'etapas_periodo_letivo', 'excluir_periodo_letivo'],
     },
     {
       titulo: 'Turmas',
@@ -436,15 +431,11 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
     },
     {
       titulo: 'Turmas x Disciplinas',
-      chaves: ['acessar_turma_disciplina', 'adicionar_turma_disciplina', 'ver_turma_disciplina', 'editar_turma_disciplina', 'gerar_plano_aula', 'excluir_turma_disciplina'],
+      chaves: ['acessar_turma_disciplina', 'adicionar_turma_disciplina', 'ver_turma_disciplina', 'editar_turma_disciplina', 'professores_turma_disciplina', 'gerar_plano_aula', 'excluir_turma_disciplina'],
     },
     {
       titulo: 'Horários',
       chaves: ['acessar_horario', 'adicionar_horario', 'ver_horario', 'editar_horario', 'excluir_horario'],
-    },
-    {
-      titulo: 'Horários de Aula',
-      chaves: ['acessar_horario_aula', 'adicionar_horario_aula', 'ver_horario_aula', 'editar_horario_aula', 'excluir_horario_aula'],
     },
     {
       titulo: 'Plano de Aula',
@@ -604,7 +595,6 @@ export const EA_SUBMODULOS: { value: string; label: string; permissao: string }[
   { value: 'disciplinas', label: 'Disciplinas', permissao: 'acessar_disciplina' },
   { value: 'turmasDisciplinas', label: 'Turmas x Disciplinas', permissao: 'acessar_turma_disciplina' },
   { value: 'horarios', label: 'Horários', permissao: 'acessar_horario' },
-  { value: 'horariosAula', label: 'Horários de Aula', permissao: 'acessar_horario_aula' },
   { value: 'planosAula', label: 'Plano de Aula', permissao: 'acessar_plano_aula' },
 ];
 
@@ -617,7 +607,7 @@ export type PermissoesConfig = Record<string, string[]>;
  * salvas antes da adição são migradas uma única vez (ver `migrarPermissoesConfig`),
  * concedendo as permissões novas por padrão.
  */
-export const PERMISSOES_CONFIG_VERSION = 36;
+export const PERMISSOES_CONFIG_VERSION = 38;
 
 /**
  * Permissões que mudaram de função (e de chave). Na migração, a nova só é
@@ -637,6 +627,11 @@ export const PERMISSOES_CONFIG_VERSION = 36;
  * novas: concedidas por padrão).
  * Versão 36: Turmas x Disciplinas ganhou "Gerar plano de aula" (gerar_plano_aula) e Estrutura
  * Acadêmica ganhou Plano de Aula (acessar/ver/excluir_plano_aula), novas: concedidas por padrão.
+ * Versão 37: Turmas x Disciplinas ganhou a aba Professores (professores_turma_disciplina, nova:
+ * concedida por padrão).
+ * Versão 38: Período letivo ganhou a aba Etapas (etapas_periodo_letivo, nova: concedida por padrão).
+ * Horários de Aula (acessar/adicionar/ver/editar/excluir_horario_aula) foi removida: as chaves
+ * que ficaram nas configurações salvas são ignoradas.
  */
 const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["cadastrosGerais", "acessar_categoria_ativo"], para: ["patrimonio", "acessar_categoria"] },

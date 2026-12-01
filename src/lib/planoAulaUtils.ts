@@ -1,5 +1,5 @@
 import type { PlanoAula } from "@/types/planoAula";
-import { formatHorarioAulaCellValue } from "@/lib/horarioAulaUtils";
+import { formatDiaSemanaCellValue } from "@/lib/diaSemanaUtils";
 
 export interface ColDef {
   key: keyof PlanoAula;
@@ -25,10 +25,12 @@ export const PLANO_AULA_COLUMNS: ColDef[] = [
 export const PLANO_AULA_FIELD_INFOS = {
   nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "plano_aula" },
   nr_seq_turma_disciplina: { type: "int64", field: "nr_seq_turma_disciplina", collection: "plano_aula" },
-  nr_seq_horario_aula: { type: "int64", field: "nr_seq_horario_aula", collection: "plano_aula" },
   nr_seq_horario: { type: "int64", field: "nr_seq_horario", collection: "plano_aula" },
   ie_dia_semana: { type: "string", field: "ie_dia_semana", collection: "plano_aula" },
   dt_aula: { type: "date", field: "dt_aula", collection: "plano_aula" },
+  ie_feriado_municipal: { type: "string", field: "ie_feriado_municipal", collection: "plano_aula" },
+  ie_feriado_estadual: { type: "string", field: "ie_feriado_estadual", collection: "plano_aula" },
+  ie_feriado_nacional: { type: "string", field: "ie_feriado_nacional", collection: "plano_aula" },
   // Horário inicial e final vêm do horário vinculado (somente exibição).
   hr_inicial: { type: "time", field: "hr_inicial", collection: "horario" },
   hr_final: { type: "time", field: "hr_final", collection: "horario" },
@@ -51,5 +53,6 @@ export function numeroDaData(valor: unknown): number {
 /** Célula sem as referências: Dia da semana pelo rótulo; a data da aula como veio (DD/MM/AAAA). */
 export function formatPlanoAulaCellValue(key: string, value: unknown): string {
   if (key === "dt_aula") return String(value ?? "");
-  return formatHorarioAulaCellValue(key, value);
+  if (key === "ie_feriado_municipal" || key === "ie_feriado_estadual" || key === "ie_feriado_nacional") return value === "S" ? "Sim" : value === "N" ? "Não" : "";
+  return formatDiaSemanaCellValue(key, value);
 }

@@ -73,6 +73,14 @@ interface LookupModalProps<T extends { nr_sequencia: number }> extends ConfigLoo
     /** Recebe os registros marcados ao Salvar (os desmarcados ficam de fora). */
     onConfirmar: (registros: T[]) => void;
     salvando?: boolean;
+    /**
+     * Botão de confirmar como próxima etapa (ex.: "Avançar" no Gerar plano de aula): o rótulo
+     * troca o "Salvar" e o botão fica liberado sempre que há algo marcado (não só com mudança).
+     */
+    rotuloConfirmar?: string;
+    /** Registros que não podem ser marcados (aparecem como inativos). */
+    bloqueados?: ReadonlySet<number>;
+    motivoBloqueio?: string;
   };
   /** Ação por linha: coluna com um ícone, fixa ao lado da coluna de seleção (ver LookupTabela). */
   acao?: {
@@ -240,9 +248,14 @@ export default function LookupModal<T extends { nr_sequencia: number }>({
                   }),
                   alternarTodos: (marcar) => setMarcados((atual) => {
                     const novo = new Set(atual);
-                    for (const l of resultado) { if (marcar) novo.add(l.nr_sequencia); else novo.delete(l.nr_sequencia); }
+                    for (const l of resultado) {
+                      if (multipla?.bloqueados?.has(l.nr_sequencia)) continue;
+                      if (marcar) novo.add(l.nr_sequencia); else novo.delete(l.nr_sequencia);
+                    }
                     return novo;
                   }),
+                  bloqueados: multipla.bloqueados,
+                  motivoBloqueio: multipla.motivoBloqueio,
                 } : undefined}
                 acao={acao ? {
                   rotulo: (l) => { const r = porSequencia.get(l.nr_sequencia); return r ? acao.rotulo(r) : ""; },
@@ -257,12 +270,12 @@ export default function LookupModal<T extends { nr_sequencia: number }>({
                 <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-black transition rounded-[3px] border-b button-cancel cursor-pointer min-w-[96px] justify-center" style={{ backgroundColor: "#bdbdbd", borderBottomColor: "#000" }}>Cancelar</button>
                 <button
                   type="button"
-                  disabled={!alterado || multipla.salvando}
-                  onClick={() => multipla.onConfirmar(registros.filter((r) => marcados.has(r.nr_sequencia)))}
+                  disabled={(multipla.rotuloConfirmar ? marcados.size === 0 : !alterado) || multipla.salvando}
+                  onClick={() => multipla.onConfirmar(registros.filter((r) => marcados.has(r.nr_sequencia) && !multipla.bloqueados?.has(r.nr_sequencia)))}
                   className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center disabled:cursor-default disabled:opacity-60"
                   style={{ backgroundColor: "#003056", borderBottomColor: "#000" }}
                 >
-                  Salvar
+                  {multipla.rotuloConfirmar ?? "Salvar"}
                 </button>
               </div>
             )}

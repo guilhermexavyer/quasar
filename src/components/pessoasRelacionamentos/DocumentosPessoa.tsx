@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/pessoaFisicaUtils";
 import { elementoVisivel } from "@/lib/visibilidade";
 import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 import { manterNaTela } from "@/lib/posicaoNaTela";
+import { setasDoDetalhe, type SetasDetalhe } from "@/lib/setasDetalhe";
 import {
   PARAMETRO_TIPOS_ARQUIVO_DOCUMENTO, COLECAO_DOCUMENTO, TAMANHO_MAXIMO_DOCUMENTO, extensaoDocumentoPermitida, nomeDoDocumento, urlDeVisualizacaoDoDocumento, urlDoDocumento,
   type TipoDocumento,
@@ -44,6 +45,8 @@ export interface BarraDocumentos {
   acoes: ReactNode;
   /** Formulário aberto: a tela esconde as abas. */
   emFormulario: boolean;
+  /** Com o formulário aberto, as setas navegam entre os documentos (sem ele, a tela usa as do registro pai). */
+  setas?: SetasDetalhe;
 }
 
 interface DocumentosPessoaProps {
@@ -280,8 +283,10 @@ export default function DocumentosPessoa({
     }
   }
 
+  const semPai = { anterior: () => {}, proxima: () => {}, temAnterior: false, temProxima: false };
   const barraSuperior = barra({
     emFormulario: !!form,
+    setas: form ? setasDoDetalhe({ ordenados, emFormulario: true, abertoId: form.id, abrir, pai: semPai }) : undefined,
     navegacao: form
       ? [{ chave: "documento", texto: aberto ? `Documento: ${aberto.nr_sequencia ?? ""} ${aberto.ds_documento ?? ""}` : "Documento", onClick: fechar }]
       : [],

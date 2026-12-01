@@ -26,7 +26,7 @@ export const TABELAS_REGISTRO_UNICO = new Set([
   "copia_param_tipos_arquivo", "aluno_param_tipos_arquivo", "colaborador_param_tipos_arquivo", "copia_param_cor_aguardando", "copia_param_cor_cancelado",
   "copia_param_cor_entregue", "copia_param_cor_impresso", "copia_param_data_recebimento_automatica",
   "copia_param_formato_papel_padrao", "copia_param_tipo_papel_padrao",
-  "periodo_letivo_param_feriado_encerrado", "turma_param_periodo_letivo_encerrado", "turma_disciplina_param_periodo_encerrado",
+  "periodo_letivo_param_feriado_encerrado", "turma_param_periodo_letivo_encerrado", "turma_disciplina_param_periodo_encerrado", "turma_disciplina_param_conflito_horario",
   "copia_param_periodo_letivo_encerrado",
 ]);
 
@@ -34,8 +34,8 @@ export const TABELAS_REGISTRO_UNICO = new Set([
 export const TABELAS_DADOS = new Set([
   "sexo", "estado_civil", "cor_raca", "profissao", "orgao_emissor", "logradouro",
   "grau_parentesco", "cargo", "vinculo_contratual", "localizacao", "marca",
-  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "disciplina", "horario", "horario_aula", "plano_aula", "turma", "turma_disciplina",
-  "pessoa_fisica", "pessoa_fisica_residencial", "pessoa_fisica_comercial", "pessoa_fisica_saude", "pessoa_juridica", "aluno", "aluno_responsavel", "aluno_documento", "colaborador", "colaborador_documento", "fornecedor", "prestador_servico", "equipe", "equipe_membro", "periodo_letivo", "periodo_letivo_feriado",
+  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "disciplina", "horario", "plano_aula", "turma", "turma_disciplina",
+  "pessoa_fisica", "pessoa_fisica_residencial", "pessoa_fisica_comercial", "pessoa_fisica_saude", "pessoa_juridica", "aluno", "aluno_responsavel", "aluno_documento", "colaborador", "colaborador_documento", "fornecedor", "prestador_servico", "equipe", "equipe_membro", "periodo_letivo", "periodo_letivo_feriado", "periodo_letivo_etapa", "turma_disciplina_professor",
   "ativo", "ativo_responsavel", "manutencao",
   "copia",
   "perfil", "usuario", "imagem",

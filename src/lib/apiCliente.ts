@@ -62,6 +62,10 @@ const rota = (colecao: string, id?: string) =>
 
 /** Perfil em uso pelo usuário (fica registrado em Administração do Sistema > Exclusões). */
 let perfilEmUso: number | undefined;
+/** Perfil em uso (para rotas próprias que gravam em Exclusões). */
+export function obterPerfilEmUso(): number | undefined {
+  return perfilEmUso;
+}
 export function definirPerfilEmUso(nrSequencia: number | undefined) {
   perfilEmUso = nrSequencia;
 }

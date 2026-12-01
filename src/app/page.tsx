@@ -147,6 +147,7 @@ import {
   COLECAO_PARAM_TURMA_PERIODO_ENCERRADO,
   COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO,
   COLECAO_PARAM_COPIA_PERIODO_ENCERRADO,
+  COLECAO_PARAM_CONFLITO_HORARIO_PLANO_AULA,
   COLECAO_PARAM_MATRICULA_ALUNO,
   COLECAO_PARAM_MATRICULA_COLABORADOR,
   COLECAO_PARAM_TIPOS_ARQUIVO_COPIA,
@@ -211,6 +212,10 @@ import ColaboradorViewModal from "@/components/estruturaAcademica/ColaboradorVie
 import PeriodoLetivoListView from "@/components/estruturaAcademica/PeriodoLetivoListView";
 import PeriodoLetivoFormView, { type PeriodoLetivoFormData } from "@/components/estruturaAcademica/PeriodoLetivoFormView";
 import PeriodoLetivoFeriadosView from "@/components/estruturaAcademica/PeriodoLetivoFeriadosView";
+import PeriodoLetivoEtapasView, { type PeriodoLetivoDetalheAba } from "@/components/estruturaAcademica/PeriodoLetivoEtapasView";
+import { excluirEtapasDoPeriodo, obterEtapasDoPeriodo } from "@/services/periodoLetivoEtapaService";
+import { dataDaEtapa, rotuloEtapa } from "@/lib/periodoLetivoEtapaUtils";
+import type { PeriodoLetivoEtapa } from "@/types/periodoLetivoEtapa";
 import RelacionamentoView from "@/components/pessoasRelacionamentos/RelacionamentoView";
 import EquipeView, { type OpcaoMembro } from "@/components/pessoasRelacionamentos/EquipeView";
 import { observarEquipes, observarRelacionamentos } from "@/services/relacionamentoService";
@@ -363,15 +368,15 @@ import type { Disciplina } from "@/types/disciplina";
 import { HORARIO_COLUMNS, HORARIO_FIELD_INFOS, horarioValido } from "@/lib/horarioUtils";
 import { atualizarHorario, criarHorario, excluirHorario, obterHorarios } from "@/services/horarioService";
 import type { Horario } from "@/types/horario";
-import { HORARIO_AULA_COLUMNS, HORARIO_AULA_COLUNAS_REFERENCIA, HORARIO_AULA_FIELD_INFOS, DIAS_SEMANA_OPCOES, formatHorarioAulaCellValue, ordemDiaSemana, rotuloDiaSemana } from "@/lib/horarioAulaUtils";
-import { atualizarHorarioAula, criarHorarioAula, excluirHorarioAula, obterHorariosAula } from "@/services/horarioAulaService";
-import type { HorarioAula } from "@/types/horarioAula";
+import { DIAS_SEMANA_OPCOES, formatDiaSemanaCellValue, ordemDiaSemana, rotuloDiaSemana } from "@/lib/diaSemanaUtils";
+import { horariosSeSobrepoem } from "@/lib/planoAulaGeracao";
 import { PLANO_AULA_COLUMNS, PLANO_AULA_COLUNAS_REFERENCIA, PLANO_AULA_FIELD_INFOS, formatPlanoAulaCellValue, numeroDaData } from "@/lib/planoAulaUtils";
 import { excluirPlanoAula, gerarPlanosAula, obterPlanosAula } from "@/services/planoAulaService";
 import type { PlanoAula } from "@/types/planoAula";
 import PlanoAulaCamposForm from "@/components/estruturaAcademica/PlanoAulaCamposForm";
 import TurmaDisciplinaPlanosAulaView from "@/components/estruturaAcademica/TurmaDisciplinaPlanosAulaView";
-import HorarioAulaCamposForm, { HORARIO_AULA_CAMPOS_VAZIOS, type HorarioAulaCamposValores } from "@/components/estruturaAcademica/HorarioAulaCamposForm";
+import TurmaDisciplinaProfessoresView, { type TurmaDisciplinaDetalheAba } from "@/components/estruturaAcademica/TurmaDisciplinaProfessoresView";
+import { rotuloTipoProfessor } from "@/lib/turmaDisciplinaProfessorUtils";
 import HorarioCamposForm, { HORARIO_CAMPOS_VAZIOS, type HorarioCamposValores } from "@/components/estruturaAcademica/HorarioCamposForm";
 import { TURMA_COLUMNS, TURMA_COLUNAS_REFERENCIA, TURMA_FIELD_INFOS } from "@/lib/turmaUtils";
 import { atualizarTurma, criarTurma, excluirTurma, obterTurmas } from "@/services/turmaService";
@@ -457,7 +462,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.104.0";
+const SYSTEM_VERSION = "0.105.0";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -478,7 +483,7 @@ function getActivePerfilKey(userId?: string | null): string {
 type ViewType = "list" | "form";
 /** Lista do registro cujo formulário é reaberto após o Ctrl+Shift+S. */
 type ListaReabrir =
-  | "imagens" | "relatorios" | "categoriasAtivos" | "cursos" | "disciplinas" | "horarios" | "horariosAula" | "turmas" | "turmasDisciplinas" | "copias"
+  | "imagens" | "relatorios" | "categoriasAtivos" | "cursos" | "disciplinas" | "horarios" | "turmas" | "turmasDisciplinas" | "copias"
   | "pessoasFisicas" | "alunos" | "colaboradores" | "periodosLetivos" | "ativos" | "pessoasJuridicas" | "usuarios" | "perfis"
   | "cgItems" | "manutencoes";
 type SectionType = "pessoaFisica" | "administracaoSistema" | "cadastrosGerais" | "estruturaAcademica" | "patrimonio" | "relatorio" | "logs" | "controleCopias";
@@ -637,8 +642,8 @@ const TURMA_DISCIPLINA_CAMPOS_VAZIOS: TurmaDisciplinaCamposForm = { nr_seq_turma
 
 /** Filtro de Turmas x Disciplinas (Período letivo vem da turma). */
 const TURMA_DISCIPLINA_FILTRO_VAZIO = { nr_seq_turma: '', nr_seq_disciplina: '', nr_seq_periodo_letivo: '' };
-/** Filtro extra de Horários de Aula: Turma x Disciplina, Dia da semana e Horário. */
-const HORARIO_AULA_FILTRO_VAZIO = { nr_seq_turma_disciplina: '', ie_dia_semana: '', nr_seq_horario: '' };
+/** Filtro extra de Horários: Dia da semana. */
+const HORARIO_FILTRO_VAZIO = { ie_dia_semana: '' };
 /** Filtro extra de Plano de Aula: Turma x Disciplina, Dia da semana, Horário e período da data da aula. */
 const PLANO_AULA_FILTRO_VAZIO = { nr_seq_turma_disciplina: '', ie_dia_semana: '', nr_seq_horario: '', dt_aula_inicio: '', dt_aula_fim: '' };
 
@@ -670,8 +675,7 @@ const EA_SELECT_OPTIONS = [
   { value: 'disciplinas', label: '4. Disciplinas' },
   { value: 'turmasDisciplinas', label: '5. Turmas x Disciplinas' },
   { value: 'horarios', label: '6. Horários' },
-  { value: 'horariosAula', label: '7. Horários de Aula' },
-  { value: 'planosAula', label: '8. Plano de Aula' },
+  { value: 'planosAula', label: '7. Plano de Aula' },
 ];
 
 /* Opções do dropdown da função Patrimônio */
@@ -1193,7 +1197,7 @@ export default function Home() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
-  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'campo' | 'disciplina' | 'horario' | 'horario_aula' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento' | 'permissao'>('pessoa_fisica');
+  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'periodo_letivo_etapa' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'campo' | 'disciplina' | 'horario' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'turma_disciplina_professor' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento' | 'permissao'>('pessoa_fisica');
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedAuditIndex, setSelectedAuditIndex] = useState<number | null>(null);
   /** Tipos das colunas do banco (Detalhe da auditoria: datas sem hora exibidas como DD/MM/AAAA). */
@@ -1400,26 +1404,9 @@ export default function Home() {
   const [horarioFilterModalOpen, setHorarioFilterModalOpen] = useState(false);
   const [horarioFilterForm, setHorarioFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
   const [appliedHorarioFilterForm, setAppliedHorarioFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+  const [horarioFiltroExtra, setHorarioFiltroExtra] = useState(HORARIO_FILTRO_VAZIO);
+  const [horarioFiltroExtraAplicado, setHorarioFiltroExtraAplicado] = useState(HORARIO_FILTRO_VAZIO);
 
-  /* Estrutura Acadêmica > Horários de Aula (coleção horario_aula): mesmos componentes genéricos da Categoria. */
-  const [horariosAula, setHorariosAula] = useState<HorarioAula[]>([]);
-  const [horarioAulaForm, setHorarioAulaForm] = useState<CadastroGeralFormData>(emptyCgForm);
-  /** Turma x Disciplina, Dia da semana e Horário (como texto do formulário). */
-  const [horarioAulaExtra, setHorarioAulaExtra] = useState<HorarioAulaCamposValores>(HORARIO_AULA_CAMPOS_VAZIOS);
-  const [horarioAulaEditingId, setHorarioAulaEditingId] = useState<string | null>(null);
-  const [horarioAulaSubmitting, setHorarioAulaSubmitting] = useState(false);
-  const [horarioAulaAuditInfo, setHorarioAulaAuditInfo] = useState({ createdAt: '', updatedAt: '', createdBy: '', updatedBy: '' });
-  const auditHorarioAulaIdRef = useRef<string | null>(null);
-  const [horarioAulaCampoErros, setHorarioAulaCampoErros] = useState<string[]>([]);
-  const [horarioAulaSortColumn, setHorarioAulaSortColumn] = useOrdenacaoPersistida<number | null>("horario_aula.coluna", null, "estruturaAcademica");
-  const [horarioAulaSortAsc, setHorarioAulaSortAsc] = useOrdenacaoPersistida<boolean | null>("horario_aula.asc", null, "estruturaAcademica");
-  const [horarioAulaFilterModalOpen, setHorarioAulaFilterModalOpen] = useState(false);
-  const [horarioAulaFilterForm, setHorarioAulaFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
-  const [appliedHorarioAulaFilterForm, setAppliedHorarioAulaFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
-  const [horarioAulaFiltroExtra, setHorarioAulaFiltroExtra] = useState(HORARIO_AULA_FILTRO_VAZIO);
-  const [horarioAulaFiltroExtraAplicado, setHorarioAulaFiltroExtraAplicado] = useState(HORARIO_AULA_FILTRO_VAZIO);
-  /** Lookup aberto no formulário de Horários de Aula (Turma x Disciplina ou Horário). */
-  const [horarioAulaLookupCampo, setHorarioAulaLookupCampo] = useState<'nr_seq_turma_disciplina' | 'nr_seq_horario' | null>(null);
 
   /* Estrutura Acadêmica > Plano de Aula (coleção plano_aula): só lista, "Ver" e exclusão (gerado em Turmas x Disciplinas). */
   const [planosAula, setPlanosAula] = useState<PlanoAula[]>([]);
@@ -1439,9 +1426,24 @@ export default function Home() {
   const [turmasDisciplinasSelecionadas, setTurmasDisciplinasSelecionadas] = useState<string[]>([]);
   /** Modal "Gerar plano de aula": as Turmas x Disciplinas alvo (null = fechado). */
   const [gerarPlanoAulaAlvos, setGerarPlanoAulaAlvos] = useState<TurmaDisciplina[] | null>(null);
-  /** Tipos de feriado (E, M, N) marcados no modal: os dias desses feriados ficam sem plano de aula. */
-  const [gerarPlanoAulaTiposFeriado, setGerarPlanoAulaTiposFeriado] = useState<string[]>(['M', 'E', 'N']);
+  /** Tipos de feriado (M, E, N) marcados em "Gerar plano em feriado ...": os dias desses feriados têm plano (padrão: nenhum). */
+  const [gerarPlanoAulaTiposFeriado, setGerarPlanoAulaTiposFeriado] = useState<string[]>([]);
+  /** Erro da geração (ex.: plano com registros dependentes), mostrado num modal. */
+  const [gerarPlanoAulaErroModal, setGerarPlanoAulaErroModal] = useState<string | null>(null);
   const [gerarPlanoAulaSaving, setGerarPlanoAulaSaving] = useState(false);
+  /** Etapa do modal: 1) escolha dos horários (lookup); 2) período e feriados. */
+  const [gerarPlanoAulaEtapa, setGerarPlanoAulaEtapa] = useState<'horarios' | 'periodo'>('horarios');
+  /** Horários escolhidos na primeira etapa (sequências). */
+  const [gerarPlanoAulaHorarios, setGerarPlanoAulaHorarios] = useState<number[]>([]);
+  /** Período da geração (DD/MM/AAAA). */
+  const [gerarPlanoAulaPeriodo, setGerarPlanoAulaPeriodo] = useState({ dt_inicial: '', dt_final: '' });
+  const [gerarPlanoAulaErros, setGerarPlanoAulaErros] = useState<string[]>([]);
+  /** Período letivo das Turmas x Disciplinas do modal (só quando todas são do mesmo). */
+  const [gerarPlanoAulaPeriodoLetivo, setGerarPlanoAulaPeriodoLetivo] = useState<PeriodoLetivo | null>(null);
+  /** Etapas desse período letivo (opções do Predefinir). */
+  const [gerarPlanoAulaEtapas, setGerarPlanoAulaEtapas] = useState<PeriodoLetivoEtapa[]>([]);
+  /** Predefinir da Data inicial e da Data final: '' (---), 'periodo' ou 'etapa:<sequência>'. */
+  const [gerarPlanoAulaPredefinir, setGerarPlanoAulaPredefinir] = useState({ inicial: '', final: '' });
 
   /* Estrutura Acadêmica > Turmas (coleção turma): mesmos componentes genéricos da Categoria. */
   const [turmas, setTurmas] = useState<Turma[]>([]);
@@ -2454,7 +2456,7 @@ export default function Home() {
   // ao usuário logado conforme as permissões do perfil ativo.
   const allowedAlunoSubmodulos = useMemo(() => {
     // Administrador sem perfis vinculados: acesso total.
-    if (isAdminSemConfig) return ['periodoLetivo', 'cursos', 'turmas', 'disciplinas', 'turmasDisciplinas', 'horarios', 'horariosAula', 'planosAula'];
+    if (isAdminSemConfig) return ['periodoLetivo', 'cursos', 'turmas', 'disciplinas', 'turmasDisciplinas', 'horarios', 'planosAula'];
     return eaSubmodulosPermitidos(permissoesAtivas);
   }, [isAdminSemConfig, permissoesAtivas]);
 
@@ -2494,6 +2496,7 @@ export default function Home() {
       encerrarPeriodoLetivo: permitida('encerrar_periodo_letivo'),
       reativarPeriodoLetivo: permitida('reativar_periodo_letivo'),
       feriadosPeriodoLetivo: permitida('feriados_periodo_letivo'),
+      etapasPeriodoLetivo: permitida('etapas_periodo_letivo'),
       excluirPeriodoLetivo: permitida('excluir_periodo_letivo'),
       adicionarCurso: permitida('adicionar_curso'),
       verCurso: permitida('ver_curso'),
@@ -2515,11 +2518,8 @@ export default function Home() {
       verHorario: permitida('ver_horario'),
       editarHorario: permitida('editar_horario'),
       excluirHorario: permitida('excluir_horario'),
-      adicionarHorarioAula: permitida('adicionar_horario_aula'),
-      verHorarioAula: permitida('ver_horario_aula'),
-      editarHorarioAula: permitida('editar_horario_aula'),
-      excluirHorarioAula: permitida('excluir_horario_aula'),
       gerarPlanoAula: permitida('gerar_plano_aula'),
+      professoresTurmaDisciplina: permitida('professores_turma_disciplina'),
       verPlanoAula: permitida('ver_plano_aula'),
       excluirPlanoAula: permitida('excluir_plano_aula'),
     };
@@ -3039,6 +3039,8 @@ export default function Home() {
 
   // Parâmetros "Permitir ... período letivo encerrado" (Feriados, Turmas, Turmas x Disciplinas e Cópias; Sim = 'S').
   const [permitePeriodoEncerrado, setPermitePeriodoEncerrado] = useState({ feriado: false, turma: false, turmaDisciplina: false, copia: false });
+  /** Parâmetro "Permitir gerar plano de aula em horário já ocupado na turma" (Sim = 'S'; --- ou Não = não permite). */
+  const [permiteConflitoHorarioPlanoAula, setPermiteConflitoHorarioPlanoAula] = useState(false);
   const loadPermitePeriodoEncerrado = useCallback(async () => {
     try {
       const [feriado, turma, turmaDisciplina, copia] = await Promise.all([
@@ -3047,6 +3049,8 @@ export default function Home() {
         obterParametro(COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO),
         obterParametro(COLECAO_PARAM_COPIA_PERIODO_ENCERRADO),
       ]);
+      const conflito = await obterParametro(COLECAO_PARAM_CONFLITO_HORARIO_PLANO_AULA);
+      setPermiteConflitoHorarioPlanoAula(conflito?.ie_regra === 'S');
       setPermitePeriodoEncerrado({ feriado: feriado?.ie_regra === 'S', turma: turma?.ie_regra === 'S', turmaDisciplina: turmaDisciplina?.ie_regra === 'S', copia: copia?.ie_regra === 'S' });
     } catch {
       // mantém o valor atual em caso de falha
@@ -3393,7 +3397,7 @@ export default function Home() {
     if ([COLECAO_PARAM_COR_MANUTENCAO_ANDAMENTO, COLECAO_PARAM_COR_MANUTENCAO_CONCLUIDA, COLECAO_PARAM_COR_MANUTENCAO_CANCELADA].includes(colecao)) loadCoresStatusManutencao();
     if (colecao === COLECAO_PARAM_COR_PERIODO_LETIVO_ANDAMENTO || colecao === COLECAO_PARAM_COR_PERIODO_LETIVO_ENCERRADO) loadCoresStatusPeriodoLetivo();
     if (colecao === COLECAO_PARAM_ENCERRAMENTO_AUTOMATICO_PERIODO_LETIVO) loadEncerramentoAutomaticoPeriodoLetivo();
-    if (colecao === COLECAO_PARAM_FERIADO_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_TURMA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_COPIA_PERIODO_ENCERRADO) loadPermitePeriodoEncerrado();
+    if (colecao === COLECAO_PARAM_FERIADO_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_TURMA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_COPIA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_CONFLITO_HORARIO_PLANO_AULA) loadPermitePeriodoEncerrado();
     if (colecao === COLECAO_PARAM_TIPOS_ARQUIVO_COPIA) loadExtensoesCopia();
     if ([COLECAO_PARAM_COR_COPIA_AGUARDANDO, COLECAO_PARAM_COR_COPIA_CANCELADO, COLECAO_PARAM_COR_COPIA_ENTREGUE, COLECAO_PARAM_COR_COPIA_IMPRESSO].includes(colecao)) loadCoresStatusCopia();
     if (colecao === COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA) loadRecebimentoAutomaticoCopia();
@@ -3415,17 +3419,6 @@ export default function Home() {
     setLoading(true);
     try {
       setHorarios(await obterHorarios());
-    } catch {
-      setMessage("Erro ao carregar registros.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const loadHorariosAula = useCallback(async () => {
-    setLoading(true);
-    try {
-      setHorariosAula(await obterHorariosAula());
     } catch {
       setMessage("Erro ao carregar registros.");
     } finally {
@@ -3613,7 +3606,6 @@ export default function Home() {
     loadCursos();
     loadDisciplinas();
     loadHorarios();
-    loadHorariosAula();
     loadPlanosAula();
     loadTurmas();
     loadTurmasDisciplinas();
@@ -3639,7 +3631,7 @@ export default function Home() {
     loadPermitePeriodoEncerrado();
     loadCoresStatusAtivo();
     loadCoresStatusManutencao();
-  }, [isAuthenticated, loadPessoasFisicas, loadUsuarios, loadPerfis, loadSexos, loadEstadoCivis, loadCoresRacas, loadProfissoes, loadOrgaosEmissores, loadLogradouros, loadGrausParentesco, loadCargos, loadVinculosContratuais, loadLocalizacoes, loadMarcas, loadCategoriasAtivos, loadCursos, loadDisciplinas, loadHorarios, loadHorariosAula, loadPlanosAula, loadTurmas, loadTurmasDisciplinas, loadModalidadesEnsino, loadFormatosPapel, loadTiposPapel, loadCopias, loadExtensoesCopia, loadCoresStatusCopia, loadRecebimentoAutomaticoCopia, loadPapelPadraoCopia, loadSistemasOperacionais, loadCombustiveis, loadAtivos, loadManutencoes, loadPessoasJuridicas, loadAlunos, loadColaboradores, loadPeriodosLetivos, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadCoresStatusAtivo, loadCoresStatusManutencao]);
+  }, [isAuthenticated, loadPessoasFisicas, loadUsuarios, loadPerfis, loadSexos, loadEstadoCivis, loadCoresRacas, loadProfissoes, loadOrgaosEmissores, loadLogradouros, loadGrausParentesco, loadCargos, loadVinculosContratuais, loadLocalizacoes, loadMarcas, loadCategoriasAtivos, loadCursos, loadDisciplinas, loadHorarios, loadPlanosAula, loadTurmas, loadTurmasDisciplinas, loadModalidadesEnsino, loadFormatosPapel, loadTiposPapel, loadCopias, loadExtensoesCopia, loadCoresStatusCopia, loadRecebimentoAutomaticoCopia, loadPapelPadraoCopia, loadSistemasOperacionais, loadCombustiveis, loadAtivos, loadManutencoes, loadPessoasJuridicas, loadAlunos, loadColaboradores, loadPeriodosLetivos, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadCoresStatusAtivo, loadCoresStatusManutencao]);
 
   // Período letivo em tempo real: a lista acompanha qualquer alteração no banco
   // (ex.: encerramento automático feito por este ou por outro usuário).
@@ -3915,7 +3907,7 @@ export default function Home() {
           setPjManageSelection(session.pjManageSelection);
           setPjInteracted(true);
         }
-        if (typeof session.alunoManageSelection === "string" && (session.alunoManageSelection === 'periodoLetivo' || session.alunoManageSelection === 'cursos' || session.alunoManageSelection === 'disciplinas' || session.alunoManageSelection === 'turmas' || session.alunoManageSelection === 'turmasDisciplinas' || session.alunoManageSelection === 'horarios' || session.alunoManageSelection === 'horariosAula' || session.alunoManageSelection === 'planosAula')) {
+        if (typeof session.alunoManageSelection === "string" && (session.alunoManageSelection === 'periodoLetivo' || session.alunoManageSelection === 'cursos' || session.alunoManageSelection === 'disciplinas' || session.alunoManageSelection === 'turmas' || session.alunoManageSelection === 'turmasDisciplinas' || session.alunoManageSelection === 'horarios' || session.alunoManageSelection === 'planosAula')) {
           setAlunoManageSelection(session.alunoManageSelection);
           setAlunoInteracted(true);
         }
@@ -4485,7 +4477,6 @@ export default function Home() {
         return permissoesEA.verTurmaDisciplina;
       }
       if (alunoManageSelection === 'horarios') return permissoesEA.verHorario;
-      if (alunoManageSelection === 'horariosAula') return permissoesEA.verHorarioAula;
       if (alunoManageSelection === 'planosAula') return permissoesEA.verPlanoAula;
       return true;
     }
@@ -4535,7 +4526,6 @@ export default function Home() {
         return permissoesEA.excluirTurmaDisciplina;
       }
       if (alunoManageSelection === 'horarios') return permissoesEA.excluirHorario;
-      if (alunoManageSelection === 'horariosAula') return permissoesEA.excluirHorarioAula;
       if (alunoManageSelection === 'planosAula') return permissoesEA.excluirPlanoAula;
       return true;
     }
@@ -4681,11 +4671,6 @@ export default function Home() {
     setHorarioExtra(HORARIO_CAMPOS_VAZIOS);
     setHorarioEditingId(null);
     setHorarioFilterModalOpen(false);
-    setHorarioAulaForm(emptyCgForm);
-    setHorarioAulaExtra(HORARIO_AULA_CAMPOS_VAZIOS);
-    setHorarioAulaEditingId(null);
-    setHorarioAulaFilterModalOpen(false);
-    setHorarioAulaLookupCampo(null);
     setPlanoAulaEditingId(null);
     setPlanoAulaFilterModalOpen(false);
     setTurmasDisciplinasSelecionadas([]);
@@ -5285,7 +5270,6 @@ export default function Home() {
       case 'cursos': abrir(cursos, openCursoEditForm); break;
       case 'disciplinas': abrir(disciplinas as unknown as { id?: string }[], (r) => openDisciplinaEditForm(r as unknown as Disciplina)); break;
       case 'horarios': abrir(horarios as unknown as { id?: string }[], (r) => openHorarioEditForm(r as unknown as Horario)); break;
-      case 'horariosAula': abrir(horariosAula as unknown as { id?: string }[], (r) => openHorarioAulaEditForm(r as unknown as HorarioAula)); break;
       case 'turmas': abrir(turmas as unknown as { id?: string }[], (r) => openTurmaEditForm(r as unknown as Turma)); break;
       case 'turmasDisciplinas': abrir(turmasDisciplinas as unknown as { id?: string }[], (r) => openTurmaDisciplinaEditForm(r as unknown as TurmaDisciplina)); break;
       case 'copias': abrir(copias as unknown as { id?: string }[], (r) => openCopiaEditForm(r as unknown as Copia)); break;
@@ -5460,8 +5444,7 @@ export default function Home() {
     restaurar(salvo('curso')?.form, setAppliedCursoFilterForm, setCursoFilterForm);
     restaurar(salvo('disciplina')?.form, setAppliedDisciplinaFilterForm, setDisciplinaFilterForm);
     restaurar(salvo('horario')?.form, setAppliedHorarioFilterForm, setHorarioFilterForm);
-    restaurar(salvo('horario_aula')?.form, setAppliedHorarioAulaFilterForm, setHorarioAulaFilterForm);
-    restaurar(salvo('horario_aula')?.extra, setHorarioAulaFiltroExtraAplicado, setHorarioAulaFiltroExtra);
+    restaurar(salvo('horario')?.extra, setHorarioFiltroExtraAplicado, setHorarioFiltroExtra);
     restaurar(salvo('plano_aula')?.form, setAppliedPlanoAulaFilterForm, setPlanoAulaFilterForm);
     restaurar(salvo('plano_aula')?.extra, setPlanoAulaFiltroExtraAplicado, setPlanoAulaFiltroExtra);
     restaurar(salvo('turma')?.form, setAppliedTurmaFilterForm, setTurmaFilterForm);
@@ -6391,9 +6374,19 @@ export default function Home() {
   const [periodoLetivoFeriadosId, setPeriodoLetivoFeriadosId] = useOrdenacaoPersistida<string | null>("detalhe.periodoLetivo", null, "estruturaAcademica");
   const periodoLetivoFeriados = periodoLetivoFeriadosId ? periodosLetivos.find((p) => p.id === periodoLetivoFeriadosId) ?? null : null;
   const periodoLetivoFeriadosIndex = periodoLetivoFeriadosId ? filteredSortedPeriodosLetivos.findIndex((p) => p.id === periodoLetivoFeriadosId) : -1;
+  // Aba aberta (Feriados ou Etapas); o duplo clique abre na primeira permitida.
+  const [periodoLetivoDetalheAba, setPeriodoLetivoDetalheAba] = useOrdenacaoPersistida<PeriodoLetivoDetalheAba>("detalhe.periodoLetivo.aba", 'feriados', "estruturaAcademica");
+  const abasPeriodoLetivoDetalhe = useMemo(() => [
+    ...(permissoesEA.feriadosPeriodoLetivo ? [{ valor: 'feriados' as const, rotulo: 'Feriados' }] : []),
+    ...(permissoesEA.etapasPeriodoLetivo ? [{ valor: 'etapas' as const, rotulo: 'Etapas' }] : []),
+  ], [permissoesEA.feriadosPeriodoLetivo, permissoesEA.etapasPeriodoLetivo]);
+  /** Aba exibida: a escolhida, se ainda permitida; senão, a primeira permitida. */
+  const periodoLetivoAbaAtiva: PeriodoLetivoDetalheAba | undefined =
+    abasPeriodoLetivoDetalhe.find((a) => a.valor === periodoLetivoDetalheAba)?.valor ?? abasPeriodoLetivoDetalhe[0]?.valor;
   function abrirFeriadosDoPeriodo(periodo: PeriodoLetivo) {
-    if (!permissoesEA.feriadosPeriodoLetivo || !periodo.id) return;
+    if (abasPeriodoLetivoDetalhe.length === 0 || !periodo.id) return;
     setMessage("");
+    setPeriodoLetivoDetalheAba(abasPeriodoLetivoDetalhe[0].valor);
     setPeriodoLetivoFeriadosId(periodo.id);
   }
   function navegarFeriadosDoPeriodo(direcao: -1 | 1) {
@@ -7440,8 +7433,9 @@ export default function Home() {
   }
 
   /* ── Estrutura Acadêmica > Horários ── */
-  /** Regra do filtro de Horários (Sequência, Descrição e Status). */
-  function passaFiltroHorario(h: Horario, filtro: typeof appliedHorarioFilterForm): boolean {
+  /** Regra do filtro de Horários (Sequência, Descrição, Dia da semana e Status). */
+  function passaFiltroHorario(h: Horario, filtro: typeof appliedHorarioFilterForm, extra: { ie_dia_semana?: string } = HORARIO_FILTRO_VAZIO): boolean {
+    if (extra.ie_dia_semana && String(h.ie_dia_semana ?? '') !== extra.ie_dia_semana) return false;
     if (filtro.nr_sequencia && String(h.nr_sequencia) !== filtro.nr_sequencia.trim()) return false;
     if (filtro.descricao && !String(h.ds_horario ?? '').toLowerCase().includes(filtro.descricao.toLowerCase())) return false;
     if (filtro.ie_status && filtro.ie_status.toUpperCase() !== 'T' && String(h.ie_status ?? 'A').toUpperCase() !== filtro.ie_status.toUpperCase()) return false;
@@ -7449,15 +7443,17 @@ export default function Home() {
   }
 
   const filteredSortedHorarios = useMemo(() => {
-    const lista = horarios.filter((h) => passaFiltroHorario(h, appliedHorarioFilterForm));
+    const lista = horarios.filter((h) => passaFiltroHorario(h, appliedHorarioFilterForm, horarioFiltroExtraAplicado));
     if (horarioSortColumn === null || horarioSortAsc === null) {
       // Ordem padrão: coluna # decrescente (mais recente primeiro).
       return lista.sort((a, b) => Number(b.nr_sequencia) - Number(a.nr_sequencia));
     }
     const key = HORARIO_COLUMNS[horarioSortColumn].key;
+    // Dia da semana na ordem da semana.
+    const valor = (h: Horario): unknown => (key === 'ie_dia_semana' ? ordemDiaSemana(h.ie_dia_semana) : h[key]);
     return lista.sort((a, b) => {
-      const valA = a[key];
-      const valB = b[key];
+      const valA = valor(a);
+      const valB = valor(b);
       if (typeof valA === 'number' && typeof valB === 'number') return horarioSortAsc ? valA - valB : valB - valA;
       const strA = String(valA ?? '').toLowerCase();
       const strB = String(valB ?? '').toLowerCase();
@@ -7465,7 +7461,7 @@ export default function Home() {
       if (strA > strB) return horarioSortAsc ? 1 : -1;
       return 0;
     });
-  }, [horarios, appliedHorarioFilterForm, horarioSortColumn, horarioSortAsc]);
+  }, [horarios, appliedHorarioFilterForm, horarioFiltroExtraAplicado, horarioSortColumn, horarioSortAsc]);
 
   const currentHorarioEditIndex = horarioEditingId ? filteredSortedHorarios.findIndex((h) => h.id === horarioEditingId) : -1;
   const hasPrevHorarioRecord = currentHorarioEditIndex > 0;
@@ -7520,6 +7516,7 @@ export default function Home() {
   function openHorarioEditForm(horario: Horario) {
     setHorarioForm({ ...emptyCgForm, descricao: horario.ds_horario ?? '' });
     setHorarioExtra({
+      ie_dia_semana: horario.ie_dia_semana ?? '',
       hr_inicial: horario.hr_inicial ?? '',
       hr_final: horario.hr_final ?? '',
       ie_status: horario.ie_status ?? 'A',
@@ -7574,17 +7571,21 @@ export default function Home() {
 
   function openHorarioFilterModal() {
     setHorarioFilterForm(appliedHorarioFilterForm);
+    setHorarioFiltroExtra(horarioFiltroExtraAplicado);
     setHorarioFilterModalOpen(true);
   }
 
   function clearHorarioFilter() {
     setHorarioFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
     setAppliedHorarioFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+    setHorarioFiltroExtra(HORARIO_FILTRO_VAZIO);
+    setHorarioFiltroExtraAplicado(HORARIO_FILTRO_VAZIO);
   }
 
   function handleHorarioFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAppliedHorarioFilterForm({ ...horarioFilterForm, ie_status: horarioFilterForm.ie_status || 'T' });
+    setHorarioFiltroExtraAplicado(horarioFiltroExtra);
     setHorarioFilterModalOpen(false);
   }
 
@@ -7594,6 +7595,7 @@ export default function Home() {
     setMessage("");
     const payload = {
       ds_horario: horarioForm.descricao,
+      ie_dia_semana: horarioExtra.ie_dia_semana || null,
       hr_inicial: horarioExtra.hr_inicial,
       hr_final: horarioExtra.hr_final,
       ie_status: horarioExtra.ie_status || 'A',
@@ -8199,7 +8201,7 @@ export default function Home() {
     if (view === 'form') goToTurmaDisciplinaList();
   }
 
-  /* ── Estrutura Acadêmica > Horários de Aula ── */
+  /* ── Estrutura Acadêmica > referências de Horários ── */
   /** Descrição de um registro de Horários (sem a faixa de horário). */
   function descricaoHorarioPorSeq(seq: number): string {
     const h = horarios.find((x) => x.nr_sequencia === seq);
@@ -8207,8 +8209,8 @@ export default function Home() {
     return h.ds_horario || `#${seq}`;
   }
 
-  /** Descrição de uma referência de Horários de Aula (Turma x Disciplina, Horário). */
-  function descricaoReferenciaHorarioAula(key: string, valor: unknown): string {
+  /** Descrição de uma referência do plano de aula (Turma x Disciplina, Horário). */
+  function descricaoReferenciaPlanoAula(key: string, valor: unknown): string {
     if (valor === null || valor === undefined || valor === '') return '';
     const seq = Number(valor);
     if (Number.isNaN(seq)) return '';
@@ -8217,275 +8219,7 @@ export default function Home() {
     return String(valor);
   }
 
-  /** Célula da lista: referências pela descrição, Dia da semana pelo rótulo; o resto como nos Cadastros Gerais. */
-  function formatHorarioAulaListaCellValue(key: string, value: unknown): string {
-    if ((HORARIO_AULA_COLUNAS_REFERENCIA as readonly string[]).includes(key)) return descricaoReferenciaHorarioAula(key, value);
-    return formatHorarioAulaCellValue(key, value);
-  }
-
-  /** Regra do filtro de Horários de Aula (Sequência, Turma x Disciplina, Dia da semana e Horário). */
-  function passaFiltroHorarioAula(h: HorarioAula, filtro: typeof appliedHorarioAulaFilterForm, extra: typeof horarioAulaFiltroExtraAplicado): boolean {
-    if (filtro.nr_sequencia && String(h.nr_sequencia) !== filtro.nr_sequencia.trim()) return false;
-    if (extra.nr_seq_turma_disciplina && String(h.nr_seq_turma_disciplina ?? '') !== extra.nr_seq_turma_disciplina) return false;
-    if (extra.ie_dia_semana && String(h.ie_dia_semana ?? '') !== extra.ie_dia_semana) return false;
-    if (extra.nr_seq_horario && String(h.nr_seq_horario ?? '') !== extra.nr_seq_horario) return false;
-    if (filtro.ie_status && filtro.ie_status.toUpperCase() !== 'T' && String(h.ie_status ?? 'A').toUpperCase() !== filtro.ie_status.toUpperCase()) return false;
-    return true;
-  }
-
-  const filteredSortedHorariosAula = useMemo(() => {
-    const lista = horariosAula.filter((h) => passaFiltroHorarioAula(h, appliedHorarioAulaFilterForm, horarioAulaFiltroExtraAplicado));
-    if (horarioAulaSortColumn === null || horarioAulaSortAsc === null) {
-      // Ordem padrão: coluna # decrescente (mais recente primeiro).
-      return lista.sort((a, b) => Number(b.nr_sequencia) - Number(a.nr_sequencia));
-    }
-    const key = HORARIO_AULA_COLUMNS[horarioAulaSortColumn].key;
-    // Dia da semana na ordem da semana; Horário pelo horário inicial; Turma x Disciplina pela descrição.
-    const valor = (h: HorarioAula): unknown => {
-      if (key === 'ie_dia_semana') return ordemDiaSemana(h.ie_dia_semana);
-      if (key === 'nr_seq_horario') return horarios.find((x) => x.nr_sequencia === h.nr_seq_horario)?.hr_inicial ?? '';
-      if (key === 'nr_seq_turma_disciplina') return descricaoReferenciaHorarioAula(key, h.nr_seq_turma_disciplina);
-      return h[key];
-    };
-    return lista.sort((a, b) => {
-      const valA = valor(a);
-      const valB = valor(b);
-      if (typeof valA === 'number' && typeof valB === 'number') return horarioAulaSortAsc ? valA - valB : valB - valA;
-      const strA = String(valA ?? '').toLowerCase();
-      const strB = String(valB ?? '').toLowerCase();
-      if (strA < strB) return horarioAulaSortAsc ? -1 : 1;
-      if (strA > strB) return horarioAulaSortAsc ? 1 : -1;
-      return 0;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horariosAula, appliedHorarioAulaFilterForm, horarioAulaFiltroExtraAplicado, horarioAulaSortColumn, horarioAulaSortAsc, horarios, turmasDisciplinas, turmas, disciplinas]);
-
-  const currentHorarioAulaEditIndex = horarioAulaEditingId ? filteredSortedHorariosAula.findIndex((h) => h.id === horarioAulaEditingId) : -1;
-  const hasPrevHorarioAulaRecord = currentHorarioAulaEditIndex > 0;
-  const hasNextHorarioAulaRecord = currentHorarioAulaEditIndex >= 0 && currentHorarioAulaEditIndex < filteredSortedHorariosAula.length - 1;
-
-  function handleHorarioAulaSortChange(logicalIndex: number) {
-    if (horarioAulaSortColumn === logicalIndex) {
-      if (horarioAulaSortAsc) {
-        setHorarioAulaSortAsc(false);
-      } else {
-        setHorarioAulaSortColumn(null);
-        setHorarioAulaSortAsc(null);
-      }
-    } else {
-      setHorarioAulaSortColumn(logicalIndex);
-      setHorarioAulaSortAsc(true);
-    }
-  }
-
-  // Botão "Adicionar": sem a permissão, mostra aviso.
-  function handleHorarioAulaNewForm() {
-    if (!permissoesEA.adicionarHorarioAula) {
-      setMessage("Você não tem permissão para adicionar.");
-      return;
-    }
-    setHorarioAulaForm(emptyCgForm);
-    setHorarioAulaExtra(HORARIO_AULA_CAMPOS_VAZIOS);
-    setHorarioAulaEditingId(null);
-    setHorarioAulaAuditInfo({ createdAt: '', updatedAt: '', createdBy: '', updatedBy: '' });
-    setMessage("");
-    setHorarioAulaCampoErros([]);
-    setView("form");
-    setActiveSection("estruturaAcademica");
-  }
-
-  async function carregarAutorAuditoriaHorarioAula(id: string) {
-    try {
-      const logs = await fetchAuditByDocumentId('horario_aula', id);
-      if (auditHorarioAulaIdRef.current !== id) return;
-      const createLog = logs.find((l) => String(l.acao ?? '').toLowerCase() === 'create');
-      const lastChangeLog = logs.find((l) => String(l.acao ?? '').toLowerCase() === 'update');
-      setHorarioAulaAuditInfo((prev) => ({
-        ...prev,
-        createdBy: createLog?.usuarioNome ?? prev.createdBy,
-        updatedBy: lastChangeLog?.usuarioNome ?? prev.updatedBy,
-      }));
-    } catch {
-      // mantém vazio em caso de falha
-    }
-  }
-
-  function openHorarioAulaEditForm(h: HorarioAula) {
-    setHorarioAulaForm(emptyCgForm);
-    setHorarioAulaExtra({
-      nr_seq_turma_disciplina: h.nr_seq_turma_disciplina != null ? String(h.nr_seq_turma_disciplina) : '',
-      ie_dia_semana: h.ie_dia_semana ?? '',
-      nr_seq_horario: h.nr_seq_horario != null ? String(h.nr_seq_horario) : '',
-      ie_status: h.ie_status ?? 'A',
-    });
-    setHorarioAulaEditingId(h.id ?? null);
-    setHorarioAulaAuditInfo({
-      createdAt: h.dt_criacao ?? '',
-      updatedAt: h.dt_alteracao ?? '',
-      createdBy: h.ds_usuario_criacao ?? '',
-      updatedBy: h.ds_usuario_alteracao ?? '',
-    });
-    auditHorarioAulaIdRef.current = h.id ?? null;
-    setMessage("");
-    setHorarioAulaCampoErros([]);
-    setView("form");
-    setActiveSection("estruturaAcademica");
-    if (h.id) carregarAutorAuditoriaHorarioAula(h.id);
-  }
-
-  function goToHorarioAulaList() {
-    setHorarioAulaForm(emptyCgForm);
-    setHorarioAulaExtra(HORARIO_AULA_CAMPOS_VAZIOS);
-    setHorarioAulaEditingId(null);
-    setMessage("");
-    setView("list");
-    setActiveSection("estruturaAcademica");
-  }
-
-  function goToPrevHorarioAulaRecord() {
-    const anterior = hasPrevHorarioAulaRecord ? filteredSortedHorariosAula[currentHorarioAulaEditIndex - 1] : undefined;
-    if (anterior) openHorarioAulaEditForm(anterior);
-  }
-
-  function goToNextHorarioAulaRecord() {
-    const proximo = hasNextHorarioAulaRecord ? filteredSortedHorariosAula[currentHorarioAulaEditIndex + 1] : undefined;
-    if (proximo) openHorarioAulaEditForm(proximo);
-  }
-
-  async function openHorarioAulaAuditModal(id?: string | null) {
-    if (!id) return;
-    setAuditDocumentType('horario_aula');
-    setAuditModalOpen(true);
-    setAuditLoading(true);
-    try {
-      setAuditLogs(await fetchAuditByDocumentId('horario_aula', id));
-    } catch {
-      setAuditLogs([]);
-    } finally {
-      setAuditLoading(false);
-    }
-  }
-
-  function openHorarioAulaFilterModal() {
-    setHorarioAulaFilterForm(appliedHorarioAulaFilterForm);
-    setHorarioAulaFiltroExtra(horarioAulaFiltroExtraAplicado);
-    setHorarioAulaFilterModalOpen(true);
-  }
-
-  function clearHorarioAulaFilter() {
-    setHorarioAulaFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
-    setAppliedHorarioAulaFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
-    setHorarioAulaFiltroExtra(HORARIO_AULA_FILTRO_VAZIO);
-    setHorarioAulaFiltroExtraAplicado(HORARIO_AULA_FILTRO_VAZIO);
-  }
-
-  function handleHorarioAulaFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setAppliedHorarioAulaFilterForm({ ...horarioAulaFilterForm, ie_status: horarioAulaFilterForm.ie_status || 'T' });
-    setHorarioAulaFiltroExtraAplicado(horarioAulaFiltroExtra);
-    setHorarioAulaFilterModalOpen(false);
-  }
-
-  async function handleHorarioAulaSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (horarioAulaEditingId && bloquearEdicaoSemPermissao(permissoesEA.editarHorarioAula)) return;
-    setMessage("");
-    const numero = (v: string) => (v.trim() === '' ? null : Number(v));
-    const payload = {
-      nr_seq_turma_disciplina: numero(horarioAulaExtra.nr_seq_turma_disciplina),
-      ie_dia_semana: horarioAulaExtra.ie_dia_semana || null,
-      nr_seq_horario: numero(horarioAulaExtra.nr_seq_horario),
-      ie_status: horarioAulaExtra.ie_status || 'A',
-    };
-    // Campos obrigatórios (perfil ativo) precisam estar preenchidos.
-    const faltantes = camposObrigatoriosVazios(payload, campoRegrasDaColecao(campoRegrasAtivas, 'horario_aula'));
-    if (faltantes.length > 0) {
-      setHorarioAulaCampoErros(faltantes);
-      setMessage("Preencha os campos obrigatórios.");
-      return;
-    }
-    // Turma x Disciplina e Horário digitados precisam existir.
-    const tdEscolhida = payload.nr_seq_turma_disciplina != null ? turmasDisciplinas.find((td) => td.nr_sequencia === payload.nr_seq_turma_disciplina) : undefined;
-    const horarioEscolhido = payload.nr_seq_horario != null ? horarios.find((h) => h.nr_sequencia === payload.nr_seq_horario) : undefined;
-    const invalidos = [
-      payload.nr_seq_turma_disciplina != null && !tdEscolhida ? 'nr_seq_turma_disciplina' : '',
-      payload.nr_seq_horario != null && !horarioEscolhido ? 'nr_seq_horario' : '',
-    ].filter(Boolean);
-    if (invalidos.length > 0) {
-      setHorarioAulaCampoErros(invalidos);
-      setMessage(invalidos.includes('nr_seq_turma_disciplina') ? "Turma x Disciplina não encontrada." : "Horário não encontrado.");
-      return;
-    }
-    // Turma x Disciplina e Horário inativos não podem ser escolhidos (mantidos se já eram os do registro).
-    const anterior = horarioAulaEditingId ? horariosAula.find((h) => h.id === horarioAulaEditingId) : undefined;
-    if (tdEscolhida && (tdEscolhida.ie_status ?? 'A') === 'I' && anterior?.nr_seq_turma_disciplina !== tdEscolhida.nr_sequencia) {
-      setHorarioAulaCampoErros(['nr_seq_turma_disciplina']);
-      setMessage("A turma x disciplina está inativa.");
-      return;
-    }
-    if (horarioEscolhido && (horarioEscolhido.ie_status ?? 'A') === 'I' && anterior?.nr_seq_horario !== horarioEscolhido.nr_sequencia) {
-      setHorarioAulaCampoErros(['nr_seq_horario']);
-      setMessage("O horário está inativo.");
-      return;
-    }
-    // A mesma turma x disciplina não pode ter o mesmo horário duas vezes no mesmo dia.
-    if (payload.nr_seq_turma_disciplina != null && payload.ie_dia_semana && payload.nr_seq_horario != null) {
-      const repetido = horariosAula.some((h) => h.id !== horarioAulaEditingId
-        && h.nr_seq_turma_disciplina === payload.nr_seq_turma_disciplina
-        && h.ie_dia_semana === payload.ie_dia_semana
-        && h.nr_seq_horario === payload.nr_seq_horario);
-      if (repetido) {
-        setHorarioAulaCampoErros(['nr_seq_turma_disciplina', 'ie_dia_semana', 'nr_seq_horario']);
-        setMessage("Esta turma x disciplina já tem aula neste dia e horário.");
-        return;
-      }
-    }
-    setHorarioAulaCampoErros([]);
-    setHorarioAulaSubmitting(true);
-    try {
-      if (horarioAulaEditingId) {
-        const mudou = !anterior || (Object.keys(payload) as (keyof typeof payload)[]).some((k) => String(anterior[k] ?? (k === 'ie_status' ? 'A' : '')) !== String(payload[k] ?? ''));
-        if (!mudou) {
-          setMessage("Nenhuma alteração detectada.");
-        } else {
-          await atualizarHorarioAula(horarioAulaEditingId, payload as Partial<HorarioAula>, auditAutor);
-          setMessage("Atualizado com sucesso!");
-        }
-      } else {
-        registrarCriado(await criarHorarioAula(payload as unknown as Omit<HorarioAula, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor));
-        setMessage("Cadastrado com sucesso!");
-      }
-      setHorarioAulaForm(emptyCgForm);
-      setHorarioAulaExtra(HORARIO_AULA_CAMPOS_VAZIOS);
-      setHorarioAulaEditingId(null);
-      await loadHorariosAula();
-      setView("list");
-      abrirNovoAposSalvar({ lista: 'horariosAula', id: horarioAulaEditingId });
-    } catch {
-      setMessage("Erro ao salvar.");
-    } finally {
-      setHorarioAulaSubmitting(false);
-    }
-  }
-
-  async function handleHorarioAulaDelete(id: string) {
-    setMessage("");
-    try {
-      await excluirHorarioAula(id);
-      setMessage("Excluído com sucesso!");
-      await loadHorariosAula();
-    } catch {
-      setMessage("Erro ao excluir.");
-    }
-    if (view === 'form') goToHorarioAulaList();
-  }
-
   /* ── Estrutura Acadêmica > Plano de Aula ── */
-  /** Descrição de uma referência do plano de aula (Turma x Disciplina, Horário). */
-  function descricaoReferenciaPlanoAula(key: string, valor: unknown): string {
-    return descricaoReferenciaHorarioAula(key, valor);
-  }
-
   /** Célula da lista: referências pela descrição, Dia da semana pelo rótulo; o resto como nos Cadastros Gerais. */
   function formatPlanoAulaListaCellValue(key: string, value: unknown): string {
     if ((PLANO_AULA_COLUNAS_REFERENCIA as readonly string[]).includes(key)) return descricaoReferenciaPlanoAula(key, value);
@@ -8665,9 +8399,24 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [turmaDisciplinaDetalhe, planosAula, horarios],
   );
+  // Aba aberta (Professores ou Planos de Aula); o duplo clique sempre abre em Professores (se permitida).
+  const [turmaDisciplinaDetalheAba, setTurmaDisciplinaDetalheAba] = useOrdenacaoPersistida<TurmaDisciplinaDetalheAba>("detalhe.turmaDisciplina.aba", 'professores', "estruturaAcademica");
+  const abasTurmaDisciplinaDetalhe = useMemo(() => [
+    ...(permissoesEA.professoresTurmaDisciplina ? [{ valor: 'professores' as const, rotulo: 'Professores' }] : []),
+    ...(permissoesEA.verPlanoAula ? [{ valor: 'planosAula' as const, rotulo: 'Planos de Aula' }] : []),
+  ], [permissoesEA.professoresTurmaDisciplina, permissoesEA.verPlanoAula]);
+  /** Aba exibida: a escolhida, se ainda permitida; senão, a primeira permitida. */
+  const turmaDisciplinaAbaAtiva: TurmaDisciplinaDetalheAba | undefined =
+    abasTurmaDisciplinaDetalhe.find((a) => a.valor === turmaDisciplinaDetalheAba)?.valor ?? abasTurmaDisciplinaDetalhe[0]?.valor;
+  /** Professor da Turma x Disciplina: colaborador marcado como Professor e não desligado. */
+  const ehColaboradorProfessor = useCallback(
+    (nr: number) => colaboradores.some((c) => c.nr_sequencia === nr && c.ie_professor === 'S' && c.ie_status !== 'D'),
+    [colaboradores],
+  );
   function abrirPlanosAulaDaTurmaDisciplina(td: TurmaDisciplina) {
-    if (!permissoesEA.verPlanoAula || !td.id) return;
+    if (abasTurmaDisciplinaDetalhe.length === 0 || !td.id) return;
     setMessage("");
+    setTurmaDisciplinaDetalheAba(abasTurmaDisciplinaDetalhe[0].valor);
     setTurmaDisciplinaDetalheId(td.id);
   }
   function navegarPlanosAulaDaTurmaDisciplina(direcao: -1 | 1) {
@@ -8685,7 +8434,49 @@ export default function Home() {
   /** Abre o modal "Gerar plano de aula" (menu de contexto de Turmas x Disciplinas). */
   function openGerarPlanoAulaModal(alvos: TurmaDisciplina[]) {
     setGerarPlanoAulaAlvos(alvos);
-    setGerarPlanoAulaTiposFeriado(['M', 'E', 'N']);
+    setGerarPlanoAulaEtapa('horarios');
+    setGerarPlanoAulaHorarios([]);
+    setGerarPlanoAulaErros([]);
+    setGerarPlanoAulaTiposFeriado([]);
+    // Período: o do período letivo, quando todas as turmas x disciplinas são do mesmo.
+    const periodosDosAlvos = new Set(alvos.map((td) => turmas.find((t) => t.nr_sequencia === td.nr_seq_turma)?.nr_seq_periodo_letivo ?? null));
+    const unico = periodosDosAlvos.size === 1 ? [...periodosDosAlvos][0] : null;
+    const periodo = unico != null ? periodosLetivos.find((p) => p.nr_sequencia === unico) : undefined;
+    setGerarPlanoAulaPeriodoLetivo(periodo ?? null);
+    setGerarPlanoAulaEtapas([]);
+    // Com um período letivo só, as datas já vêm predefinidas por ele.
+    setGerarPlanoAulaPredefinir(periodo ? { inicial: 'periodo', final: 'periodo' } : { inicial: '', final: '' });
+    setGerarPlanoAulaPeriodo({ dt_inicial: periodo?.dt_inicio ?? '', dt_final: periodo?.dt_termino || periodo?.dt_previsao_termino || '' });
+    if (periodo) {
+      obterEtapasDoPeriodo(periodo.nr_sequencia)
+        // Dia e mês da etapa → data completa (o ano é o do período letivo), para ordenar.
+        .then((etapas) => setGerarPlanoAulaEtapas([...etapas].sort((a, b) => (parseDateInput(dataDaEtapa(a.dt_inicial, periodo)) ?? 0) - (parseDateInput(dataDaEtapa(b.dt_inicial, periodo)) ?? 0) || a.nr_sequencia - b.nr_sequencia)))
+        .catch(() => setGerarPlanoAulaEtapas([]));
+    }
+  }
+
+  /** Opções do Predefinir: as etapas do período letivo e o próprio período letivo (--- vem do placeholder). */
+  const opcoesPredefinirPlanoAula = [
+    ...gerarPlanoAulaEtapas.map((e) => ({ value: `etapa:${e.nr_sequencia}`, label: rotuloEtapa(e) })),
+    ...(gerarPlanoAulaPeriodoLetivo ? [{ value: 'periodo', label: 'Período Letivo' }] : []),
+  ];
+
+  /** Data da opção do Predefinir: a inicial (Data inicial) ou a final (Data final) da etapa / do período letivo. */
+  function dataDoPredefinir(opcao: string, ponta: 'inicial' | 'final'): string {
+    if (opcao === 'periodo') {
+      const p = gerarPlanoAulaPeriodoLetivo;
+      return ponta === 'inicial' ? p?.dt_inicio ?? '' : p?.dt_termino || p?.dt_previsao_termino || '';
+    }
+    const etapa = gerarPlanoAulaEtapas.find((e) => `etapa:${e.nr_sequencia}` === opcao);
+    // A etapa guarda só dia e mês: o ano vem do período letivo.
+    return dataDaEtapa(ponta === 'inicial' ? etapa?.dt_inicial : etapa?.dt_final, gerarPlanoAulaPeriodoLetivo);
+  }
+
+  function mudarPredefinirPlanoAula(ponta: 'inicial' | 'final', opcao: string) {
+    setGerarPlanoAulaPredefinir((p) => ({ ...p, [ponta]: opcao }));
+    setGerarPlanoAulaErros((e) => e.filter((c) => c !== `dt_${ponta}`));
+    // Com uma opção, a data vem dela; com ---, fica a que estava (para ajustar à mão).
+    if (opcao) setGerarPlanoAulaPeriodo((p) => ({ ...p, [`dt_${ponta}`]: dataDoPredefinir(opcao, ponta) }));
   }
 
   function closeGerarPlanoAulaModal() {
@@ -8694,9 +8485,49 @@ export default function Home() {
   }
 
   /**
+   * Horários que não podem ser escolhidos no "Gerar plano de aula" (parâmetro "Permitir gerar plano de
+   * aula em horário já ocupado na turma" = --- ou Não): os que coincidem (mesmo horário, ou mesmo dia
+   * com faixa que se sobrepõe) com um horário em que outra turma x disciplina da mesma turma já tem plano.
+   */
+  const horariosEmConflitoNaGeracao = useMemo(() => {
+    const bloqueados = new Set<number>();
+    if (!gerarPlanoAulaAlvos || permiteConflitoHorarioPlanoAula) return bloqueados;
+    const tdsDaTurma = new Map<number, number>(turmasDisciplinas.map((td) => [td.nr_sequencia, Number(td.nr_seq_turma)]));
+    const ocupados = new Map<number, Horario>();
+    for (const alvo of gerarPlanoAulaAlvos) {
+      for (const p of planosAula) {
+        if (p.nr_seq_turma_disciplina == null || p.nr_seq_turma_disciplina === alvo.nr_sequencia || p.nr_seq_horario == null) continue;
+        if (tdsDaTurma.get(p.nr_seq_turma_disciplina) !== Number(alvo.nr_seq_turma)) continue;
+        const h = horarios.find((x) => x.nr_sequencia === p.nr_seq_horario);
+        if (h) ocupados.set(h.nr_sequencia, h);
+      }
+    }
+    for (const h of horarios) {
+      if ([...ocupados.values()].some((o) => horariosSeSobrepoem(h, o))) bloqueados.add(h.nr_sequencia);
+    }
+    return bloqueados;
+  }, [gerarPlanoAulaAlvos, permiteConflitoHorarioPlanoAula, turmasDisciplinas, planosAula, horarios]);
+
+  /** Planos de aula das Turmas x Disciplinas do modal que estão no período digitado (serão substituídos). */
+  const planosAulaNoPeriodoDaGeracao = useMemo(() => {
+    if (!gerarPlanoAulaAlvos) return 0;
+    const ini = parseDateInput(gerarPlanoAulaPeriodo.dt_inicial);
+    const fim = parseDateInput(gerarPlanoAulaPeriodo.dt_final);
+    if (ini === null || fim === null || fim < ini) return 0;
+    const alvos = new Set(gerarPlanoAulaAlvos.map((td) => td.nr_sequencia));
+    return planosAula.filter((p) => {
+      if (p.nr_seq_turma_disciplina == null || !alvos.has(p.nr_seq_turma_disciplina)) return false;
+      const d = numeroDaData(p.dt_aula);
+      return d >= ini && d <= fim;
+    }).length;
+  }, [gerarPlanoAulaAlvos, gerarPlanoAulaPeriodo, planosAula]);
+
+  /**
    * Gera os planos de aula das Turmas x Disciplinas do modal: uma aula para cada dia do período
-   * letivo da turma com horário de aula, menos os dias dos feriados do período cujo tipo está
-   * marcado em "Feriados" (Municipal, Estadual, Nacional). Aulas que já têm plano não são geradas de novo.
+   * (Data inicial a Data final) que cai no dia da semana de um dos horários escolhidos, menos os
+   * dias dos feriados do período letivo (só os tipos marcados em "Gerar plano em feriado ..." têm
+   * plano). Havendo planos no período, pede confirmação: eles são substituídos. Se algum tiver
+   * registros dependentes, nada é gerado e o erro aparece num modal.
    */
   async function handleGerarPlanoAulaSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -8705,20 +8536,56 @@ export default function Home() {
       setMessage("Você não tem permissão para gerar plano de aula.");
       return;
     }
+    const { dt_inicial, dt_final } = gerarPlanoAulaPeriodo;
+    const faltando = (['dt_inicial', 'dt_final'] as const).filter((c) => !gerarPlanoAulaPeriodo[c].trim());
+    if (faltando.length > 0) {
+      setGerarPlanoAulaErros(faltando);
+      setMessage("Preencha os campos obrigatórios.");
+      return;
+    }
+    const invalidas = (['dt_inicial', 'dt_final'] as const).filter((c) => parseDateInput(gerarPlanoAulaPeriodo[c]) === null);
+    if (invalidas.length > 0) {
+      setGerarPlanoAulaErros(invalidas);
+      setMessage("Informe uma data válida (DD/MM/AAAA).");
+      return;
+    }
+    if ((parseDateInput(dt_final) ?? 0) < (parseDateInput(dt_inicial) ?? 0)) {
+      setGerarPlanoAulaErros(['dt_final']);
+      setMessage("A data final deve ser igual ou posterior à data inicial.");
+      return;
+    }
+    setGerarPlanoAulaErros([]);
     setMessage("");
+    if (planosAulaNoPeriodoDaGeracao > 0) {
+      setConfirmAcao({
+        titulo: 'Gerar plano de aula',
+        mensagem: 'Os planos já existentes neste período serão substituídos. Deseja gerar?',
+        acao: () => { void executarGeracaoPlanoAula(); },
+      });
+      return;
+    }
+    await executarGeracaoPlanoAula();
+  }
+
+  async function executarGeracaoPlanoAula() {
+    if (!gerarPlanoAulaAlvos || gerarPlanoAulaSaving) return;
+    const { dt_inicial, dt_final } = gerarPlanoAulaPeriodo;
     setGerarPlanoAulaSaving(true);
     try {
-      const { gerados, resultados } = await gerarPlanosAula(
-        gerarPlanoAulaAlvos.map((td) => td.nr_sequencia),
-        gerarPlanoAulaTiposFeriado,
-      );
-      const existentes = resultados.reduce((soma, r) => soma + r.existentes, 0);
+      const { gerados, resultados } = await gerarPlanosAula({
+        turmasDisciplinas: gerarPlanoAulaAlvos.map((td) => td.nr_sequencia),
+        horarios: gerarPlanoAulaHorarios,
+        dtInicial: dt_inicial,
+        dtFinal: dt_final,
+        tiposFeriadoComAula: gerarPlanoAulaTiposFeriado,
+      });
+      const substituidos = resultados.reduce((soma, r) => soma + r.substituidos, 0);
       const semPlano = resultados
         .filter((r) => r.motivo)
         .map((r) => `${descricaoTurmaDisciplinaPorSeq(r.nr_seq_turma_disciplina) || `#${r.nr_seq_turma_disciplina}`}: ${r.motivo}`);
       const partes = [
         gerados === 0 ? 'Nenhum plano de aula gerado.' : `${gerados} plano(s) de aula gerado(s) com sucesso!`,
-        existentes > 0 ? `${existentes} aula(s) já tinham plano de aula.` : '',
+        substituidos > 0 ? `${substituidos} plano(s) de aula do período substituído(s).` : '',
         semPlano.length > 0 ? `Sem plano: ${semPlano.join('; ')}.` : '',
       ].filter(Boolean);
       setMessage(partes.join(' '));
@@ -8726,7 +8593,8 @@ export default function Home() {
       setTurmasDisciplinasSelecionadas([]);
       await loadPlanosAula();
     } catch (e) {
-      setMessage(e instanceof Error && e.message ? e.message : "Erro ao gerar o plano de aula.");
+      // O modal da geração continua aberto: o usuário ajusta o período (ou exclui os planos) e tenta de novo.
+      setGerarPlanoAulaErroModal(e instanceof Error && e.message ? e.message : "Erro ao gerar o plano de aula.");
     } finally {
       setGerarPlanoAulaSaving(false);
     }
@@ -10390,8 +10258,6 @@ export default function Home() {
         item = turmasDisciplinas.find((td) => td.id === turmaDisciplinaEditingId) ?? null;
       } else if (alunoManageSelection === 'horarios') {
         item = (horarios.find((h) => h.id === horarioEditingId) ?? null) as unknown as ContextMenuState['item'] | null;
-      } else if (alunoManageSelection === 'horariosAula') {
-        item = (horariosAula.find((h) => h.id === horarioAulaEditingId) ?? null) as unknown as ContextMenuState['item'] | null;
       } else if (alunoManageSelection === 'planosAula') {
         item = (planosAula.find((pa) => pa.id === planoAulaEditingId) ?? null) as unknown as ContextMenuState['item'] | null;
       }
@@ -10574,9 +10440,17 @@ export default function Home() {
     setMessage("");
     try {
       const periodoExcluido = periodosLetivos.find((p) => p.id === id);
+      // Período usado por uma turma não pode ser excluído: confere antes de excluir os feriados e as etapas.
+      if (periodoExcluido && turmas.some((t) => Number(t.nr_seq_periodo_letivo) === periodoExcluido.nr_sequencia)) {
+        setMessage("O registro está em uso ou referencia um registro que não existe.");
+        return;
+      }
+      // Os feriados e as etapas pertencem ao período: saem junto com ele (antes dele, pelas chaves estrangeiras).
+      if (periodoExcluido) {
+        await excluirFeriadosDoPeriodo(periodoExcluido.nr_sequencia);
+        await excluirEtapasDoPeriodo(periodoExcluido.nr_sequencia);
+      }
       await excluirPeriodoLetivo(id);
-      // Os feriados pertencem ao período: saem junto com ele.
-      if (periodoExcluido) await excluirFeriadosDoPeriodo(periodoExcluido.nr_sequencia);
       setMessage("Excluído com sucesso!");
       await loadPeriodosLetivos();
     } catch {
@@ -12347,9 +12221,9 @@ export default function Home() {
       case 'disciplina':
         return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_disciplina ?? '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: dados.ds_observacao ?? '' }} selectOptions={[]} fieldInfos={DISCIPLINA_FIELD_INFOS} descFieldKey="ds_disciplina" collectionName="disciplina" showObservacao hideStatus />;
       case 'horario':
-        return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_horario ?? '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: '' }} selectOptions={[]} fieldInfos={HORARIO_FIELD_INFOS} descFieldKey="ds_horario" collectionName="horario" hideStatus descricaoColSpan="sm:col-span-7"
+        return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_horario ?? '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: '' }} selectOptions={[]} fieldInfos={HORARIO_FIELD_INFOS} descFieldKey="ds_horario" collectionName="horario" hideStatus descricaoColSpan="sm:col-span-5"
           extraFields={(aux) => (
-            <HorarioCamposForm aux={aux} valores={{ hr_inicial: dados.hr_inicial ?? '', hr_final: dados.hr_final ?? '', ie_status: dados.ie_status ?? 'A' }} somenteLeitura />
+            <HorarioCamposForm aux={aux} valores={{ ie_dia_semana: dados.ie_dia_semana ?? '', hr_inicial: dados.hr_inicial ?? '', hr_final: dados.hr_final ?? '', ie_status: dados.ie_status ?? 'A' }} somenteLeitura />
           )}
         />;
       case 'plano_aula':
@@ -12357,26 +12231,9 @@ export default function Home() {
           extraFields={(aux) => (
             <PlanoAulaCamposForm
               aux={aux}
-              plano={dados}
+              plano={planoAulaComHorario(dados as PlanoAula)}
               descricaoTurmaDisciplina={descricaoReferenciaPlanoAula('nr_seq_turma_disciplina', dados.nr_seq_turma_disciplina)}
               descricaoHorario={descricaoReferenciaPlanoAula('nr_seq_horario', dados.nr_seq_horario)}
-            />
-          )}
-        />;
-      case 'horario_aula':
-        return <CadastroGeralFormView {...comuns} form={{ descricao: '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: '' }} selectOptions={[]} fieldInfos={HORARIO_AULA_FIELD_INFOS} descFieldKey="nr_seq_turma_disciplina" collectionName="horario_aula" hideDescricao hideStatus
-          extraFields={(aux) => (
-            <HorarioAulaCamposForm
-              aux={aux}
-              valores={{
-                nr_seq_turma_disciplina: dados.nr_seq_turma_disciplina != null ? String(dados.nr_seq_turma_disciplina) : '',
-                ie_dia_semana: dados.ie_dia_semana ?? '',
-                nr_seq_horario: dados.nr_seq_horario != null ? String(dados.nr_seq_horario) : '',
-                ie_status: dados.ie_status ?? 'A',
-              }}
-              descricaoTurmaDisciplina={descricaoReferenciaHorarioAula('nr_seq_turma_disciplina', dados.nr_seq_turma_disciplina)}
-              descricaoHorario={descricaoReferenciaHorarioAula('nr_seq_horario', dados.nr_seq_horario)}
-              somenteLeitura
             />
           )}
         />;
@@ -12921,7 +12778,6 @@ export default function Home() {
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'cursos', cursoEditingId, cursos, openCursoEditForm, handleCursoNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'disciplinas', disciplinaEditingId, disciplinas, openDisciplinaEditForm, handleDisciplinaNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'horarios', horarioEditingId, horarios, openHorarioEditForm, handleHorarioNewForm);
-  useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'horariosAula', horarioAulaEditingId, horariosAula, openHorarioAulaEditForm, handleHorarioAulaNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'planosAula', planoAulaEditingId, planosAula, openPlanoAulaEditForm, goToPlanoAulaList);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'turmas', turmaEditingId, turmas, openTurmaEditForm, handleTurmaNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'turmasDisciplinas', turmaDisciplinaEditingId, turmasDisciplinas, openTurmaDisciplinaEditForm, handleTurmaDisciplinaNewForm);
@@ -12966,7 +12822,7 @@ export default function Home() {
     const carga: Record<string, () => unknown> = {
       pessoa_fisica: loadPessoasFisicas, pessoa_juridica: loadPessoasJuridicas, aluno: loadAlunos,
       colaborador: loadColaboradores, usuario: loadUsuarios, perfil: loadPerfis, imagem: loadImagens,
-      periodo_letivo: loadPeriodosLetivos, curso: loadCursos, disciplina: loadDisciplinas, horario: loadHorarios, horario_aula: loadHorariosAula, plano_aula: loadPlanosAula, turma: loadTurmas,
+      periodo_letivo: loadPeriodosLetivos, curso: loadCursos, disciplina: loadDisciplinas, horario: loadHorarios, plano_aula: loadPlanosAula, turma: loadTurmas,
       turma_disciplina: loadTurmasDisciplinas, ativo: loadAtivos, categoria: loadCategoriasAtivos,
       manutencao: loadManutencoes, copia: loadCopias, relatorio: loadRelatorios, localizacao: loadLocalizacoes,
     };
@@ -13119,7 +12975,12 @@ export default function Home() {
   const cardsCategoria = cardsDeFiltro('categoria', appliedCategoriaFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedCategoriaFilterForm, setCategoriaFilterForm));
   const cardsCurso = cardsDeFiltro('curso', appliedCursoFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedCursoFilterForm, setCursoFilterForm));
   const cardsDisciplina = cardsDeFiltro('disciplina', appliedDisciplinaFilterForm, camposCg(true, false), removedorDeFiltro(setAppliedDisciplinaFilterForm, setDisciplinaFilterForm));
-  const cardsHorario = cardsDeFiltro('horario', appliedHorarioFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedHorarioFilterForm, setHorarioFilterForm));
+  const cardsHorario = [
+    ...cardsDeFiltro('horario', appliedHorarioFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedHorarioFilterForm, setHorarioFilterForm)),
+    ...cardsDeFiltro('horario_extra', horarioFiltroExtraAplicado, [
+      { campo: 'ie_dia_semana', rotulo: 'Dia da semana', exibir: (v) => rotuloDiaSemana(v) || v },
+    ], removedorDeFiltro(setHorarioFiltroExtraAplicado, setHorarioFiltroExtra)),
+  ];
   const cardsTurma = [
     ...cardsDeFiltro('turma', appliedTurmaFilterForm, camposCg(true, false), removedorDeFiltro(setAppliedTurmaFilterForm, setTurmaFilterForm)),
     ...cardsDeFiltro('turma_extra', turmaFiltroExtraAplicado, [
@@ -13127,15 +12988,6 @@ export default function Home() {
       { campo: 'nr_seq_periodo_letivo', rotulo: 'Período letivo', exibir: (v) => descricaoReferenciaTurma('nr_seq_periodo_letivo', v) || v },
     ], removedorDeFiltro(setTurmaFiltroExtraAplicado, setTurmaFiltroExtra)),
   ];
-  const cardsHorarioAula = [
-    ...cardsDeFiltro('horario_aula', appliedHorarioAulaFilterForm, camposCg(false, true), removedorDeFiltro(setAppliedHorarioAulaFilterForm, setHorarioAulaFilterForm)),
-    ...cardsDeFiltro('horario_aula_extra', horarioAulaFiltroExtraAplicado, [
-      { campo: 'nr_seq_turma_disciplina', rotulo: 'Turma x Disciplina', exibir: (v) => descricaoReferenciaHorarioAula('nr_seq_turma_disciplina', v) || v },
-      { campo: 'ie_dia_semana', rotulo: 'Dia da semana', exibir: (v) => rotuloDiaSemana(v) || v },
-      { campo: 'nr_seq_horario', rotulo: 'Horário', exibir: (v) => descricaoReferenciaHorarioAula('nr_seq_horario', v) || v },
-    ], removedorDeFiltro(setHorarioAulaFiltroExtraAplicado, setHorarioAulaFiltroExtra)),
-  ];
-
   const cardsPlanoAula = [
     ...cardsDeFiltro('plano_aula', appliedPlanoAulaFilterForm, camposCg(false, false), removedorDeFiltro(setAppliedPlanoAulaFilterForm, setPlanoAulaFilterForm)),
     ...cardsDeFiltro('plano_aula_extra', planoAulaFiltroExtraAplicado, [
@@ -13625,16 +13477,17 @@ export default function Home() {
         };
       case 'horario':
         return {
-          titulo: 'Horário', colecao: 'horario', vazio: { nr_sequencia: '', descricao: '', ie_status: 'T' },
+          titulo: 'Horário', colecao: 'horario', vazio: { nr_sequencia: '', descricao: '', ie_dia_semana: '', ie_status: 'T' },
           campos: [
             { key: 'nr_sequencia', rotulo: 'Sequência', campo: 'nr_sequencia', tipo: 'numero' },
             { key: 'descricao', rotulo: 'Descrição', campo: 'ds_horario' },
+            { key: 'ie_dia_semana', rotulo: 'Dia da semana', campo: 'ie_dia_semana', tipo: 'opcoes', opcoes: DIAS_SEMANA_OPCOES.map((o) => ({ value: o.value, label: o.label })) },
             ...(apenasAtivos ? [] : [{ key: 'ie_status', rotulo: 'Status', campo: 'ie_status', tipo: 'radio' as const, opcoes: STATUS_FILTRO_CG }]),
           ],
-          filtrar: (h: Horario, f) => passaFiltroHorario(h, { nr_sequencia: '', descricao: '', ie_status: 'T', ...f } as typeof appliedHorarioFilterForm),
+          filtrar: (h: Horario, f) => passaFiltroHorario(h, { nr_sequencia: '', descricao: '', ie_status: 'T', ...f } as typeof appliedHorarioFilterForm, { ie_dia_semana: f.ie_dia_semana ?? '' }),
           registros: soAtivos(horarios),
           colunas: colunasDaLista(HORARIO_COLUMNS),
-          linha: linhaDaLista<Horario>(HORARIO_COLUMNS, formatCadastroGeralCellValue),
+          linha: linhaDaLista<Horario>(HORARIO_COLUMNS, formatDiaSemanaCellValue),
           ...colunasPorIndice('config_colunas_lookup_horario'),
           ...filtroDoReferenciaLookup('horario'),
         };
@@ -14145,7 +13998,7 @@ export default function Home() {
                     loading={loading}
                     items={filteredSortedHorarios}
                     columns={HORARIO_COLUMNS}
-                    formatCellValue={formatCadastroGeralCellValue}
+                    formatCellValue={formatDiaSemanaCellValue}
                     emptyMessage='Clique em "Adicionar" para cadastrar um horário.'
                     selectOptions={EA_SELECT_OPTIONS}
                     manageSelection={alunoManageSelection}
@@ -14160,29 +14013,6 @@ export default function Home() {
                     sortAsc={horarioSortAsc}
                     onSortChange={handleHorarioSortChange}
                     {...colunasPorIndice('config_colunas_horario')}
-                  />
-                ) : alunoManageSelection === 'horariosAula' ? (
-                  <CadastroGeralListView
-                    filtrosAplicados={cardsHorarioAula}
-                    key="horariosAula"
-                    loading={loading}
-                    items={filteredSortedHorariosAula}
-                    columns={HORARIO_AULA_COLUMNS}
-                    formatCellValue={formatHorarioAulaListaCellValue}
-                    emptyMessage='Clique em "Adicionar" para cadastrar um horário de aula.'
-                    selectOptions={EA_SELECT_OPTIONS}
-                    manageSelection={alunoManageSelection}
-                    onManageSelectionChange={handleAlunoManageSelectionChange}
-                    allowedSubmodulos={allowedAlunoSubmodulos}
-                    openNewForm={handleHorarioAulaNewForm}
-                    openEditForm={openHorarioAulaEditForm}
-                    openFilter={openHorarioAulaFilterModal}
-                    setContextMenu={setContextMenu}
-                    contextMenuSection="estruturaAcademica"
-                    sortColumn={horarioAulaSortColumn}
-                    sortAsc={horarioAulaSortAsc}
-                    onSortChange={handleHorarioAulaSortChange}
-                    {...colunasPorIndice('config_colunas_horario_aula')}
                   />
                 ) : alunoManageSelection === 'planosAula' ? (
                   <CadastroGeralListView
@@ -14231,11 +14061,44 @@ export default function Home() {
                     onSortChange={handleTurmaSortChange}
                     {...colunasPorIndice('config_colunas_turma')}
                   />
-                ) : alunoManageSelection === 'turmasDisciplinas' && turmaDisciplinaDetalhe ? (
+                ) : alunoManageSelection === 'turmasDisciplinas' && turmaDisciplinaDetalhe && turmaDisciplinaAbaAtiva === 'professores' ? (
+                  <TurmaDisciplinaProfessoresView
+                    key={turmaDisciplinaDetalhe.id}
+                    nrSequencia={turmaDisciplinaDetalhe.nr_sequencia}
+                    descricao={descricaoTurmaDisciplinaPorSeq(turmaDisciplinaDetalhe.nr_sequencia)}
+                    abas={abasTurmaDisciplinaDetalhe}
+                    onTrocarAba={setTurmaDisciplinaDetalheAba}
+                    selectOptions={EA_SELECT_OPTIONS}
+                    manageSelection={alunoManageSelection}
+                    onManageSelectionChange={handleAlunoManageSelectionChange}
+                    allowedSubmodulos={allowedAlunoSubmodulos}
+                    onPrevRecord={() => navegarPlanosAulaDaTurmaDisciplina(-1)}
+                    onNextRecord={() => navegarPlanosAulaDaTurmaDisciplina(1)}
+                    hasPrevRecord={turmaDisciplinaDetalheIndex > 0}
+                    hasNextRecord={turmaDisciplinaDetalheIndex >= 0 && turmaDisciplinaDetalheIndex < filteredSortedTurmasDisciplinas.length - 1}
+                    onVoltar={() => { setMessage(""); setTurmaDisciplinaDetalheId(null); }}
+                    nomeProfessor={nomeColaboradorPorSeq}
+                    ehProfessor={ehColaboradorProfessor}
+                    // Lookup de Professor: só os colaboradores marcados como Professor (sem os desligados).
+                    configLookup={(() => {
+                      const base = configLookup('colaborador', true);
+                      return { ...base, titulo: 'Professor', registros: (base.registros as Colaborador[]).filter((c) => c.ie_professor === 'S') };
+                    })()}
+                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'turma_disciplina_professor')}
+                    onOpenAudit={abrirAuditoriaDaColecao}
+                    resolverNomeAutor={resolverNomeAutorExibicao}
+                    onMessage={setMessage}
+                    confirmar={(titulo, mensagem, acao) => setConfirmAcao({ titulo, mensagem, acao })}
+                    onSavingChange={setRelacionamentoSaving}
+                    colunas={colunasPorChave('config_colunas_turma_disciplina_professor')}
+                  />
+                ) : alunoManageSelection === 'turmasDisciplinas' && turmaDisciplinaDetalhe && turmaDisciplinaAbaAtiva === 'planosAula' ? (
                   <TurmaDisciplinaPlanosAulaView
                     key={turmaDisciplinaDetalhe.id}
                     nrSequencia={turmaDisciplinaDetalhe.nr_sequencia}
                     descricao={descricaoTurmaDisciplinaPorSeq(turmaDisciplinaDetalhe.nr_sequencia)}
+                    abas={abasTurmaDisciplinaDetalhe}
+                    onTrocarAba={setTurmaDisciplinaDetalheAba}
                     planos={planosAulaDaTurmaDisciplina}
                     descricaoHorario={(seq) => descricaoReferenciaPlanoAula('nr_seq_horario', seq)}
                     selectOptions={EA_SELECT_OPTIONS}
@@ -14257,7 +14120,7 @@ export default function Home() {
                     items={filteredSortedTurmasDisciplinas}
                     selecionados={turmasDisciplinasSelecionadas}
                     onSelecionadosChange={setTurmasDisciplinasSelecionadas}
-                    onOpenDetalhe={permissoesEA.verPlanoAula ? abrirPlanosAulaDaTurmaDisciplina : undefined}
+                    onOpenDetalhe={abasTurmaDisciplinaDetalhe.length > 0 ? abrirPlanosAulaDaTurmaDisciplina : undefined}
                     columns={TURMA_DISCIPLINA_COLUMNS}
                     formatCellValue={formatTurmaDisciplinaCellValue}
                     emptyMessage='Clique em "Adicionar" para cadastrar uma turma x disciplina.'
@@ -14275,10 +14138,35 @@ export default function Home() {
                     onSortChange={handleTurmaDisciplinaSortChange}
                     {...colunasPorIndice('config_colunas_turma_disciplina')}
                   />
-                ) : alunoManageSelection === 'periodoLetivo' && periodoLetivoFeriados ? (
+                ) : alunoManageSelection === 'periodoLetivo' && periodoLetivoFeriados && periodoLetivoAbaAtiva === 'etapas' ? (
+                  <PeriodoLetivoEtapasView
+                    key={periodoLetivoFeriados.id}
+                    periodo={periodoLetivoFeriados}
+                    abas={abasPeriodoLetivoDetalhe}
+                    onTrocarAba={setPeriodoLetivoDetalheAba}
+                    selectOptions={EA_SELECT_OPTIONS}
+                    manageSelection={alunoManageSelection}
+                    onManageSelectionChange={handleAlunoManageSelectionChange}
+                    allowedSubmodulos={allowedAlunoSubmodulos}
+                    onPrevRecord={() => navegarFeriadosDoPeriodo(-1)}
+                    onNextRecord={() => navegarFeriadosDoPeriodo(1)}
+                    hasPrevRecord={periodoLetivoFeriadosIndex > 0}
+                    hasNextRecord={periodoLetivoFeriadosIndex >= 0 && periodoLetivoFeriadosIndex < filteredSortedPeriodosLetivos.length - 1}
+                    onVoltar={() => { setMessage(""); setPeriodoLetivoFeriadosId(null); }}
+                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'periodo_letivo_etapa')}
+                    onOpenAudit={abrirAuditoriaDaColecao}
+                    resolverNomeAutor={resolverNomeAutorExibicao}
+                    onMessage={setMessage}
+                    onSavingChange={setPeriodoLetivoFeriadoSaving}
+                    confirmar={(titulo, mensagem, acao) => setConfirmAcao({ titulo, mensagem, acao })}
+                    colunas={colunasPorChave('config_colunas_periodo_letivo_etapa')}
+                  />
+                ) : alunoManageSelection === 'periodoLetivo' && periodoLetivoFeriados && periodoLetivoAbaAtiva === 'feriados' ? (
                   <PeriodoLetivoFeriadosView
                     key={periodoLetivoFeriados.id}
                     periodo={periodoLetivoFeriados}
+                    abas={abasPeriodoLetivoDetalhe}
+                    onTrocarAba={setPeriodoLetivoDetalheAba}
                     selectOptions={EA_SELECT_OPTIONS}
                     manageSelection={alunoManageSelection}
                     onManageSelectionChange={handleAlunoManageSelectionChange}
@@ -14302,7 +14190,7 @@ export default function Home() {
                 ) : (
                   <PeriodoLetivoListView
                     filtrosAplicados={cardsPeriodoLetivo}
-                    onOpenFeriados={abrirFeriadosDoPeriodo}
+                    onOpenFeriados={abasPeriodoLetivoDetalhe.length > 0 ? abrirFeriadosDoPeriodo : undefined}
                     message={message}
                     loading={loading}
                     periodosLetivos={filteredSortedPeriodosLetivos}
@@ -15031,13 +14919,14 @@ export default function Home() {
                     descFieldKey="ds_horario"
                     collectionName="horario"
                     hideStatus
-                    descricaoColSpan="sm:col-span-7"
+                    descricaoColSpan="sm:col-span-5"
                     campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'horario')}
                     campoErros={horarioCampoErros}
                     extraFields={(aux) => (
                       <HorarioCamposForm
                         aux={aux}
                         valores={horarioExtra}
+                        campoErros={horarioCampoErros}
                         onChange={(campo, valor) => setHorarioExtra((atual) => ({ ...atual, [campo]: valor }))}
                       />
                     )}
@@ -15075,55 +14964,12 @@ export default function Home() {
                       return (
                         <PlanoAulaCamposForm
                           aux={aux}
-                          plano={plano}
+                          plano={planoAulaComHorario(plano as PlanoAula)}
                           descricaoTurmaDisciplina={descricaoReferenciaPlanoAula('nr_seq_turma_disciplina', plano.nr_seq_turma_disciplina)}
                           descricaoHorario={descricaoReferenciaPlanoAula('nr_seq_horario', plano.nr_seq_horario)}
                         />
                       );
                     }}
-                  />
-                ) : alunoManageSelection === 'horariosAula' ? (
-                  <CadastroGeralFormView
-                    editingId={horarioAulaEditingId}
-                    sequence={horarioAulaEditingId ? (horariosAula.find((h) => h.id === horarioAulaEditingId)?.nr_sequencia ?? null) : null}
-                    form={horarioAulaForm}
-                    setForm={setHorarioAulaForm}
-                    submitting={horarioAulaSubmitting}
-                    handleSubmit={handleHorarioAulaSubmit}
-                    onSalvarEAdicionar={() => { void salvarEAdicionar(handleHorarioAulaSubmit, handleHorarioAulaNewForm); }}
-                    goToList={goToHorarioAulaList}
-                    createdAt={horarioAulaAuditInfo.createdAt}
-                    updatedAt={horarioAulaAuditInfo.updatedAt}
-                    createdBy={resolverNomeAutorExibicao(horarioAulaAuditInfo.createdBy)}
-                    updatedBy={resolverNomeAutorExibicao(horarioAulaAuditInfo.updatedBy)}
-                    onPrevRecord={goToPrevHorarioAulaRecord}
-                    onNextRecord={goToNextHorarioAulaRecord}
-                    hasPrevRecord={hasPrevHorarioAulaRecord}
-                    hasNextRecord={hasNextHorarioAulaRecord}
-                    onOpenAudit={openHorarioAulaAuditModal}
-                    manageSelection={alunoManageSelection}
-                    onManageSelectionChange={handleAlunoManageSelectionChange}
-                    allowedSubmodulos={allowedAlunoSubmodulos}
-                    selectOptions={EA_SELECT_OPTIONS}
-                    fieldInfos={HORARIO_AULA_FIELD_INFOS}
-                    descFieldKey="nr_seq_turma_disciplina"
-                    collectionName="horario_aula"
-                    hideDescricao
-                    hideStatus
-                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'horario_aula')}
-                    campoErros={horarioAulaCampoErros}
-                    extraFields={(aux) => (
-                      <HorarioAulaCamposForm
-                        aux={aux}
-                        valores={horarioAulaExtra}
-                        descricaoTurmaDisciplina={descricaoReferenciaHorarioAula('nr_seq_turma_disciplina', horarioAulaExtra.nr_seq_turma_disciplina)}
-                        descricaoHorario={descricaoReferenciaHorarioAula('nr_seq_horario', horarioAulaExtra.nr_seq_horario)}
-                        onChange={(campo, valor) => setHorarioAulaExtra((atual) => ({ ...atual, [campo]: valor }))}
-                        onLocalizarTurmaDisciplina={() => setHorarioAulaLookupCampo('nr_seq_turma_disciplina')}
-                        onLocalizarHorario={() => setHorarioAulaLookupCampo('nr_seq_horario')}
-                        campoErros={horarioAulaCampoErros}
-                      />
-                    )}
                   />
                 ) : alunoManageSelection === 'turmas' ? (
                   <CadastroGeralFormView
@@ -15583,8 +15429,6 @@ export default function Home() {
                 openDisciplinaEditForm(contextMenu.item as unknown as Disciplina);
               } else if (alunoManageSelection === 'horarios') {
                 openHorarioEditForm(contextMenu.item as unknown as Horario);
-              } else if (alunoManageSelection === 'horariosAula') {
-                openHorarioAulaEditForm(contextMenu.item as unknown as HorarioAula);
               } else if (alunoManageSelection === 'planosAula') {
                 openPlanoAulaEditForm(contextMenu.item as unknown as PlanoAula);
               } else if (alunoManageSelection === 'turmas') {
@@ -15956,13 +15800,6 @@ export default function Home() {
                 if (horario.id) {
                   setConfirmDeleteMessage(`Deseja mesmo excluir o registro ${horario.nr_sequencia}?`);
                   setConfirmDeleteAction(() => () => handleHorarioDelete(horario.id as string));
-                  setConfirmDeleteOpen(true);
-                }
-              } else if (alunoManageSelection === 'horariosAula') {
-                const horarioAula = contextMenu.item as unknown as HorarioAula;
-                if (horarioAula.id) {
-                  setConfirmDeleteMessage(`Deseja mesmo excluir o registro ${horarioAula.nr_sequencia}?`);
-                  setConfirmDeleteAction(() => () => handleHorarioAulaDelete(horarioAula.id as string));
                   setConfirmDeleteOpen(true);
                 }
               } else if (alunoManageSelection === 'planosAula') {
@@ -17752,10 +17589,20 @@ export default function Home() {
           filterForm={horarioFilterForm}
           setFilterForm={setHorarioFilterForm}
           onSubmit={handleHorarioFilterSubmit}
-          onSalvarFiltro={() => { void salvarFiltroDaTela('horario', { form: horarioFilterForm }, () => handleHorarioFilterSubmit(EVENTO_SUBMIT)); }}
+          onSalvarFiltro={() => { void salvarFiltroDaTela('horario', { form: horarioFilterForm, extra: horarioFiltroExtra }, () => handleHorarioFilterSubmit(EVENTO_SUBMIT)); }}
           onClear={clearHorarioFilter}
           colecao="horario"
           campoDescricao="ds_horario"
+          extraFields={(
+            <div className="sm:col-span-6">
+              <RotuloCampo texto="Dia da semana" colecao="horario" campo="ie_dia_semana" />
+              <Select
+                value={horarioFiltroExtra.ie_dia_semana}
+                onChange={(v) => setHorarioFiltroExtra({ ie_dia_semana: v })}
+                options={DIAS_SEMANA_OPCOES.map((o) => ({ value: o.value, label: o.label }))}
+              />
+            </div>
+          )}
         />
       )}
 
@@ -17827,12 +17674,39 @@ export default function Home() {
         />
       )}
 
-      {gerarPlanoAulaAlvos && (
+      {/* ── Gerar plano de aula, etapa 1: horários (filtro de Horários à esquerda, horários à direita) ── */}
+      {gerarPlanoAulaAlvos && gerarPlanoAulaEtapa === 'horarios' && (() => {
+        const base = configLookup('horario', true);
+        return (
+          <LookupModal
+            {...base}
+            titulo={`Gerar plano de aula: horários${gerarPlanoAulaAlvos.length > 1 ? ` (${gerarPlanoAulaAlvos.length} turmas x disciplinas)` : ''}`}
+            // Só os horários ativos com dia da semana (sem ele, o horário não vira aula).
+            registros={(base.registros as Horario[]).filter((h) => !!h.ie_dia_semana)}
+            {...filtroDoReferenciaLookup('gerar_plano_aula_horarios')}
+            multipla={{
+              iniciais: gerarPlanoAulaHorarios,
+              onConfirmar: (selecionados) => {
+                setGerarPlanoAulaHorarios(selecionados.map((h) => h.nr_sequencia));
+                setGerarPlanoAulaErros([]);
+                setGerarPlanoAulaEtapa('periodo');
+              },
+              rotuloConfirmar: 'Avançar',
+              bloqueados: horariosEmConflitoNaGeracao,
+              motivoBloqueio: 'Outra turma x disciplina da turma já tem plano de aula neste horário.',
+            }}
+            onClose={closeGerarPlanoAulaModal}
+          />
+        );
+      })()}
+
+      {/* ── Gerar plano de aula, etapa 2: período e feriados ── */}
+      {gerarPlanoAulaAlvos && gerarPlanoAulaEtapa === 'periodo' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6">
           <div className="absolute inset-0 bg-black/40" onClick={closeGerarPlanoAulaModal} />
           <form
             onSubmit={handleGerarPlanoAulaSubmit}
-            className="relative w-full max-w-[420px] bg-white modal-dark p-0 shadow-xl shadow-black/20"
+            className="relative w-full max-w-[520px] bg-white modal-dark p-0 shadow-xl shadow-black/20"
           >
             <div className="flex items-center justify-between bg-[#ccc] px-[15px]">
               <h2 className="text-base font-semibold" style={{ color: '#000' }}>
@@ -17852,25 +17726,67 @@ export default function Home() {
             </div>
 
             <div className="grid gap-[15px] p-[15px]">
-              <div>
-                <RotuloCampo texto="Feriados" colecao="plano_aula" campo="ie_tipos_feriado" />
-                <div className="flex items-center gap-4 min-h-[34px]">
-                  {([['M', 'Municipal'], ['E', 'Estadual'], ['N', 'Nacional']] as const).map(([tipo, rotulo]) => (
-                    <label key={tipo} className="inline-flex items-center gap-2 text-sm cursor-pointer">
+              {/* Seção 1: período em que os planos de aula serão gerados. Linha da Data inicial e linha da
+                  Data final, cada uma com o seu Predefinir (etapa ou período letivo); com uma opção escolhida,
+                  a data vem dela e fica desabilitada (mas exibida). */}
+              <div className="grid grid-cols-2 gap-[15px]">
+                {([['inicial', 'dt_inicial', 'Data inicial', 'ie_predefinir_inicial'], ['final', 'dt_final', 'Data final', 'ie_predefinir_final']] as const).map(([ponta, campo, rotulo, campoPredefinir]) => (
+                  <React.Fragment key={campo}>
+                    <div>
+                      <RotuloCampo texto="Predefinir" colecao="plano_aula" campo={campoPredefinir} />
+                      <Select
+                        value={gerarPlanoAulaPredefinir[ponta]}
+                        onChange={(v) => mudarPredefinirPlanoAula(ponta, v)}
+                        options={opcoesPredefinirPlanoAula}
+                        showPlaceholder
+                      />
+                    </div>
+                    <div>
+                      <RotuloCampo texto={rotulo} colecao="plano_aula" campo={campo} prefixo={<RequiredAsterisk />} />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="DD/MM/AAAA"
+                        disabled={!!gerarPlanoAulaPredefinir[ponta]}
+                        className={`w-full rounded-[3px] border ${gerarPlanoAulaErros.includes(campo) ? 'border-red-500' : 'border-slate-300'} bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa] disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}
+                        value={gerarPlanoAulaPeriodo[campo]}
+                        onChange={(e) => setGerarPlanoAulaPeriodo((p) => ({ ...p, [campo]: applyDateMask(e.target.value) }))}
+                      />
+                    </div>
+                  </React.Fragment>
+                ))}
+              </div>
+              <p className="-mt-[5px] text-[13px] text-slate-500">O Predefinir só puxa a data do item escolhido; a escolha não é gravada e não influencia a geração.</p>
+              {/* Seção 2: um campo por tipo de feriado (colunas ie_feriado_*): marcado = gera plano nos feriados desse tipo. */}
+              <div className="grid gap-[10px]">
+                {([['M', 'ie_feriado_municipal', 'Gerar plano em feriado municipal'], ['E', 'ie_feriado_estadual', 'Gerar plano em feriado estadual'], ['N', 'ie_feriado_nacional', 'Gerar plano em feriado nacional']] as const).map(([tipo, campo, rotulo]) => (
+                  <div key={tipo}>
+                    <RotuloCampo texto={rotulo} colecao="plano_aula" campo={campo} />
+                    <label className="inline-flex items-center gap-2 text-sm cursor-pointer min-h-[34px]">
                       <input
                         type="checkbox"
                         className="cg-checkbox"
+                        aria-label={rotulo}
                         checked={gerarPlanoAulaTiposFeriado.includes(tipo)}
                         onChange={(e) => setGerarPlanoAulaTiposFeriado((atual) => (e.target.checked ? [...new Set([...atual, tipo])] : atual.filter((t) => t !== tipo)))}
                       />
-                      <span>{rotulo}</span>
+                      <span>Sim</span>
                     </label>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 px-[15px] pb-[15px]">
+            <div className="flex items-center justify-end gap-2 px-[15px] pb-[15px]">
+              <button
+                type="button"
+                onClick={() => { setGerarPlanoAulaErros([]); setGerarPlanoAulaEtapa('horarios'); }}
+                disabled={gerarPlanoAulaSaving}
+                className="mr-auto inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer disabled:cursor-default disabled:opacity-40"
+              >
+                Voltar
+              </button>
               <button
                 type="button"
                 onClick={closeGerarPlanoAulaModal}
@@ -17890,53 +17806,6 @@ export default function Home() {
             </div>
           </form>
         </div>
-      )}
-
-      {horarioAulaFilterModalOpen && view === "list" && activeSection === "estruturaAcademica" && alunoManageSelection === 'horariosAula' && (
-        <CadastroGeralFilterModal
-          open={horarioAulaFilterModalOpen}
-          onClose={() => setHorarioAulaFilterModalOpen(false)}
-          filterForm={horarioAulaFilterForm}
-          setFilterForm={setHorarioAulaFilterForm}
-          onSubmit={handleHorarioAulaFilterSubmit}
-          onSalvarFiltro={() => { void salvarFiltroDaTela('horario_aula', { form: horarioAulaFilterForm, extra: horarioAulaFiltroExtra }, () => handleHorarioAulaFilterSubmit(EVENTO_SUBMIT)); }}
-          onClear={clearHorarioAulaFilter}
-          colecao="horario_aula"
-          campoDescricao="nr_seq_turma_disciplina"
-          hideDescricao
-          extraFields={(
-            <>
-              <div className="sm:col-span-9">
-                <RotuloCampo texto="Turma x Disciplina" colecao="horario_aula" campo="nr_seq_turma_disciplina" />
-                <Select
-                  value={horarioAulaFiltroExtra.nr_seq_turma_disciplina}
-                  onChange={(v) => setHorarioAulaFiltroExtra((f) => ({ ...f, nr_seq_turma_disciplina: v }))}
-                  options={turmasDisciplinas
-                    .map((td) => ({ value: String(td.nr_sequencia), label: descricaoTurmaDisciplinaPorSeq(td.nr_sequencia) }))
-                    .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'))}
-                />
-              </div>
-              <div className="sm:col-span-6">
-                <RotuloCampo texto="Dia da semana" colecao="horario_aula" campo="ie_dia_semana" />
-                <Select
-                  value={horarioAulaFiltroExtra.ie_dia_semana}
-                  onChange={(v) => setHorarioAulaFiltroExtra((f) => ({ ...f, ie_dia_semana: v }))}
-                  options={DIAS_SEMANA_OPCOES.map((o) => ({ value: o.value, label: o.label }))}
-                />
-              </div>
-              <div className="sm:col-span-6">
-                <RotuloCampo texto="Horário" colecao="horario_aula" campo="nr_seq_horario" />
-                <Select
-                  value={horarioAulaFiltroExtra.nr_seq_horario}
-                  onChange={(v) => setHorarioAulaFiltroExtra((f) => ({ ...f, nr_seq_horario: v }))}
-                  options={[...horarios]
-                    .sort((a, b) => String(a.hr_inicial ?? '').localeCompare(String(b.hr_inicial ?? '')))
-                    .map((h) => ({ value: String(h.nr_sequencia), label: descricaoHorarioPorSeq(h.nr_sequencia) }))}
-                />
-              </div>
-            </>
-          )}
-        />
       )}
 
       {turmaFilterModalOpen && view === "list" && activeSection === "estruturaAcademica" && alunoManageSelection === 'turmas' && (
@@ -19309,24 +19178,6 @@ export default function Home() {
         />
       )}
 
-      {/* ── Lookup: Turma x Disciplina / Horário (formulário de Horários de Aula) ── */}
-      {horarioAulaLookupCampo && (
-        <LookupModal
-          key={horarioAulaLookupCampo}
-          {...configLookup(horarioAulaLookupCampo === 'nr_seq_turma_disciplina' ? 'turma_disciplina' : 'horario', true)}
-          onAdicionar={botaoAdicionarDoLookup(
-            horarioAulaLookupCampo === 'nr_seq_turma_disciplina' ? 'turma_disciplina' : 'horario',
-            () => setHorarioAulaLookupCampo(null),
-            (nr) => { const campo = horarioAulaLookupCampo; setHorarioAulaExtra((h) => ({ ...h, [campo]: String(nr) })); },
-          )}
-          onClose={() => setHorarioAulaLookupCampo(null)}
-          onSelect={(item) => {
-            setHorarioAulaExtra((h) => ({ ...h, [horarioAulaLookupCampo]: String(item.nr_sequencia) }));
-            setHorarioAulaLookupCampo(null);
-          }}
-        />
-      )}
-
       {/* ── Lookup: Turma x Disciplina (filtro de Plano de Aula) ── */}
       {planoAulaFiltroTdLookupOpen && (
         <LookupModal
@@ -19717,11 +19568,13 @@ export default function Home() {
           : auditDocumentType === 'disciplina'
           ? ['nr_sequencia', 'ds_disciplina', 'ds_observacao', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'plano_aula'
-          ? ['nr_sequencia', 'nr_seq_turma_disciplina', 'dt_aula', 'ie_dia_semana', 'nr_seq_horario', 'nr_seq_horario_aula', 'dt_criacao', 'dt_alteracao']
-          : auditDocumentType === 'horario_aula'
-          ? ['nr_sequencia', 'nr_seq_turma_disciplina', 'ie_dia_semana', 'nr_seq_horario', 'ie_status', 'dt_criacao', 'dt_alteracao']
+          ? ['nr_sequencia', 'nr_seq_turma_disciplina', 'dt_aula', 'ie_dia_semana', 'nr_seq_horario', 'ie_feriado_municipal', 'ie_feriado_estadual', 'ie_feriado_nacional', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'horario'
           ? ['nr_sequencia', 'ds_horario', 'hr_inicial', 'hr_final', 'ie_status', 'dt_criacao', 'dt_alteracao']
+          : auditDocumentType === 'periodo_letivo_etapa'
+          ? ['nr_sequencia', 'nr_seq_periodo_letivo', 'ds_etapa', 'dt_inicial', 'dt_final', 'ie_frequencia', 'ie_notas', 'dt_criacao', 'dt_alteracao']
+          : auditDocumentType === 'turma_disciplina_professor'
+          ? ['nr_sequencia', 'nr_seq_turma_disciplina', 'nr_seq_professor', 'ie_tipo', 'dt_inicial', 'dt_final', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'turma_disciplina'
           ? ['nr_sequencia', 'nr_seq_turma', 'nr_seq_disciplina', 'ie_status', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'copia'
@@ -19917,6 +19770,9 @@ export default function Home() {
                       dt_feriado: 'Data',
                       ds_feriado: 'Descrição',
                       ie_tipo_feriado: 'Tipo',
+                      ds_etapa: 'Descrição',
+                      ie_frequencia: 'Frequência',
+                      ie_notas: 'Notas',
                       ds_usuario: 'Usuário',
                       ds_usuario_alternativo: 'Usuário alternativo',
                       ie_status: 'Status',
@@ -20021,6 +19877,12 @@ export default function Home() {
                       ie_dia_semana: 'Dia da semana',
                       nr_seq_horario: 'Horário',
                       nr_seq_horario_aula: 'Horário de aula',
+                      ie_feriado_municipal: 'Gerar plano em feriado municipal',
+                      ie_feriado_estadual: 'Gerar plano em feriado estadual',
+                      ie_feriado_nacional: 'Gerar plano em feriado nacional',
+                      nr_seq_professor: 'Professor',
+                      dt_inicial: 'Data inicial',
+                      dt_final: 'Data final',
                       dt_aula: 'Data da aula',
                       qt_copias: 'Cópias',
                       qt_folhas: 'Folhas',
@@ -20216,6 +20078,7 @@ export default function Home() {
                         nr_seq_tipo_papel: () => tiposPapel.find((t) => t.nr_sequencia === seq)?.ds_tipo_papel,
                         nr_seq_ativo: () => ativos.find((a) => a.nr_sequencia === seq)?.ds_ativo,
                         nr_seq_colaborador: () => nomeColaboradorPorSeq(seq),
+                        nr_seq_professor: () => nomeColaboradorPorSeq(seq),
                         nr_seq_equipe: () => equipes.find((e) => e.nr_sequencia === seq)?.ds_equipe,
                         nr_seq_fornecedor: () => nomeColaboradorPorSeq(seq),
                         nr_seq_grau_parentesco: () => grausParentesco.find((g) => g.nr_sequencia === seq)?.ds_grau_parentesco,
@@ -20238,7 +20101,7 @@ export default function Home() {
                         const descricao = Number.isFinite(seq) ? descricaoPorSeq[field]() : undefined;
                         return descricao ? `${seq} - ${descricao}` : String(normalized);
                       }
-                      if (field === 'ie_coordenador' || field === 'ie_professor' || field === 'ie_fornecedor' || field === 'ie_prestador_servico' || field === 'ie_badge_teste' || field === 'ie_frente_verso' || field === 'ie_grampear' || field === 'ie_guilhotinar') {
+                      if (field === 'ie_coordenador' || field === 'ie_frequencia' || field === 'ie_notas' || field === 'ie_feriado_municipal' || field === 'ie_feriado_estadual' || field === 'ie_feriado_nacional' || field === 'ie_professor' || field === 'ie_fornecedor' || field === 'ie_prestador_servico' || field === 'ie_badge_teste' || field === 'ie_frente_verso' || field === 'ie_grampear' || field === 'ie_guilhotinar') {
                         return String(normalized) === 'S' ? 'Sim' : String(normalized) === 'N' ? 'Não' : String(normalized);
                       }
                       if (field === 'ie_dia_semana') {
@@ -20279,6 +20142,9 @@ export default function Home() {
                       }
                       if (field === 'pdf_orientacao') {
                         return String(normalized) === 'P' ? 'Padrão' : String(normalized) === 'I' ? 'Invertido' : String(normalized);
+                      }
+                      if (field === 'ie_tipo' && auditDocumentType === 'turma_disciplina_professor') {
+                        return rotuloTipoProfessor(String(normalized)) || String(normalized);
                       }
                       if (field === 'ie_tipo_feriado') {
                         return rotuloTipoFeriado(String(normalized)) || String(normalized);
@@ -20931,6 +20797,27 @@ export default function Home() {
         </div>
       )}
 
+      {/* ── Gerar plano de aula: erro (ex.: planos com registros dependentes) ── */}
+      {gerarPlanoAulaErroModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setGerarPlanoAulaErroModal(null)} />
+          <div className="relative w-full max-w-[460px] bg-white modal-dark p-0 shadow-xl shadow-black/20">
+            <div className="flex items-center justify-between bg-[#ccc] px-[15px]">
+              <h2 className="text-base font-semibold" style={{ color: '#000' }}>Gerar plano de aula</h2>
+              <button type="button" onClick={() => setGerarPlanoAulaErroModal(null)} className="inline-flex h-9 items-center justify-center rounded-[3px] text-slate-700 transition cursor-pointer p-0" aria-label="Fechar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div className="px-[15px] pt-[15px]">
+              <p className="text-sm text-slate-900">{gerarPlanoAulaErroModal}</p>
+            </div>
+            <div className="flex justify-end gap-2 px-[15px] pt-10 pb-[15px]">
+              <button type="button" onClick={() => setGerarPlanoAulaErroModal(null)} className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center" style={{ backgroundColor: '#003056', borderBottomColor: '#000' }}>OK</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal de visualização de Colaborador (leitura) */}
       <ColaboradorViewModal
         colaborador={comAutorExibicao(colaboradorView)}
@@ -21047,7 +20934,7 @@ export default function Home() {
       {(
         gerandoMatricula || parametrosSaving || relatorioGerando ||
         submitting || pjSubmitting || adminSubmitting || cgSubmitting ||
-        perfilSubmitting || imagemSubmitting || renomearSubmitting || categoriaSubmitting || cursoSubmitting || disciplinaSubmitting || horarioSubmitting || horarioAulaSubmitting || gerarPlanoAulaSaving || turmaSubmitting || turmaDisciplinaSubmitting || copiaSubmitting || alterarStatusCopiaSaving ||
+        perfilSubmitting || imagemSubmitting || renomearSubmitting || categoriaSubmitting || cursoSubmitting || disciplinaSubmitting || horarioSubmitting || gerarPlanoAulaSaving || turmaSubmitting || turmaDisciplinaSubmitting || copiaSubmitting || alterarStatusCopiaSaving ||
         alunoSubmitting || colaboradorSubmitting || periodoLetivoSubmitting || statusPeriodoSaving ||
         alterarStatusSaving || alterarIngressoSaving || alterarAdmissaoSaving || alterarStatusColaboradorSaving ||
         ativoStatusSaving || enviarManutSaving || concluirManutSaving || cancelarManutSaving || periodoLetivoFeriadoSaving || ativoResponsavelSaving || alunoResponsavelSaving || documentoSaving || relacionamentoSaving || pfDetalheSaving || ativoTransferirSaving || assumirAtivosSaving ||

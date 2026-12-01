@@ -5,6 +5,7 @@ import CampoCorPaleta from "@/components/ui/CampoCorPaleta";
 import Select from "@/components/ui/Select";
 import { formatDate } from "@/lib/pessoaFisicaUtils";
 import { rotuloTipoFeriado } from "@/lib/periodoLetivoFeriadoUtils";
+import { rotuloTipoProfessor } from "@/lib/turmaDisciplinaProfessorUtils";
 import { formatarMedida } from "@/lib/cadastroGeralUtils";
 import { getDataSource } from "@/lib/relatorioDataSources";
 import { rotuloStatusRelacionamento } from "@/lib/relacionamentoUtils";
@@ -120,6 +121,26 @@ export const FORMULARIOS_GENERICOS: Record<string, SecaoGenerica[]> = {
       { campo: "nr_sequencia", rotulo: "Sequência", span: 1 },
       { campo: "nr_seq_colaborador", rotulo: "Colaborador", span: 5 },
       { campo: "nr_seq_equipe", rotulo: "Equipe", span: 6 },
+    ],
+  }],
+  turma_disciplina_professor: [{
+    campos: [
+      { campo: "nr_sequencia", rotulo: "Sequência", span: 1 },
+      { campo: "nr_seq_turma_disciplina", rotulo: "Turma x Disciplina", span: 11 },
+      { campo: "nr_seq_professor", rotulo: "Professor", span: 5 },
+      { campo: "ie_tipo", rotulo: "Tipo", span: 3, formatar: (v) => rotuloTipoProfessor(texto(v)) },
+      { campo: "dt_inicial", rotulo: "Data inicial", span: 2 },
+      { campo: "dt_final", rotulo: "Data final", span: 2 },
+    ],
+  }],
+  periodo_letivo_etapa: [{
+    campos: [
+      { campo: "nr_sequencia", rotulo: "Sequência", span: 1 },
+      { campo: "ds_etapa", rotulo: "Descrição", span: 5 },
+      { campo: "dt_inicial", rotulo: "Data inicial", span: 2 },
+      { campo: "dt_final", rotulo: "Data final", span: 2 },
+      { campo: "ie_frequencia", rotulo: "Frequência", span: 1, formatar: (v) => (texto(v) === "S" ? "Sim" : "Não") },
+      { campo: "ie_notas", rotulo: "Notas", span: 1, formatar: (v) => (texto(v) === "S" ? "Sim" : "Não") },
     ],
   }],
   periodo_letivo_feriado: [{

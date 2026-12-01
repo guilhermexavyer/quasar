@@ -10,6 +10,7 @@ export interface ColDef {
 export const HORARIO_COLUMNS: ColDef[] = [
   { key: "nr_sequencia", label: "#", dataClass: "text-right" },
   { key: "ds_horario", label: "Descrição" },
+  { key: "ie_dia_semana", label: "Dia da semana" },
   { key: "hr_inicial", label: "Horário inicial" },
   { key: "hr_final", label: "Horário final" },
   { key: "ie_status", label: "Status" },
@@ -22,6 +23,7 @@ export const HORARIO_COLUMNS: ColDef[] = [
 export const HORARIO_FIELD_INFOS = {
   nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "horario" },
   ds_horario: { type: "string", field: "ds_horario", collection: "horario" },
+  ie_dia_semana: { type: "string", field: "ie_dia_semana", collection: "horario" },
   hr_inicial: { type: "time", field: "hr_inicial", collection: "horario" },
   hr_final: { type: "time", field: "hr_final", collection: "horario" },
   ie_status: { type: "string", field: "ie_status", collection: "horario" },

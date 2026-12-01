@@ -208,9 +208,79 @@ export async function criar(tabela: string, dados: Registro, sessao: Sessao, opc
  */
 export async function criarEmLote(tabela: string, lista: Registro[], sessao: Sessao): Promise<number> {
   if (lista.length === 0) return 0;
+  const { criados } = await substituirEmLote(tabela, [], () => lista, sessao);
+  return criados;
+}
+
+export interface ResultadoSubstituicao {
+  /** Registros excluídos (com cópia em Exclusões). */
+  excluidos: number;
+  /** Registros que não puderam ser excluídos por terem registros dependentes (continuam). */
+  mantidos: Set<number>;
+  criados: number;
+}
+
+/**
+ * Substitui registros numa só transação (ex.: os planos de aula de um período, ao gerar de
+ * novo): exclui os de `aExcluir` (cada um com cópia em Exclusões); o que tiver registro
+ * dependente (chave estrangeira) não é excluído e continua. Depois grava os registros de
+ * `montarNovos(mantidos)`, com os campos de controle e a auditoria ("create"), como `criar`.
+ * Ou tudo é gravado, ou nada.
+ */
+export async function substituirEmLote(
+  tabela: string,
+  aExcluir: number[],
+  montarNovos: (mantidos: ReadonlySet<number>) => Registro[],
+  sessao: Sessao,
+  perfil?: PerfilEmUso,
+  /**
+   * Com ele, registro com dependentes não fica: a substituição toda é recusada (nada é
+   * gravado) com a mensagem devolvida para as sequências desses registros.
+   */
+  recusarDependentes?: (nrs: number[]) => string
+): Promise<ResultadoSubstituicao> {
   const colunas = await colunasDe(tabela);
   const agora = new Date().toISOString();
+  const dependencias = await dependenciasDe(tabela);
+  // Poucas consultas, não algumas por registro: o banco pode estar longe (cada ida conta).
   return transacao(async (db) => {
+    let excluidos = 0;
+    const mantidos = new Set<number>();
+    if (aExcluir.length > 0) {
+      const { rows: atuais } = await db.query<Registro>(
+        `select * from ${ident(tabela)} where nr_sequencia = any($1::bigint[]) for update`,
+        [aExcluir]
+      );
+      // Registros com dependentes (chave estrangeira apontando para eles) continuam.
+      for (const { tabela: tabelaRef, coluna } of dependencias) {
+        const { rows } = await db.query<{ nr: string }>(
+          `select distinct ${ident(coluna)}::text as nr from ${ident(tabelaRef)} where ${ident(coluna)} = any($1::bigint[])`,
+          [aExcluir]
+        );
+        rows.forEach((r) => mantidos.add(Number(r.nr)));
+      }
+      if (recusarDependentes && mantidos.size > 0) {
+        throw new ErroValidacao(recusarDependentes([...mantidos].sort((a, b) => a - b)));
+      }
+      const removiveis = atuais.filter((r) => !mantidos.has(Number(r.nr_sequencia)));
+      if (removiveis.length > 0) {
+        await db.query(`delete from ${ident(tabela)} where nr_sequencia = any($1::bigint[])`, [removiveis.map((r) => Number(r.nr_sequencia))]);
+        await inserirEmBlocos(
+          db,
+          "insert into log_exclusao (ds_tabela, nr_seq_registro, dados, dt_exclusao, ds_usuario_exclusao, nr_seq_usuario, nr_seq_perfil_exclusao, ds_perfil_exclusao)",
+          ["", "", "::jsonb", "", "", "", "", ""],
+          removiveis.map((r) => [
+            tabela, Number(r.nr_sequencia), JSON.stringify(paraHistorico(tabela, colunas, r)), agora,
+            sessao.nomeUsuario, sessao.nrUsuario, perfil?.nr_sequencia ?? null, perfil?.ds_perfil ?? "",
+          ])
+        );
+        excluidos = removiveis.length;
+      }
+    }
+
+    const lista = montarNovos(mantidos);
+    // Agrupados pelas colunas preenchidas (um insert de várias linhas por grupo).
+    const grupos = new Map<string, { nomes: string[]; linhas: unknown[][] }>();
     for (const dados of lista) {
       const { valores, desconhecidas } = paraBanco(colunas, dados);
       avisarDesconhecidas(tabela, desconhecidas);
@@ -219,16 +289,66 @@ export async function criarEmLote(tabela: string, lista: Registro[], sessao: Ses
       valores.set("ds_usuario_criacao", sessao.nomeUsuario);
       valores.set("ds_usuario_alteracao", sessao.nomeUsuario);
       const nomes = [...valores.keys()];
-      const { rows } = await db.query<Registro>(
-        `insert into ${ident(tabela)} (${nomes.map(ident).join(", ")})
-         values (${nomes.map((n, i) => parametro(colunas.get(n)!, i + 1)).join(", ")}) returning *`,
-        nomes.map((n) => valores.get(n))
-      );
-      const linha = rows[0];
-      await registrarAuditoria(db, tabela, Number(linha.nr_sequencia), "create", agora, sessao, paraHistorico(tabela, colunas, linha));
+      const chave = nomes.join(",");
+      const grupo = grupos.get(chave) ?? { nomes, linhas: [] };
+      grupo.linhas.push(nomes.map((n) => valores.get(n)));
+      grupos.set(chave, grupo);
     }
-    return lista.length;
+    for (const { nomes, linhas } of grupos.values()) {
+      const criadas = await inserirEmBlocos(
+        db,
+        `insert into ${ident(tabela)} (${nomes.map(ident).join(", ")})`,
+        nomes.map((n) => (colunas.get(n) === "json" ? "::jsonb" : "")),
+        linhas,
+        " returning *"
+      );
+      await inserirEmBlocos(
+        db,
+        `insert into log_auditoria (ds_colecao, nr_seq_registro, nr_seq_usuario, usuario_nome, acao, "timestamp", detalhes)`,
+        ["", "", "", "", "", "", "::jsonb"],
+        criadas.map((linha) => [
+          tabela, Number(linha.nr_sequencia), sessao.nrUsuario, sessao.nomeUsuario, "create", agora,
+          JSON.stringify(paraHistorico(tabela, colunas, linha)),
+        ])
+      );
+    }
+    return { excluidos, mantidos, criados: lista.length };
   });
+}
+
+/** Chaves estrangeiras (de uma coluna) que apontam para a tabela, lidas uma vez por processo. */
+const dependenciasCache = new Map<string, Promise<{ tabela: string; coluna: string }[]>>();
+function dependenciasDe(tabela: string): Promise<{ tabela: string; coluna: string }[]> {
+  let p = dependenciasCache.get(tabela);
+  if (!p) {
+    p = query<{ tabela: string; coluna: string }>(
+      `select c.conrelid::regclass::text as tabela, a.attname as coluna
+         from pg_constraint c
+         join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+        where c.contype = 'f' and c.confrelid = $1::regclass and array_length(c.conkey, 1) = 1`,
+      [tabela]
+    ).then((r) => r.rows.map((x) => ({ tabela: x.tabela.replace(/^public\./, "").replace(/"/g, ""), coluna: x.coluna })));
+    p.catch(() => dependenciasCache.delete(tabela));
+    dependenciasCache.set(tabela, p);
+  }
+  return p;
+}
+
+/**
+ * Insert de várias linhas por comando (em blocos, para não passar do limite de parâmetros).
+ * `cabecalho`: "insert into t (a, b)"; `conversoes`: sufixo de cada coluna (ex.: "::jsonb").
+ */
+async function inserirEmBlocos(db: Executor, cabecalho: string, conversoes: string[], linhas: unknown[][], sufixo = ""): Promise<Registro[]> {
+  const n = conversoes.length;
+  const porBloco = Math.max(1, Math.floor(60000 / Math.max(1, n)));
+  const saida: Registro[] = [];
+  for (let i = 0; i < linhas.length; i += porBloco) {
+    const bloco = linhas.slice(i, i + porBloco);
+    const valores = bloco.map((_, r) => `(${conversoes.map((c, k) => `$${r * n + k + 1}${c}`).join(", ")})`).join(", ");
+    const { rows } = await db.query<Registro>(`${cabecalho} values ${valores}${sufixo}`, bloco.flat());
+    saida.push(...rows);
+  }
+  return saida;
 }
 
 /* ── Atualização ── */

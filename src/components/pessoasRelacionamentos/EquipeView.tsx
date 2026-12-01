@@ -43,6 +43,7 @@ import {
 } from "@/services/relacionamentoService";
 import type { Equipe, EquipeMembro } from "@/types/relacionamento";
 import { manterNaTela } from "@/lib/posicaoNaTela";
+import { setasDoDetalhe } from "@/lib/setasDetalhe";
 
 const CLASSE_CAMPO = "w-full rounded-[3px] border bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa] disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500";
 const CLASSE_LINK = "inline-flex items-center rounded-[3px] border border-transparent bg-transparent px-4 py-2.5 text-sm font-normal text-[#066fc5] transition cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2 active:outline active:outline-1 active:outline-[#066fc5] active:outline-offset-2";
@@ -902,6 +903,8 @@ function MembrosDaEquipe({
   }
 
   const tipoLookup = lookup ? TIPOS_MEMBRO.find((t) => t.campo === lookup) : undefined;
+  // Setas: na lista, entre as equipes; no "Ver" de um membro, entre os membros.
+  const setas = setasDoDetalhe({ ordenados, emFormulario: !!aberto, abertoId: aberto?.id, abrir: abrirMembro, pai: { anterior, proxima: proximo, temAnterior, temProxima: temProximo } });
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -916,7 +919,7 @@ function MembrosDaEquipe({
             showPlaceholder={false}
             className="!w-[220px]"
           />
-          <Setas anterior={() => { fecharFormulario(); anterior(); }} proximo={() => { fecharFormulario(); proximo(); }} temAnterior={temAnterior} temProximo={temProximo} />
+          <Setas anterior={setas.anterior} proximo={setas.proxima} temAnterior={setas.temAnterior} temProximo={setas.temProxima} />
           <NavegacaoRegistros
             className="ml-2"
             itens={[

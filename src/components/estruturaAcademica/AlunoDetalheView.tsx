@@ -20,6 +20,7 @@ import SearchIcon from "@/components/ui/SearchIcon";
 import { elementoVisivel } from "@/lib/visibilidade";
 import NavegacaoRegistros, { type ItemNavegacao } from "@/components/ui/NavegacaoRegistros";
 import DocumentosPessoa from "@/components/pessoasRelacionamentos/DocumentosPessoa";
+import { setasDoDetalhe, type SetasDetalhe } from "@/lib/setasDetalhe";
 import AbasRegistros from "@/components/ui/AbasRegistros";
 import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 import { manterNaTela } from "@/lib/posicaoNaTela";
@@ -327,7 +328,9 @@ export default function AlunoDetalheView({
   const erroGrau = erros.includes('nr_seq_grau_parentesco');
 
   /** Barra superior: dropdown pai, setas, navegação ("Aluno: ..." + níveis da aba), abas e ações. */
-  function barraSuperior(navegacao: ItemNavegacao[], acoes: ReactNode, emFormulario: boolean) {
+  /** Barra com as setas: as do registro aberto na aba (filho) ou, sem ele, as do registro pai. */
+  function barraSuperior(navegacao: ItemNavegacao[], acoes: ReactNode, emFormulario: boolean, setasFilho?: SetasDetalhe) {
+    const setas = setasFilho ?? { anterior: onPrevRecord, proxima: onNextRecord, temAnterior: hasPrevRecord, temProxima: hasNextRecord };
     return (
       <div className="flex items-center justify-between gap-3 min-h-[42px]">
         <div className="flex items-center gap-2 min-w-0">
@@ -340,10 +343,10 @@ export default function AlunoDetalheView({
             className="!w-[220px]"
           />
           <div className="flex items-center gap-1">
-            <button type="button" onClick={onPrevRecord} disabled={!hasPrevRecord} className={classeSeta(hasPrevRecord)} style={{ borderBottomColor: '#000' }} aria-label="Registro anterior">
+            <button type="button" onClick={setas.anterior} disabled={!setas.temAnterior} className={classeSeta(setas.temAnterior)} style={{ borderBottomColor: '#000' }} aria-label="Registro anterior">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
             </button>
-            <button type="button" onClick={onNextRecord} disabled={!hasNextRecord} className={classeSeta(hasNextRecord)} style={{ borderBottomColor: '#000' }} aria-label="Próximo registro">
+            <button type="button" onClick={setas.proxima} disabled={!setas.temProxima} className={classeSeta(setas.temProxima)} style={{ borderBottomColor: '#000' }} aria-label="Próximo registro">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18 15 12 9 6" /></svg>
             </button>
           </div>
@@ -365,7 +368,7 @@ export default function AlunoDetalheView({
       <DocumentosPessoa
         tipo="aluno"
         nrDono={aluno.nr_sequencia}
-        barra={({ navegacao, acoes, emFormulario }) => barraSuperior(navegacao, acoes, emFormulario)}
+        barra={({ navegacao, acoes, emFormulario, setas }) => barraSuperior(navegacao, acoes, emFormulario, setas)}
         onOpenAudit={onOpenAuditColecao}
         resolverNomeAutor={resolverNomeAutor}
         onMessage={onMessage}
@@ -376,6 +379,9 @@ export default function AlunoDetalheView({
       />
     );
   }
+
+  // Setas: na lista, entre os alunos; no "Ver" de um responsável, entre os responsáveis.
+  const setasResponsaveis = form ? setasDoDetalhe({ ordenados: responsaveisOrdenados, emFormulario: true, abertoId: form.id, abrir: abrirResponsavel, pai: { anterior: onPrevRecord, proxima: onNextRecord, temAnterior: hasPrevRecord, temProxima: hasNextRecord } }) : undefined;
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -401,6 +407,7 @@ export default function AlunoDetalheView({
           </button>
         ),
         !!form,
+        setasResponsaveis,
       )}
 
       {form ? (

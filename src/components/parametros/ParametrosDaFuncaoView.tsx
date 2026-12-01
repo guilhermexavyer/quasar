@@ -25,6 +25,7 @@ import {
   COLECAO_PARAM_FERIADO_PERIODO_ENCERRADO,
   COLECAO_PARAM_TURMA_PERIODO_ENCERRADO,
   COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO,
+  COLECAO_PARAM_CONFLITO_HORARIO_PLANO_AULA,
   COLECAO_PARAM_COPIA_PERIODO_ENCERRADO,
   COLECAO_PARAM_MATRICULA_ALUNO,
   COLECAO_PARAM_MATRICULA_COLABORADOR,
@@ -214,6 +215,13 @@ export const PARAMETROS_ESTRUTURA_ACADEMICA: ParametroDef[] = [
     dropdown: "Turmas x Disciplinas",
     parametro: "Permitir turma com período letivo encerrado",
     colecao: COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO,
+    tipo: "simNao",
+  },
+  {
+    id: "turma_disciplina_conflito_horario",
+    dropdown: "Turmas x Disciplinas",
+    parametro: "Permitir gerar plano de aula em horário já ocupado na turma",
+    colecao: COLECAO_PARAM_CONFLITO_HORARIO_PLANO_AULA,
     tipo: "simNao",
   },
 ];

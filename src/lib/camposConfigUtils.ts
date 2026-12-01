@@ -439,11 +439,9 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "turma_disciplina.nr_seq_turma", label: "Turma", tipo: "Turmas x Disciplinas", colecao: "turma_disciplina" },
     { key: "turma_disciplina.nr_seq_disciplina", label: "Disciplina", tipo: "Turmas x Disciplinas", colecao: "turma_disciplina" },
     { key: "horario.ds_horario", label: "Descrição", tipo: "Horários", colecao: "horario" },
+    { key: "horario.ie_dia_semana", label: "Dia da semana", tipo: "Horários", colecao: "horario" },
     { key: "horario.hr_inicial", label: "Horário inicial", tipo: "Horários", colecao: "horario" },
     { key: "horario.hr_final", label: "Horário final", tipo: "Horários", colecao: "horario" },
-    { key: "horario_aula.nr_seq_turma_disciplina", label: "Turma x Disciplina", tipo: "Horários de Aula", colecao: "horario_aula" },
-    { key: "horario_aula.ie_dia_semana", label: "Dia da semana", tipo: "Horários de Aula", colecao: "horario_aula" },
-    { key: "horario_aula.nr_seq_horario", label: "Horário", tipo: "Horários de Aula", colecao: "horario_aula" },
     { key: "periodo_letivo.nr_ano", label: "Ano", tipo: "Período letivo", colecao: "periodo_letivo" },
     { key: "periodo_letivo.ds_periodo_letivo", label: "Descrição", tipo: "Período letivo", colecao: "periodo_letivo" },
     { key: "periodo_letivo.qt_dias_letivos", label: "Dias letivos", tipo: "Período letivo", colecao: "periodo_letivo" },
@@ -453,6 +451,16 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "periodo_letivo_feriado.dt_feriado", label: "Data", tipo: "Período letivo > Feriados", colecao: "periodo_letivo_feriado" },
     { key: "periodo_letivo_feriado.ds_feriado", label: "Descrição", tipo: "Período letivo > Feriados", colecao: "periodo_letivo_feriado" },
     { key: "periodo_letivo_feriado.ie_tipo_feriado", label: "Tipo", tipo: "Período letivo > Feriados", colecao: "periodo_letivo_feriado" },
+    // Etapas do período letivo (Sequência é preenchida pelo sistema).
+    { key: "periodo_letivo_etapa.ds_etapa", label: "Descrição", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
+    { key: "periodo_letivo_etapa.dt_inicial", label: "Data inicial", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
+    { key: "periodo_letivo_etapa.dt_final", label: "Data final", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
+    { key: "periodo_letivo_etapa.ie_frequencia", label: "Frequência", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
+    { key: "periodo_letivo_etapa.ie_notas", label: "Notas", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
+    // Professores da Turma x Disciplina (Sequência é do sistema; Professor é sempre obrigatório).
+    { key: "turma_disciplina_professor.ie_tipo", label: "Tipo", tipo: "Turmas x Disciplinas > Professores", colecao: "turma_disciplina_professor" },
+    { key: "turma_disciplina_professor.dt_inicial", label: "Data inicial", tipo: "Turmas x Disciplinas > Professores", colecao: "turma_disciplina_professor" },
+    { key: "turma_disciplina_professor.dt_final", label: "Data final", tipo: "Turmas x Disciplinas > Professores", colecao: "turma_disciplina_professor" },
   ],
   controleCopias: [
     // Status: escolhido só no cadastro. Data do status e Motivo status são fixos (menu de contexto).

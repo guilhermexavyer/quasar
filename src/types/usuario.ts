@@ -25,10 +25,13 @@ export interface Usuario {
   config_colunas_curso?: string;
   config_colunas_disciplina?: string;
   config_colunas_horario?: string;
-  config_colunas_horario_aula?: string;
   config_colunas_plano_aula?: string;
   /** Turmas x Disciplinas > duplo clique > Planos de Aula. */
   config_colunas_turma_disciplina_plano_aula?: string;
+  /** Turmas x Disciplinas > duplo clique > Professores. */
+  config_colunas_turma_disciplina_professor?: string;
+  /** Período letivo > duplo clique > Etapas. */
+  config_colunas_periodo_letivo_etapa?: string;
   config_colunas_turma?: string;
   config_colunas_turma_disciplina?: string;
   /* Controle de Cópias */

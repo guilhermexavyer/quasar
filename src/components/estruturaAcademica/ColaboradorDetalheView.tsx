@@ -7,6 +7,7 @@ import type { ConfigColunasTabela } from "@/components/ui/ResizableTable";
 import NavegacaoRegistros, { type ItemNavegacao } from "@/components/ui/NavegacaoRegistros";
 import AbasRegistros from "@/components/ui/AbasRegistros";
 import DocumentosPessoa from "@/components/pessoasRelacionamentos/DocumentosPessoa";
+import type { SetasDetalhe } from "@/lib/setasDetalhe";
 import type { CampoStatus } from "@/lib/camposConfigUtils";
 
 export type ColaboradorDetalheAba = "documentos";
@@ -63,7 +64,9 @@ export default function ColaboradorDetalheView({
   const classeSeta = (ativa: boolean) =>
     `inline-flex items-center justify-center rounded-[3px] border border-slate-300 bg-[#ddd] px-[5px] py-[5px] text-sm text-black cursor-pointer ${ativa ? "hover:bg-slate-300" : "opacity-40"}`;
 
-  function barraSuperior(navegacao: ItemNavegacao[], acoes: ReactNode, emFormulario: boolean) {
+  /** Barra com as setas: as do registro aberto na aba (filho) ou, sem ele, as do registro pai. */
+  function barraSuperior(navegacao: ItemNavegacao[], acoes: ReactNode, emFormulario: boolean, setasFilho?: SetasDetalhe) {
+    const setas = setasFilho ?? { anterior: onPrevRecord, proxima: onNextRecord, temAnterior: hasPrevRecord, temProxima: hasNextRecord };
     return (
       <div className="flex items-center justify-between gap-3 min-h-[42px]">
         <div className="flex items-center gap-2 min-w-0">
@@ -76,10 +79,10 @@ export default function ColaboradorDetalheView({
             className="!w-[220px]"
           />
           <div className="flex items-center gap-1">
-            <button type="button" onClick={onPrevRecord} disabled={!hasPrevRecord} className={classeSeta(hasPrevRecord)} style={{ borderBottomColor: "#000" }} aria-label="Registro anterior">
+            <button type="button" onClick={setas.anterior} disabled={!setas.temAnterior} className={classeSeta(setas.temAnterior)} style={{ borderBottomColor: "#000" }} aria-label="Registro anterior">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
             </button>
-            <button type="button" onClick={onNextRecord} disabled={!hasNextRecord} className={classeSeta(hasNextRecord)} style={{ borderBottomColor: "#000" }} aria-label="Próximo registro">
+            <button type="button" onClick={setas.proxima} disabled={!setas.temProxima} className={classeSeta(setas.temProxima)} style={{ borderBottomColor: "#000" }} aria-label="Próximo registro">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18 15 12 9 6" /></svg>
             </button>
           </div>
@@ -100,7 +103,7 @@ export default function ColaboradorDetalheView({
     <DocumentosPessoa
       tipo="colaborador"
       nrDono={colaborador.nr_sequencia}
-      barra={({ navegacao, acoes, emFormulario }) => barraSuperior(navegacao, acoes, emFormulario)}
+      barra={({ navegacao, acoes, emFormulario, setas }) => barraSuperior(navegacao, acoes, emFormulario, setas)}
       onOpenAudit={onOpenAudit}
       resolverNomeAutor={resolverNomeAutor}
       onMessage={onMessage}

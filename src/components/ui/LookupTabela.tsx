@@ -32,6 +32,10 @@ interface LookupTabelaProps<T extends LookupLinha> {
     marcados: ReadonlySet<number>;
     alternar: (nrSequencia: number, marcar: boolean) => void;
     alternarTodos: (marcar: boolean) => void;
+    /** Linhas que não podem ser marcadas: estilo de registro inativo e caixa desabilitada. */
+    bloqueados?: ReadonlySet<number>;
+    /** Dica (title) da linha bloqueada. */
+    motivoBloqueio?: string;
   };
   /**
    * Ação por linha (ex.: "Permissões da função" em Delegar funções): coluna com um ícone, fixa
@@ -379,7 +383,7 @@ export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, o
                           type="checkbox"
                           className="cg-checkbox"
                           aria-label="Selecionar todos os registros do resultado"
-                          checked={ativos.length > 0 && ativos.every((l) => selecao.marcados.has(l.nr_sequencia))}
+                          checked={ativos.some((l) => !selecao.bloqueados?.has(l.nr_sequencia)) && ativos.filter((l) => !selecao.bloqueados?.has(l.nr_sequencia)).every((l) => selecao.marcados.has(l.nr_sequencia))}
                           onChange={(e) => selecao.alternarTodos(e.target.checked)}
                         />
                       </div>
@@ -419,9 +423,11 @@ export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, o
                 {sortedData.map((ativo) => (
                   <tr
                     key={ativo.id ?? ativo.nr_sequencia}
-                    className={`cursor-pointer hover:bg-[#eee] ${selectedId === (ativo.id ?? null) ? "row-selected" : ""}`}
+                    className={`cursor-pointer hover:bg-[#eee] ${selectedId === (ativo.id ?? null) ? "row-selected" : ""} ${selecao?.bloqueados?.has(ativo.nr_sequencia) ? "registro-desligado" : ""}`}
+                    title={selecao?.bloqueados?.has(ativo.nr_sequencia) ? selecao.motivoBloqueio : undefined}
                     onDoubleClick={() => {
                       setSelectedId(ativo.id ?? null);
+                      if (selecao?.bloqueados?.has(ativo.nr_sequencia)) return;
                       if (selecao) selecao.alternar(ativo.nr_sequencia, !selecao.marcados.has(ativo.nr_sequencia));
                       else onSelect(ativo);
                     }}
@@ -439,6 +445,7 @@ export default function LookupTabela<T extends LookupLinha>({ colunas, linhas, o
                             className="cg-checkbox"
                             aria-label={`Selecionar o registro ${ativo.nr_sequencia}`}
                             checked={selecao.marcados.has(ativo.nr_sequencia)}
+                            disabled={selecao.bloqueados?.has(ativo.nr_sequencia)}
                             onChange={(e) => selecao.alternar(ativo.nr_sequencia, e.target.checked)}
                           />
                         </span>

@@ -17,9 +17,11 @@ import BotaoSalvarEAdicionar from "@/components/ui/BotaoSalvarEAdicionar";
 import RequiredAsterisk from "@/components/ui/RequiredAsterisk";
 import { elementoVisivel } from "@/lib/visibilidade";
 import NavegacaoRegistros from "@/components/ui/NavegacaoRegistros";
-import AbasRegistros from "@/components/ui/AbasRegistros";
+import AbasRegistros, { type Aba } from "@/components/ui/AbasRegistros";
+import type { PeriodoLetivoDetalheAba } from "@/components/estruturaAcademica/PeriodoLetivoEtapasView";
 import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 import { manterNaTela } from "@/lib/posicaoNaTela";
+import { setasDoDetalhe } from "@/lib/setasDetalhe";
 
 /** Campos editáveis do feriado (os demais são preenchidos pelo sistema). */
 type CampoFeriado = 'dt_feriado' | 'ds_feriado' | 'ie_tipo_feriado';
@@ -36,6 +38,9 @@ const FORM_VAZIO: FormFeriado = { dt_feriado: '', ds_feriado: '', ie_tipo_feriad
 
 interface PeriodoLetivoFeriadosViewProps {
   periodo: PeriodoLetivo;
+  /** Abas permitidas (Feriados, Etapas) e troca de aba. */
+  abas?: Aba<PeriodoLetivoDetalheAba>[];
+  onTrocarAba?: (aba: PeriodoLetivoDetalheAba) => void;
   selectOptions: { value: string; label: string }[];
   manageSelection: string;
   onManageSelectionChange: (v: string) => void;
@@ -82,6 +87,8 @@ function chaveData(valor?: string): number {
  */
 export default function PeriodoLetivoFeriadosView({
   periodo,
+  abas = [{ valor: 'feriados', rotulo: 'Feriados' }],
+  onTrocarAba,
   selectOptions,
   manageSelection,
   onManageSelectionChange,
@@ -252,6 +259,9 @@ export default function PeriodoLetivoFeriadosView({
     }
   }
 
+  // Setas: na lista, entre os períodos letivos; no "Ver" de um feriado, entre os feriados.
+  const setas = setasDoDetalhe({ ordenados, emFormulario: !!form, abertoId: form?.id, abrir: abrirFeriado, pai: { anterior: onPrevRecord, proxima: onNextRecord, temAnterior: hasPrevRecord, temProxima: hasNextRecord } });
+
   const classeSeta = (ativo: boolean) =>
     `inline-flex items-center justify-center rounded-[3px] border border-slate-300 bg-[#ddd] px-[5px] py-[5px] text-sm text-black cursor-pointer ${ativo ? 'hover:bg-slate-300' : 'opacity-40'}`;
 
@@ -269,10 +279,10 @@ export default function PeriodoLetivoFeriadosView({
             className="!w-[220px]"
           />
           <div className="flex items-center gap-1">
-            <button type="button" onClick={onPrevRecord} disabled={!hasPrevRecord} className={classeSeta(hasPrevRecord)} style={{ borderBottomColor: '#000' }} aria-label="Registro anterior">
+            <button type="button" onClick={setas.anterior} disabled={!setas.temAnterior} className={classeSeta(setas.temAnterior)} style={{ borderBottomColor: '#000' }} aria-label="Registro anterior">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
             </button>
-            <button type="button" onClick={onNextRecord} disabled={!hasNextRecord} className={classeSeta(hasNextRecord)} style={{ borderBottomColor: '#000' }} aria-label="Próximo registro">
+            <button type="button" onClick={setas.proxima} disabled={!setas.temProxima} className={classeSeta(setas.temProxima)} style={{ borderBottomColor: '#000' }} aria-label="Próximo registro">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18 15 12 9 6" /></svg>
             </button>
           </div>
@@ -288,7 +298,7 @@ export default function PeriodoLetivoFeriadosView({
         </div>
         <div className="flex items-center gap-3">
         {!form && (
-          <AbasRegistros abas={[{ valor: 'feriados', rotulo: 'Feriados' }]} ativa="feriados" />
+          <AbasRegistros abas={abas} ativa="feriados" onChange={onTrocarAba} />
         )}
         {!form && (
           <button

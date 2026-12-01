@@ -3,19 +3,23 @@
 import { useMemo, useState } from "react";
 import type { PlanoAula } from "@/types/planoAula";
 import { formatDate } from "@/lib/pessoaFisicaUtils";
-import { rotuloDiaSemana, ordemDiaSemana } from "@/lib/horarioAulaUtils";
+import { rotuloDiaSemana, ordemDiaSemana } from "@/lib/diaSemanaUtils";
 import { numeroDaData } from "@/lib/planoAulaUtils";
 import Select from "@/components/ui/Select";
 import ResizableTable, { proximaOrdenacao, type ConfigColunasTabela, type ResizableTableColumn } from "@/components/ui/ResizableTable";
 import PaginationFooter, { usePagination } from "@/components/ui/PaginationFooter";
 import NavegacaoRegistros from "@/components/ui/NavegacaoRegistros";
-import AbasRegistros from "@/components/ui/AbasRegistros";
+import AbasRegistros, { type Aba } from "@/components/ui/AbasRegistros";
+import type { TurmaDisciplinaDetalheAba } from "@/components/estruturaAcademica/TurmaDisciplinaProfessoresView";
 import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 
 interface Props {
   /** Turma x Disciplina aberta (breadcrumb). */
   nrSequencia: number;
   descricao: string;
+  /** Abas permitidas (Professores, Planos de Aula) e troca de aba. */
+  abas: Aba<TurmaDisciplinaDetalheAba>[];
+  onTrocarAba: (aba: TurmaDisciplinaDetalheAba) => void;
   /** Planos de aula da Turma x Disciplina, já com Horário inicial e Horário final do horário vinculado. */
   planos: PlanoAula[];
   /** Descrição do horário (coluna "Descrição horário"). */
@@ -43,6 +47,8 @@ interface Props {
 export default function TurmaDisciplinaPlanosAulaView({
   nrSequencia,
   descricao,
+  abas,
+  onTrocarAba,
   planos,
   descricaoHorario,
   selectOptions,
@@ -124,7 +130,7 @@ export default function TurmaDisciplinaPlanosAulaView({
           />
         </div>
         <div className="flex items-center gap-3">
-          <AbasRegistros abas={[{ valor: 'planosAula', rotulo: 'Planos de Aula' }]} ativa="planosAula" />
+          <AbasRegistros abas={abas} ativa="planosAula" onChange={onTrocarAba} />
           <button
             type="button"
             disabled
