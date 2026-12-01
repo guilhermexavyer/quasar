@@ -1627,7 +1627,8 @@ export default function RelatorioBuilder({
                 <h2 className="mb-3 border-b border-slate-200 pb-1 text-sm font-semibold text-slate-900">Relatório</h2>
                 <div className="grid gap-[15px] sm:grid-cols-12">
                   <div className="sm:col-span-2">
-                    {rotulo("Sequência", "relatorio", "nr_sequencia", campoRegras)}
+                    {/* Sequência: preenchida pelo sistema, fora de Campos x Formulários. */}
+                    <RotuloCampo texto="Sequência" colecao="relatorio" campo="nr_sequencia" />
                     <input disabled value={String(relatorio?.nr_sequencia ?? "")} className={INPUT} />
                   </div>
                   <div className="sm:col-span-2">

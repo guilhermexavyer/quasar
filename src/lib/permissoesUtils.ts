@@ -362,6 +362,10 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
       chaves: ['acessar_campos_modais', 'alterar_status_campo_modal'],
     },
     {
+      titulo: 'Configurações do sistema',
+      chaves: ['acessar_regras'],
+    },
+    {
       titulo: 'Imagens',
       chaves: ['acessar_imagens', 'adicionar_imagem', 'ver_imagem', 'editar_imagem', 'renomear_imagem', 'excluir_imagem'],
     },
@@ -372,10 +376,6 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
     {
       titulo: 'Parâmetros',
       chaves: ['acessar_parametros'],
-    },
-    {
-      titulo: 'Regras do Sistema',
-      chaves: ['acessar_regras'],
     },
     {
       titulo: 'Usuários',
@@ -561,7 +561,7 @@ export const ADMIN_SUBMODULOS: { value: string; label: string; permissao: string
   { value: 'perfis', label: 'Perfis', permissao: 'acessar_perfis' },
   { value: 'usuarios', label: 'Usuários', permissao: 'acessar_usuarios' },
   { value: 'imagens', label: 'Imagens', permissao: 'acessar_imagens' },
-  { value: 'regras', label: 'Regras do Sistema', permissao: 'acessar_regras' },
+  { value: 'regras', label: 'Configurações do sistema', permissao: 'acessar_regras' },
   { value: 'parametros', label: 'Parâmetros', permissao: 'acessar_parametros' },
 ];
 

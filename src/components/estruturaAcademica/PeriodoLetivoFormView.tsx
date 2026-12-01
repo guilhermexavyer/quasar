@@ -224,28 +224,13 @@ export default function PeriodoLetivoFormView({
             />
           </div>
 
-          <div className="sm:col-span-7 group">
+          <div className="sm:col-span-9 group">
             {renderFieldLabel('ds_periodo_letivo', 'Descrição')}
             <input
               disabled={statusDe('ds_periodo_letivo') === 'D'}
               className={`${inputClass('ds_periodo_letivo')} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}
               value={form.ds_periodo_letivo ?? ''}
               onChange={(e) => setForm({ ...form, ds_periodo_letivo: e.target.value })}
-            />
-          </div>
-
-          <div className="sm:col-span-2 group">
-            {renderFieldLabel('qt_dias_letivos', 'Dias letivos')}
-            <input
-              inputMode="numeric"
-              maxLength={3}
-              disabled={statusDe('qt_dias_letivos') === 'D'}
-              className={`${inputClass('qt_dias_letivos')} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}
-              value={form.qt_dias_letivos !== undefined ? String(form.qt_dias_letivos) : ''}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/\D/g, '').slice(0, 3);
-                setForm({ ...form, qt_dias_letivos: raw ? Number(raw) : undefined });
-              }}
             />
           </div>
 

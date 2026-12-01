@@ -155,7 +155,10 @@ export const MODAL_PERIODO_LETIVO_ENCERRAR = "modal_periodo_letivo_encerrar";
 export const MODAL_PERIODO_LETIVO_REATIVAR = "modal_periodo_letivo_reativar";
 export const MODAL_GERAR_PLANO_AULA = "modal_gerar_plano_aula";
 
-/** Campos editáveis de cada função do sistema (pessoaFisica, administracaoSistema, cadastrosGerais). */
+/**
+ * Campos de cada função em Campos x Formulários / Campos x Modais. A Sequência (nr_sequencia)
+ * não entra: é preenchida pelo sistema e funciona igual em todos os lugares.
+ */
 export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
   pessoaFisica: [
     { key: "pessoa_fisica.ds_nome", label: "Nome completo", tipo: "Pessoas Físicas", colecao: "pessoa_fisica" },
@@ -259,7 +262,7 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "usuario.ie_parametros_funcao", label: "Parâmetros da Função", tipo: "Usuários", colecao: "usuario" },
     { key: "usuario.ie_ver_auditoria", label: "Ver auditoria", tipo: "Usuários", colecao: "usuario" },
 
-    { key: "perfil.ds_perfil", label: "Perfil", tipo: "Perfis", colecao: "perfil" },
+    { key: "perfil.ds_perfil", label: "Descrição", tipo: "Perfis", colecao: "perfil" },
     { key: "perfil.ds_observacao", label: "Observação", tipo: "Perfis", colecao: "perfil" },
 
     { key: "imagem.ds_imagem", label: "Descrição", tipo: "Imagens", colecao: "imagem" },
@@ -359,7 +362,6 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
   ],
   relatorio: [
     // ── Formulário do Relatório ──
-    { key: "relatorio.nr_sequencia", label: "Sequência", tipo: "Relatórios", colecao: "relatorio" },
     { key: "relatorio.ds_relatorio", label: "Descrição", tipo: "Relatórios", colecao: "relatorio" },
     { key: "relatorio.ie_formato", label: "Formato", tipo: "Relatórios", colecao: "relatorio" },
     { key: "relatorio.ds_sql", label: "SQL", tipo: "Relatórios", colecao: "relatorio" },
@@ -373,7 +375,6 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "relatorio.nr_margem_direita", label: "Margem direita", tipo: "Relatórios", colecao: "relatorio" },
 
     // ── Formulário de Bandas ──
-    { key: "relatorio_banda.nr_sequencia", label: "Sequência", tipo: "Relatórios > Bandas", colecao: "relatorio_banda" },
     { key: "relatorio_banda.ds_banda", label: "Descrição", tipo: "Relatórios > Bandas", colecao: "relatorio_banda" },
     { key: "relatorio_banda.nr_ordem", label: "Ordem", tipo: "Relatórios > Bandas", colecao: "relatorio_banda" },
     { key: "relatorio_banda.ie_tipo", label: "Tipo", tipo: "Relatórios > Bandas", colecao: "relatorio_banda" },
@@ -392,7 +393,6 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "relatorio_banda.cd_background_label", label: "Labels", tipo: "Relatórios > Bandas", colecao: "relatorio_banda" },
 
     // ── Formulário de Elementos (bandas do PDF) ──
-    { key: "relatorio_banda_elemento.nr_sequencia", label: "Sequência", tipo: "Relatórios > Bandas > Elementos", colecao: "relatorio_banda_elemento" },
     { key: "relatorio_banda_elemento.nr_ordem", label: "Ordem", tipo: "Relatórios > Bandas > Elementos", colecao: "relatorio_banda_elemento" },
     { key: "relatorio_banda_elemento.ds_elemento", label: "Descrição", tipo: "Relatórios > Bandas > Elementos", colecao: "relatorio_banda_elemento" },
     { key: "relatorio_banda_elemento.ie_tipo", label: "Tipo", tipo: "Relatórios > Bandas > Elementos", colecao: "relatorio_banda_elemento" },
@@ -423,7 +423,6 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "relatorio_banda_elemento.ie_borda_direita", label: "Borda direita", tipo: "Relatórios > Bandas > Elementos", colecao: "relatorio_banda_elemento" },
 
     // ── Formulário de Parâmetros (:nome do SQL) ──
-    { key: "relatorio_parametro.nr_sequencia", label: "Sequência", tipo: "Relatórios > Parâmetros", colecao: "relatorio_parametro" },
     { key: "relatorio_parametro.ds_parametro", label: "Descrição", tipo: "Relatórios > Parâmetros", colecao: "relatorio_parametro" },
     { key: "relatorio_parametro.cd_atributo", label: "Atributo", tipo: "Relatórios > Parâmetros", colecao: "relatorio_parametro" },
     { key: "relatorio_parametro.ds_label", label: "Label", tipo: "Relatórios > Parâmetros", colecao: "relatorio_parametro" },
@@ -453,7 +452,6 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "horario.hr_final", label: "Horário final", tipo: "Horários", colecao: "horario" },
     { key: "periodo_letivo.nr_ano", label: "Ano", tipo: "Período letivo", colecao: "periodo_letivo" },
     { key: "periodo_letivo.ds_periodo_letivo", label: "Descrição", tipo: "Período letivo", colecao: "periodo_letivo" },
-    { key: "periodo_letivo.qt_dias_letivos", label: "Dias letivos", tipo: "Período letivo", colecao: "periodo_letivo" },
     { key: "periodo_letivo.dt_inicio", label: "Data de início", tipo: "Período letivo", colecao: "periodo_letivo" },
     { key: "periodo_letivo.dt_previsao_termino", label: "Previsão de término", tipo: "Período letivo", colecao: "periodo_letivo" },
     // Feriados do período letivo (Sequência é preenchida pelo sistema).

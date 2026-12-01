@@ -114,7 +114,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     dt_ultimo_login: "Data e hora do último acesso do usuário. Preenchido automaticamente.",
   },
   perfil: {
-    ds_perfil: "Informe o nome do perfil de acesso (ex.: Secretaria, Coordenação).",
+    ds_perfil: "Informe a descrição do perfil de acesso (ex.: Secretaria, Coordenação).",
     ds_observacao: "Descreva para quem é o perfil e o que ele permite.",
     ie_status: "Perfis inativos não podem ser atribuídos aos usuários.",
   },
@@ -267,7 +267,6 @@ const POR_TABELA: Record<string, Record<string, string>> = {
   periodo_letivo: {
     nr_ano: "Informe o ano do período letivo (ex.: 2026).",
     ds_periodo_letivo: "Informe a descrição do período letivo (ex.: 1º Semestre).",
-    qt_dias_letivos: "Informe a quantidade de dias letivos (dias com aula) do período.",
     dt_inicio: "Informe a data de início do período letivo (DD/MM/AAAA).",
     dt_previsao_termino: "Informe a data prevista para o término do período letivo (DD/MM/AAAA).",
     dt_termino: "Informe a data em que o período letivo foi encerrado (DD/MM/AAAA).",

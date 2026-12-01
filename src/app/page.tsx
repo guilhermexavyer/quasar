@@ -469,7 +469,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.106.1";
+const SYSTEM_VERSION = "0.106.2";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -750,7 +750,6 @@ const emptyAlunoForm: AlunoFormData = {
 const emptyPeriodoLetivoForm: PeriodoLetivoFormData = {
   nr_ano: undefined,
   ds_periodo_letivo: "",
-  qt_dias_letivos: undefined,
   dt_inicio: "",
   dt_previsao_termino: "",
   dt_termino: "",
@@ -1260,7 +1259,7 @@ export default function Home() {
   const [desvio, setDesvio] = useState<DesvioCadastro | null>(null);
   /** Seleciona o registro novo no lookup de origem (o mesmo caminho do duplo clique na lista). */
   const aoCriarDoDesvioRef = useRef<((nr: number) => void) | null>(null);
-  /** Regras do sistema (Administração do Sistema > Sistema), ex.: logout automático. */
+  /** Regras do sistema (Administração do Sistema > Configurações do sistema), ex.: logout automático. */
   const [regraSistema, setRegraSistema] = useState<Regra | null>(null);
   // Lida pelo toast ao aparecer (mudar a regra não reinicia o toast que já está na tela).
   const regraSistemaRef = useRef<Regra | null>(null);
@@ -6082,7 +6081,6 @@ export default function Home() {
     setPeriodoLetivoForm({
       nr_ano: periodo.nr_ano,
       ds_periodo_letivo: periodo.ds_periodo_letivo ?? '',
-      qt_dias_letivos: periodo.qt_dias_letivos,
       dt_inicio: periodo.dt_inicio ?? '',
       dt_previsao_termino: periodo.dt_previsao_termino ?? '',
       dt_termino: periodo.dt_termino ?? '',
@@ -9354,7 +9352,6 @@ export default function Home() {
         const formKeys: Array<keyof PeriodoLetivoFormData> = [
           'nr_ano',
           'ds_periodo_letivo',
-          'qt_dias_letivos',
           'dt_inicio',
           'dt_previsao_termino',
           'dt_termino',
@@ -11934,7 +11931,7 @@ export default function Home() {
     setToastMounted(true);
     setToastVisible(true);
 
-    // Regras do Sistema > "Tempo de duração de toasts" (vazio = 5 segundos).
+    // Configurações do sistema > "Tempo de duração de toasts" (vazio = 5 segundos).
     const hideTimer = window.setTimeout(() => {
       setToastVisible(false);
     }, duracaoToastMs(regraSistemaRef.current));
@@ -13023,7 +13020,7 @@ export default function Home() {
 
   const cardsPerfil = cardsDeFiltro('as_perfil', appliedPerfilFilterForm, [
     { campo: 'nr_sequencia', rotulo: 'Sequência' },
-    { campo: 'ds_perfil', rotulo: 'Perfil' },
+    { campo: 'ds_perfil', rotulo: 'Descrição' },
     { campo: 'ie_status', rotulo: 'Status', padrao: 'T', exibir: statusAtivoInativo },
   ], removedorDeFiltro(setAppliedPerfilFilterForm, setPerfilFilterForm));
 
@@ -17143,7 +17140,7 @@ export default function Home() {
                 />
               </div>
               <div className="sm:col-span-9">
-                <RotuloCampo texto="Perfil" colecao="perfil" campo="ds_perfil" />
+                <RotuloCampo texto="Descrição" colecao="perfil" campo="ds_perfil" />
                 <input
                   className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none"
                   value={perfilFilterForm.ds_perfil}
@@ -18154,7 +18151,7 @@ export default function Home() {
           vazio={{ nr_sequencia: '', ds_perfil: '', ie_status: 'T' }}
           campos={[
             { key: 'nr_sequencia', rotulo: 'Sequência', campo: 'nr_sequencia', tipo: 'numero' },
-            { key: 'ds_perfil', rotulo: 'Perfil', campo: 'ds_perfil' },
+            { key: 'ds_perfil', rotulo: 'Descrição', campo: 'ds_perfil' },
             { key: 'ie_status', rotulo: 'Status', campo: 'ie_status', tipo: 'radio', opcoes: [{ value: 'T', label: 'Todos' }, { value: 'A', label: 'Ativo' }, { value: 'I', label: 'Inativo' }] },
           ]}
           filtrar={(p: Perfil, f) => passaFiltroPerfil(p, { nr_sequencia: '', ds_perfil: '', ie_status: 'T', ...f })}
@@ -18196,7 +18193,7 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto="Perfil" colecao="perfil" campo="ds_perfil" />
+                <RotuloCampo texto="Descrição" colecao="perfil" campo="ds_perfil" />
                 <input
                   className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none"
                   value={duplicatePerfilName}
@@ -19706,7 +19703,6 @@ export default function Home() {
               'nr_sequencia',
               'nr_ano',
               'ds_periodo_letivo',
-              'qt_dias_letivos',
               'dt_inicio',
               'dt_previsao_termino',
               'dt_termino',
@@ -19874,7 +19870,6 @@ export default function Home() {
                       dt_admissao: 'Data de admissão',
                       nr_ano: 'Ano',
                       ds_periodo_letivo: 'Descrição',
-                      qt_dias_letivos: 'Dias letivos',
                       dt_inicio: 'Data de início',
                       dt_previsao_termino: 'Previsão de término',
                       dt_reativacao: 'Data de reativação',
@@ -19891,7 +19886,7 @@ export default function Home() {
                       ds_observacao: 'Observação',
                       ds_motivo_manutencao: 'Motivo da manutenção',
                       ds_correcoes: 'Correções',
-                      ds_perfil: 'Perfil',
+                      ds_perfil: 'Descrição',
                       config_funcoes: 'Funções',
                       config_permissoes: 'Permissões',
 

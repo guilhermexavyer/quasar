@@ -214,7 +214,7 @@ export default function PerfilFormView({
           </div>
 
           <div className="sm:col-span-11 group">
-            {renderFieldLabel('ds_perfil', 'Perfil')}
+            {renderFieldLabel('ds_perfil', 'Descrição')}
             <input
               disabled={readOnly || statusDe('ds_perfil') === 'D'}
               className={`${inputClass('ds_perfil')} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}

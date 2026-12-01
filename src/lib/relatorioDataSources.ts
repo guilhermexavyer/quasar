@@ -253,7 +253,6 @@ export const DATA_SOURCES: DataSourceDef[] = [
       { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
       { key: 'nr_ano', label: 'Ano', tipo: 'number' },
       { key: 'ds_periodo_letivo', label: 'Descrição', tipo: 'string' },
-      { key: 'qt_dias_letivos', label: 'Dias letivos', tipo: 'number' },
       { key: 'dt_inicio', label: 'Data de início', tipo: 'date' },
       { key: 'dt_previsao_termino', label: 'Previsão de término', tipo: 'date' },
       { key: 'dt_termino', label: 'Data de término', tipo: 'date' },
