@@ -462,7 +462,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.105.0";
+const SYSTEM_VERSION = "0.105.1";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -17621,7 +17621,7 @@ export default function Home() {
           hideStatus
           extraFields={(
             <>
-              <div className="sm:col-span-12">
+              <div className="sm:col-span-9">
                 <RotuloCampo texto="Turma x Disciplina" colecao="plano_aula" campo="nr_seq_turma_disciplina" />
                 <div className="flex items-center gap-2 flex-nowrap">
                   <div style={{ width: 110 }}>
@@ -17757,7 +17757,6 @@ export default function Home() {
                   </React.Fragment>
                 ))}
               </div>
-              <p className="-mt-[5px] text-[13px] text-slate-500">O Predefinir só puxa a data do item escolhido; a escolha não é gravada e não influencia a geração.</p>
               {/* Seção 2: um campo por tipo de feriado (colunas ie_feriado_*): marcado = gera plano nos feriados desse tipo. */}
               <div className="grid gap-[10px]">
                 {([['M', 'ie_feriado_municipal', 'Gerar plano em feriado municipal'], ['E', 'ie_feriado_estadual', 'Gerar plano em feriado estadual'], ['N', 'ie_feriado_nacional', 'Gerar plano em feriado nacional']] as const).map(([tipo, campo, rotulo]) => (
