@@ -48,13 +48,17 @@ export async function POST(request: NextRequest) {
       .map((t) => String(t))
       .filter((t) => t === "E" || t === "M" || t === "N");
 
-    const isoInicial = dataParaBanco(dados.dtInicial, "Data inicial");
-    const isoFinal = dataParaBanco(dados.dtFinal, "Data final");
-    const inicio = dataIso(isoInicial);
-    const fim = dataIso(isoFinal);
-    if (!isoInicial || !isoFinal || !inicio || !fim) throw new ErroValidacao("Informe a data inicial e a data final.");
-    if (fim.getTime() < inicio.getTime()) throw new ErroValidacao("A data final deve ser igual ou posterior à data inicial.");
-    if ((fim.getTime() - inicio.getTime()) / 86_400_000 + 1 > MAX_DIAS) throw new ErroValidacao("O período não pode passar de dois anos.");
+    // Datas não são obrigatórias (só se Campos x Formulários mandar): a vazia vem do período
+    // letivo da turma (início; término ou, sem ele, previsão de término).
+    const isoInicialInformada = dataParaBanco(dados.dtInicial, "Data inicial");
+    const isoFinalInformada = dataParaBanco(dados.dtFinal, "Data final");
+    const validarPeriodo = (inicio: Date, fim: Date) => {
+      if (fim.getTime() < inicio.getTime()) throw new ErroValidacao("A data final deve ser igual ou posterior à data inicial.");
+      if ((fim.getTime() - inicio.getTime()) / 86_400_000 + 1 > MAX_DIAS) throw new ErroValidacao("O período não pode passar de dois anos.");
+    };
+    const inicioInformado = dataIso(isoInicialInformada);
+    const fimInformado = dataIso(isoFinalInformada);
+    if (inicioInformado && fimInformado) validarPeriodo(inicioInformado, fimInformado);
 
     // Horários escolhidos: precisam existir, estar ativos e ter dia da semana.
     const { rows: linhasHorario } = await query<{ nr_sequencia: number; ds_horario: string | null; ie_dia_semana: string | null; ie_status: string | null; hr_inicial: string | null; hr_final: string | null }>(
@@ -111,10 +115,12 @@ export async function POST(request: NextRequest) {
       const resultado: ResultadoTurmaDisciplina = { nr_seq_turma_disciplina: nrTd, gerados: 0, substituidos: 0 };
       resultados.push(resultado);
 
-      const { rows: tds } = await query<{ nr_seq_periodo_letivo: number | null }>(
-        `select t.nr_seq_periodo_letivo
+      const { rows: tds } = await query<{ nr_seq_periodo_letivo: number | null; dt_inicio: string | null; dt_fim: string | null }>(
+        `select t.nr_seq_periodo_letivo, pl.dt_inicio::text as dt_inicio,
+                coalesce(pl.dt_termino, pl.dt_previsao_termino)::text as dt_fim
            from turma_disciplina td
            left join turma t on t.nr_sequencia = td.nr_seq_turma
+           left join periodo_letivo pl on pl.nr_sequencia = t.nr_seq_periodo_letivo
           where td.nr_sequencia = $1`,
         [nrTd]
       );
@@ -122,6 +128,15 @@ export async function POST(request: NextRequest) {
         resultado.motivo = "a turma x disciplina não existe mais";
         continue;
       }
+      const isoInicial = isoInicialInformada ?? (tds[0].dt_inicio ? String(tds[0].dt_inicio).slice(0, 10) : null);
+      const isoFinal = isoFinalInformada ?? (tds[0].dt_fim ? String(tds[0].dt_fim).slice(0, 10) : null);
+      const inicio = dataIso(isoInicial);
+      const fim = dataIso(isoFinal);
+      if (!isoInicial || !isoFinal || !inicio || !fim) {
+        resultado.motivo = "sem data inicial ou final (informe-as ou preencha as datas do período letivo da turma)";
+        continue;
+      }
+      validarPeriodo(inicio, fim);
 
       const feriados = new Set<string>();
       const nrPeriodo = tds[0].nr_seq_periodo_letivo;

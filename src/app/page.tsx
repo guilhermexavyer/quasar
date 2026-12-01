@@ -293,6 +293,11 @@ import {
   MODAL_CONCLUIR_MANUTENCAO,
   MODAL_ENVIAR_MANUTENCAO,
   MODAL_ATIVO_TRANSFERIR,
+  MODAL_ALUNO_ALTERAR_INGRESSO,
+  MODAL_COLABORADOR_ALTERAR_ADMISSAO,
+  MODAL_PERIODO_LETIVO_ENCERRAR,
+  MODAL_PERIODO_LETIVO_REATIVAR,
+  MODAL_GERAR_PLANO_AULA,
   type CampoStatus,
 } from "@/lib/camposConfigUtils";
 import {
@@ -328,6 +333,8 @@ import PessoaJuridicaFilterModal, { type PessoaJuridicaFilterForm } from "@/comp
 import Select from "@/components/ui/Select";
 import { type FiltroAplicado } from "@/components/ui/FiltrosAplicados";
 import RequiredAsterisk from "@/components/ui/RequiredAsterisk";
+import RelogioMenu from "@/components/ui/RelogioMenu";
+import AtalhosModal from "@/components/ui/AtalhosModal";
 import RotuloCampo from "@/components/ui/RotuloCampo";
 import LookupModal, { type ConfigLookup } from "@/components/ui/LookupModal";
 import ResizableTable from "@/components/ui/ResizableTable";
@@ -462,7 +469,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.105.2";
+const SYSTEM_VERSION = "0.106.0";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -1422,8 +1429,15 @@ export default function Home() {
   const [planoAulaFiltroExtraAplicado, setPlanoAulaFiltroExtraAplicado] = useState(PLANO_AULA_FILTRO_VAZIO);
   /** Lookup de Turma x Disciplina aberto no filtro de Plano de Aula. */
   const [planoAulaFiltroTdLookupOpen, setPlanoAulaFiltroTdLookupOpen] = useState(false);
+  // Modal "Atalhos" (pop-up do usuário): lista dos atalhos de teclado.
+  const [atalhosModalOpen, setAtalhosModalOpen] = useState(false);
+  const fecharAtalhosModal = useCallback(() => setAtalhosModalOpen(false), []);
+  // Lookup de Turma no filtro de Turmas x Disciplinas.
+  const [turmaDisciplinaFiltroTurmaLookupOpen, setTurmaDisciplinaFiltroTurmaLookupOpen] = useState(false);
   /** Turmas x Disciplinas marcadas na lista (menu de contexto "Gerar plano de aula" para várias). */
   const [turmasDisciplinasSelecionadas, setTurmasDisciplinasSelecionadas] = useState<string[]>([]);
+  // Planos de aula marcados na lista (coluna de checkboxes): Excluir em lote pelo menu de contexto.
+  const [planosAulaSelecionados, setPlanosAulaSelecionados] = useState<string[]>([]);
   /** Modal "Gerar plano de aula": as Turmas x Disciplinas alvo (null = fechado). */
   const [gerarPlanoAulaAlvos, setGerarPlanoAulaAlvos] = useState<TurmaDisciplina[] | null>(null);
   /** Tipos de feriado (M, E, N) marcados em "Gerar plano em feriado ...": os dias desses feriados têm plano (padrão: nenhum). */
@@ -1718,7 +1732,6 @@ export default function Home() {
   const [ativoTransferirLote, setAtivoTransferirLote] = useState<Ativo[]>([]);
   const [ativoTransferirLocal, setAtivoTransferirLocal] = useState('');
   const [ativoTransferirMotivo, setAtivoTransferirMotivo] = useState('');
-  const [ativoTransferirErro, setAtivoTransferirErro] = useState(false);
   const [ativoTransferirSaving, setAtivoTransferirSaving] = useState(false);
   // Modal "Enviar para manutenção" (menu de contexto de Ativos).
   const [enviarManutModalOpen, setEnviarManutModalOpen] = useState(false);
@@ -4674,6 +4687,7 @@ export default function Home() {
     setPlanoAulaEditingId(null);
     setPlanoAulaFilterModalOpen(false);
     setTurmasDisciplinasSelecionadas([]);
+    setPlanosAulaSelecionados([]);
     setGerarPlanoAulaAlvos(null);
     setTurmaForm(emptyCgForm);
     setTurmaExtra(TURMA_CAMPOS_VAZIOS);
@@ -8381,6 +8395,52 @@ export default function Home() {
     if (view === 'form') goToPlanoAulaList();
   }
 
+  /** Planos de aula do menu de contexto: o clicado ou, se ele estiver marcado, todos os marcados. */
+  function planosAulaAlvoDoContexto(item: PlanoAula): PlanoAula[] {
+    if (!item.id || !planosAulaSelecionados.includes(item.id)) return [item];
+    const marcados = filteredSortedPlanosAula.filter((p) => p.id && planosAulaSelecionados.includes(p.id));
+    return marcados.length > 0 ? marcados : [item];
+  }
+
+  /** Exclui de uma vez os planos de aula marcados (confirmado no modal "Excluir registro"). */
+  async function handlePlanosAulaDeleteLote(ids: string[]) {
+    setMessage("");
+    let excluidos = 0;
+    try {
+      excluidos = await aplicarEmLote(ids, (id) => excluirPlanoAula(id));
+      setMessage(`${ids.length} registros excluídos com sucesso!`);
+      setPlanosAulaSelecionados([]);
+    } catch (err) {
+      const detalhe = err instanceof Error && err.message ? ` ${err.message}` : '';
+      setMessage(excluidos > 0 ? `Erro ao excluir: ${excluidos} de ${ids.length} registros foram excluídos.${detalhe}` : `Erro ao excluir.${detalhe}`);
+    }
+    await loadPlanosAula();
+  }
+
+  /** Ativar/Inativar (menu de contexto de Turmas x Disciplinas): a clicada ou todas as marcadas. */
+  async function handleTurmasDisciplinasStatus(clicada: TurmaDisciplina) {
+    const novo = clicada.ie_status === 'I' ? 'A' : 'I';
+    const lote = turmasDisciplinasAlvoDoContexto(clicada).filter((td) => td.id && (td.ie_status || 'A') !== novo);
+    if (lote.length === 0) return;
+    setMessage("");
+    let alterados = 0;
+    try {
+      alterados = await aplicarEmLote(lote, (td) => atualizarTurmaDisciplina(td.id as string, { ie_status: novo }, auditAutor));
+      if (turmaDisciplinaEditingId && lote.some((td) => td.id === turmaDisciplinaEditingId)) {
+        setTurmaDisciplinaForm((atual) => ({ ...atual, ie_status: novo }));
+      }
+      if (lote.length > 1) setTurmasDisciplinasSelecionadas([]);
+      setMessage(lote.length > 1
+        ? `${lote.length} registros ${novo === 'I' ? 'inativados' : 'ativados'} com sucesso!`
+        : novo === 'I' ? 'Registro inativado com sucesso!' : 'Registro ativado com sucesso!');
+    } catch {
+      setMessage(alterados > 0
+        ? `Erro ao ${novo === 'I' ? 'inativar' : 'ativar'}: ${alterados} de ${lote.length} registros foram alterados.`
+        : novo === 'I' ? 'Erro ao inativar o registro.' : 'Erro ao ativar o registro.');
+    }
+    await loadTurmasDisciplinas();
+  }
+
   /** Plano de aula com o Horário inicial e o Horário final do horário vinculado (só exibição). */
   function planoAulaComHorario(p: PlanoAula): PlanoAula {
     const h = p.nr_seq_horario != null ? horarios.find((x) => x.nr_sequencia === p.nr_seq_horario) : undefined;
@@ -8511,16 +8571,23 @@ export default function Home() {
   /** Planos de aula das Turmas x Disciplinas do modal que estão no período digitado (serão substituídos). */
   const planosAulaNoPeriodoDaGeracao = useMemo(() => {
     if (!gerarPlanoAulaAlvos) return 0;
-    const ini = parseDateInput(gerarPlanoAulaPeriodo.dt_inicial);
-    const fim = parseDateInput(gerarPlanoAulaPeriodo.dt_final);
-    if (ini === null || fim === null || fim < ini) return 0;
-    const alvos = new Set(gerarPlanoAulaAlvos.map((td) => td.nr_sequencia));
+    const iniDigitada = parseDateInput(gerarPlanoAulaPeriodo.dt_inicial);
+    const fimDigitada = parseDateInput(gerarPlanoAulaPeriodo.dt_final);
+    // Data vazia: o servidor usa a do período letivo da turma (início; término ou previsão de término).
+    const periodoDaTd = new Map(gerarPlanoAulaAlvos.map((td) => {
+      const turma = turmas.find((t) => t.nr_sequencia === td.nr_seq_turma);
+      const periodo = periodosLetivos.find((pl) => pl.nr_sequencia === turma?.nr_seq_periodo_letivo);
+      const ini = iniDigitada ?? numeroDaData(periodo?.dt_inicio);
+      const fim = fimDigitada ?? numeroDaData(periodo?.dt_termino || periodo?.dt_previsao_termino);
+      return [td.nr_sequencia, { ini, fim }] as const;
+    }));
     return planosAula.filter((p) => {
-      if (p.nr_seq_turma_disciplina == null || !alvos.has(p.nr_seq_turma_disciplina)) return false;
+      const periodo = p.nr_seq_turma_disciplina == null ? undefined : periodoDaTd.get(p.nr_seq_turma_disciplina);
+      if (!periodo || !periodo.ini || !periodo.fim || periodo.fim < periodo.ini) return false;
       const d = numeroDaData(p.dt_aula);
-      return d >= ini && d <= fim;
+      return d >= periodo.ini && d <= periodo.fim;
     }).length;
-  }, [gerarPlanoAulaAlvos, gerarPlanoAulaPeriodo, planosAula]);
+  }, [gerarPlanoAulaAlvos, gerarPlanoAulaPeriodo, planosAula, turmas, periodosLetivos]);
 
   /**
    * Gera os planos de aula das Turmas x Disciplinas do modal: uma aula para cada dia do período
@@ -8537,19 +8604,20 @@ export default function Home() {
       return;
     }
     const { dt_inicial, dt_final } = gerarPlanoAulaPeriodo;
-    const faltando = (['dt_inicial', 'dt_final'] as const).filter((c) => !gerarPlanoAulaPeriodo[c].trim());
+    // Obrigatórias só se Campos x Modais mandar; vazias, o servidor usa as do período letivo da turma.
+    const faltando = camposObrigatoriosVazios(gerarPlanoAulaPeriodo, campoRegrasDaColecao(campoRegrasAtivas, MODAL_GERAR_PLANO_AULA));
     if (faltando.length > 0) {
       setGerarPlanoAulaErros(faltando);
       setMessage("Preencha os campos obrigatórios.");
       return;
     }
-    const invalidas = (['dt_inicial', 'dt_final'] as const).filter((c) => parseDateInput(gerarPlanoAulaPeriodo[c]) === null);
+    const invalidas = (['dt_inicial', 'dt_final'] as const).filter((c) => gerarPlanoAulaPeriodo[c].trim() && parseDateInput(gerarPlanoAulaPeriodo[c]) === null);
     if (invalidas.length > 0) {
       setGerarPlanoAulaErros(invalidas);
       setMessage("Informe uma data válida (DD/MM/AAAA).");
       return;
     }
-    if ((parseDateInput(dt_final) ?? 0) < (parseDateInput(dt_inicial) ?? 0)) {
+    if (dt_inicial.trim() && dt_final.trim() && (parseDateInput(dt_final) ?? 0) < (parseDateInput(dt_inicial) ?? 0)) {
       setGerarPlanoAulaErros(['dt_final']);
       setMessage("A data final deve ser igual ou posterior à data inicial.");
       return;
@@ -8942,10 +9010,6 @@ export default function Home() {
     event.preventDefault();
     if (!alterarStatusCopia?.id) return;
     setMessage("");
-    if (!alterarStatusCopiaForm.ie_status) {
-      setMessage("Selecione um status.");
-      return;
-    }
     if (!validarCamposModal(MODAL_COPIA_ALTERAR_STATUS, alterarStatusCopiaForm)) return;
     if (datasInvalidas(alterarStatusCopiaForm, ['dt_status']).length > 0) {
       setMessage("Data inválida: informe no formato DD/MM/AAAA.");
@@ -8959,7 +9023,8 @@ export default function Home() {
         : alterarStatusCopiaForm.ie_status === 'E' ? { dt_entrega: alterarStatusCopiaForm.dt_status }
         : {};
       await atualizarCopia(alterarStatusCopia.id, {
-        ie_status: alterarStatusCopiaForm.ie_status,
+        // Status vazio (não obrigatório em Campos x Modais): mantém o atual.
+        ...(alterarStatusCopiaForm.ie_status ? { ie_status: alterarStatusCopiaForm.ie_status } : {}),
         dt_status: alterarStatusCopiaForm.dt_status,
         ds_motivo_status: alterarStatusCopiaForm.ds_motivo_status,
         ...datasDoStatus,
@@ -8969,7 +9034,7 @@ export default function Home() {
       await loadCopias();
       // Formulário aberto no mesmo registro: mostra o novo status.
       if (view === 'form' && copiaEditingId === alterarStatusCopia.id) {
-        setCopiaExtra((c) => ({ ...c, ie_status: alterarStatusCopiaForm.ie_status, dt_status: alterarStatusCopiaForm.dt_status, ds_motivo_status: alterarStatusCopiaForm.ds_motivo_status, ...(datasDoStatus as Partial<CopiaCamposForm>) }));
+        setCopiaExtra((c) => ({ ...c, ie_status: alterarStatusCopiaForm.ie_status || c.ie_status, dt_status: alterarStatusCopiaForm.dt_status, ds_motivo_status: alterarStatusCopiaForm.ds_motivo_status, ...(datasDoStatus as Partial<CopiaCamposForm>) }));
       }
     } catch {
       setMessage("Erro ao alterar o status.");
@@ -10391,6 +10456,7 @@ export default function Home() {
 
   /** Abre o modal "Encerrar"/"Reativar" do período letivo, com a data atual preenchida. */
   function openStatusPeriodoModal(periodo: PeriodoLetivo, acao: 'encerrar' | 'reativar') {
+    setModalCampoErros([]);
     const hoje = new Date();
     const pad = (n: number) => String(n).padStart(2, '0');
     setStatusPeriodoData(`${pad(hoje.getDate())}/${pad(hoje.getMonth() + 1)}/${hoje.getFullYear()}`);
@@ -10412,8 +10478,9 @@ export default function Home() {
     const { periodo, acao } = statusPeriodoModal;
     const encerrar = acao === 'encerrar';
     setMessage("");
-    if (parseDateInput(statusPeriodoData) === null) {
-      setMessage(encerrar ? "Informe a data de término." : "Informe a data de reativação.");
+    if (!validarCamposModal(encerrar ? MODAL_PERIODO_LETIVO_ENCERRAR : MODAL_PERIODO_LETIVO_REATIVAR, { [encerrar ? 'dt_termino' : 'dt_reativacao']: statusPeriodoData })) return;
+    if (statusPeriodoData.trim() && parseDateInput(statusPeriodoData) === null) {
+      setMessage("Informe uma data válida (DD/MM/AAAA).");
       return;
     }
     setStatusPeriodoSaving(true);
@@ -10593,10 +10660,6 @@ export default function Home() {
     event.preventDefault();
     if (!alterarStatusAluno?.id) return;
     setMessage("");
-    if (!alterarStatusForm.ie_status) {
-      setMessage("Selecione um status.");
-      return;
-    }
     if (!validarCamposModal(MODAL_ALUNO_ALTERAR_STATUS, alterarStatusForm)) return;
     const lote = (alterarStatusAlunoLote.length > 0 ? alterarStatusAlunoLote : [alterarStatusAluno]).filter((a) => a.id);
     setAlterarStatusSaving(true);
@@ -10606,7 +10669,8 @@ export default function Home() {
         a.id as string,
         {
           dt_status: alterarStatusForm.dt_status,
-          ie_status: alterarStatusForm.ie_status,
+          // Status vazio (não obrigatório em Campos x Modais): mantém o atual.
+          ...(alterarStatusForm.ie_status ? { ie_status: alterarStatusForm.ie_status } : {}),
           ds_status: alterarStatusForm.ds_status,
         },
         auditAutor
@@ -10715,7 +10779,6 @@ export default function Home() {
   function openAtivoTransferirModal(lote: Ativo[]) {
     setMessage("");
     setModalCampoErros([]);
-    setAtivoTransferirErro(false);
     setAtivoTransferirMotivo('');
     // Um ativo (ou todos na mesma localização): já vem a atual selecionada.
     const locais = new Set(lote.map((a) => a.nr_seq_localizacao ?? ''));
@@ -10727,25 +10790,17 @@ export default function Home() {
     setAtivoTransferirLote([]);
     setAtivoTransferirLocal('');
     setAtivoTransferirMotivo('');
-    setAtivoTransferirErro(false);
   }
 
   async function handleAtivoTransferirSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (ativoTransferirSaving) return;
     setMessage("");
-    const destino = Number(ativoTransferirLocal);
-    // Localização: campo principal, sempre obrigatório. Motivo: conforme Campos.
-    const motivoOk = validarCamposModal(MODAL_ATIVO_TRANSFERIR, { ds_motivo_transferencia: ativoTransferirMotivo });
-    if (!destino) {
-      setAtivoTransferirErro(true);
-      setMessage("Preencha os campos obrigatórios.");
-      return;
-    }
-    if (!motivoOk) return;
-    setAtivoTransferirErro(false);
+    // Localização vazia (não obrigatória em Campos x Modais): o ativo fica sem localização.
+    const destino = Number(ativoTransferirLocal) || null;
+    if (!validarCamposModal(MODAL_ATIVO_TRANSFERIR, { nr_seq_localizacao: ativoTransferirLocal, ds_motivo_transferencia: ativoTransferirMotivo })) return;
     // Só transfere quem está em outra localização.
-    const lote = ativoTransferirLote.filter((a) => a.id && a.nr_seq_localizacao !== destino);
+    const lote = ativoTransferirLote.filter((a) => a.id && (a.nr_seq_localizacao ?? null) !== destino);
     if (lote.length === 0) {
       setMessage(ativoTransferirLote.length > 1 ? "Os ativos já estão nesta localização." : "O ativo já está nesta localização.");
       return;
@@ -10755,7 +10810,7 @@ export default function Home() {
     try {
       // O motivo vai junto (mesmo vazio, para não herdar o da transferência anterior):
       // o log de auditoria desta alteração é o registro da transferência.
-      transferidos = await aplicarEmLote(lote, (a) => atualizarAtivo(a.id as string, { nr_seq_localizacao: destino, ds_motivo_transferencia: ativoTransferirMotivo.trim() }, auditAutor));
+      transferidos = await aplicarEmLote(lote, (a) => atualizarAtivo(a.id as string, { nr_seq_localizacao: destino ?? undefined, ds_motivo_transferencia: ativoTransferirMotivo.trim() }, auditAutor));
       setMessage(lote.length > 1 ? `${lote.length} ativos transferidos com sucesso!` : "Ativo transferido com sucesso!");
       if (ativoTransferirLote.length > 1) setAtivosSelecionados([]);
       closeAtivoTransferirModal();
@@ -11289,6 +11344,7 @@ export default function Home() {
   }
 
   function openAlterarIngressoModal(aluno: Aluno, lote: Aluno[] = [aluno]) {
+    setModalCampoErros([]);
     setAlterarIngressoAluno(aluno);
     setAlterarIngressoLote(lote);
     // Igual ao modal "Alterar status": a data já vem preenchida com a data atual.
@@ -11311,8 +11367,9 @@ export default function Home() {
     event.preventDefault();
     if (!alterarIngressoAluno?.id) return;
     setMessage("");
-    if (!alterarIngressoForm.dt_ingresso) {
-      setMessage("Informe a data de ingresso.");
+    if (!validarCamposModal(MODAL_ALUNO_ALTERAR_INGRESSO, alterarIngressoForm)) return;
+    if (alterarIngressoForm.dt_ingresso && parseDateInput(alterarIngressoForm.dt_ingresso) === null) {
+      setMessage("Informe uma data válida (DD/MM/AAAA).");
       return;
     }
     const lote = (alterarIngressoLote.length > 0 ? alterarIngressoLote : [alterarIngressoAluno]).filter((a) => a.id);
@@ -11337,6 +11394,7 @@ export default function Home() {
   }
 
   function openAlterarAdmissaoModal(colaborador: Colaborador, lote: Colaborador[] = [colaborador]) {
+    setModalCampoErros([]);
     setAlterarAdmissaoColaborador(colaborador);
     setAlterarAdmissaoLote(lote);
     // Igual ao modal "Alterar data de ingresso": já vem preenchido com a data atual.
@@ -11359,8 +11417,9 @@ export default function Home() {
     event.preventDefault();
     if (!alterarAdmissaoColaborador?.id) return;
     setMessage("");
-    if (!alterarAdmissaoForm.dt_admissao) {
-      setMessage("Informe a data de admissão.");
+    if (!validarCamposModal(MODAL_COLABORADOR_ALTERAR_ADMISSAO, alterarAdmissaoForm)) return;
+    if (alterarAdmissaoForm.dt_admissao && parseDateInput(alterarAdmissaoForm.dt_admissao) === null) {
+      setMessage("Informe uma data válida (DD/MM/AAAA).");
       return;
     }
     const lote = (alterarAdmissaoLote.length > 0 ? alterarAdmissaoLote : [alterarAdmissaoColaborador]).filter((c) => c.id);
@@ -11459,10 +11518,6 @@ export default function Home() {
     event.preventDefault();
     if (!alterarStatusColaborador?.id) return;
     setMessage("");
-    if (!alterarStatusColaboradorForm.ie_status) {
-      setMessage("Selecione um status.");
-      return;
-    }
     if (!validarCamposModal(MODAL_COLABORADOR_ALTERAR_STATUS, alterarStatusColaboradorForm)) return;
     const lote = (alterarStatusColaboradorLote.length > 0 ? alterarStatusColaboradorLote : [alterarStatusColaborador]).filter((c) => c.id);
     setAlterarStatusColaboradorSaving(true);
@@ -11472,7 +11527,8 @@ export default function Home() {
         c.id as string,
         {
           dt_status: alterarStatusColaboradorForm.dt_status,
-          ie_status: alterarStatusColaboradorForm.ie_status,
+          // Status vazio (não obrigatório em Campos x Modais): mantém o atual.
+          ...(alterarStatusColaboradorForm.ie_status ? { ie_status: alterarStatusColaboradorForm.ie_status } : {}),
           ds_motivo_status: alterarStatusColaboradorForm.ds_motivo_status,
         },
         auditAutor
@@ -14020,6 +14076,8 @@ export default function Home() {
                     key="planosAula"
                     loading={loading}
                     items={filteredSortedPlanosAula}
+                    selecionados={planosAulaSelecionados}
+                    onSelecionadosChange={setPlanosAulaSelecionados}
                     columns={PLANO_AULA_COLUMNS}
                     formatCellValue={formatPlanoAulaListaCellValue}
                     emptyMessage='Os planos de aula são gerados em "Turmas x Disciplinas" (menu de contexto "Gerar plano de aula").'
@@ -15648,10 +15706,18 @@ export default function Home() {
               return items.length > 0 ? items : undefined;
             }
             if (contextMenu.section === 'estruturaAcademica' && alunoManageSelection === 'turmasDisciplinas' && contextMenu.item) {
-              // Gerar plano de aula: para a clicada ou, se ela estiver marcada, para todas as marcadas.
-              if (!permissoesEA.gerarPlanoAula) return undefined;
-              const alvos = turmasDisciplinasAlvoDoContexto(contextMenu.item as unknown as TurmaDisciplina);
-              return [{ label: 'Gerar plano de aula', onClick: () => { openGerarPlanoAulaModal(alvos); setContextMenu(null); } }];
+              // Gerar plano de aula e Ativar/Inativar: para a clicada ou, se ela estiver marcada, para todas as marcadas.
+              const tdClicada = contextMenu.item as unknown as TurmaDisciplina;
+              const items: { label: string; onClick: () => void }[] = [];
+              if (permissoesEA.gerarPlanoAula) {
+                const alvos = turmasDisciplinasAlvoDoContexto(tdClicada);
+                items.push({ label: 'Gerar plano de aula', onClick: () => { openGerarPlanoAulaModal(alvos); setContextMenu(null); } });
+              }
+              // Ativar/Inativar: o último antes do Excluir; segue a permissão de editar a turma x disciplina.
+              if (permissoesEA.editarTurmaDisciplina) {
+                items.push({ label: tdClicada.ie_status === 'I' ? 'Ativar' : 'Inativar', onClick: () => { void handleTurmasDisciplinasStatus(tdClicada); setContextMenu(null); } });
+              }
+              return items.length > 0 ? items : undefined;
             }
             if (contextMenu.section === 'estruturaAcademica' && alunoManageSelection === 'horarios' && contextMenu.item) {
               // Ativar/Inativar: o último antes do Excluir; segue a permissão de editar o horário.
@@ -15804,7 +15870,12 @@ export default function Home() {
                 }
               } else if (alunoManageSelection === 'planosAula') {
                 const planoAula = contextMenu.item as unknown as PlanoAula;
-                if (planoAula.id) {
+                const alvos = planosAulaAlvoDoContexto(planoAula).filter((p) => p.id);
+                if (alvos.length > 1) {
+                  setConfirmDeleteMessage(`Deseja mesmo excluir os ${alvos.length} registros selecionados?`);
+                  setConfirmDeleteAction(() => () => handlePlanosAulaDeleteLote(alvos.map((p) => p.id as string)));
+                  setConfirmDeleteOpen(true);
+                } else if (planoAula.id) {
                   setConfirmDeleteMessage(`Deseja mesmo excluir o registro ${planoAula.nr_sequencia}?`);
                   setConfirmDeleteAction(() => () => handlePlanoAulaDelete(planoAula.id as string));
                   setConfirmDeleteOpen(true);
@@ -16034,11 +16105,12 @@ export default function Home() {
               className={`group relative mb-1 flex w-full items-center px-1.5 py-1.5 ${isSidebarOpen ? "justify-start" : "justify-center"}`}
               aria-label="Homologação"
             >
-              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center text-[#facc15]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                  <path d="M12 9v4" />
-                  <path d="M12 17h.01" />
+              {/* Triângulo todo amarelo com a exclamação em preto, pulsando (alerta). */}
+              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="animate-pulso-badge-teste">
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="#facc15" stroke="#facc15" strokeWidth="2" />
+                  <path d="M12 9v4" fill="none" stroke="#000" strokeWidth="2.4" />
+                  <path d="M12 17h.01" fill="none" stroke="#000" strokeWidth="2.6" />
                 </svg>
               </span>
               <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 hidden -translate-y-1/2 rounded bg-slate-900 px-2 py-1 text-[11px] font-medium text-white shadow-lg shadow-black/25 whitespace-nowrap group-hover:block">
@@ -16047,6 +16119,8 @@ export default function Home() {
               </span>
             </div>
           )}
+          {/* Horário atual (HH:MM), logo acima do botão do usuário. */}
+          <RelogioMenu aberto={isSidebarOpen} />
           <div className="relative">
             <button
               type="button"
@@ -16186,7 +16260,7 @@ export default function Home() {
                     </div>
                   )}
 
-                  {/* Alterar senha, Base de Conhecimento, Central de Suporte, Parâmetros da Função e Política de Privacidade */}
+                  {/* Alterar senha, Atalhos, Base de Conhecimento, Central de Suporte, Parâmetros da Função e Política de Privacidade */}
                   <div className="mt-8 flex flex-col gap-2">
                     {!isAdministrador && (
                       <button
@@ -16201,6 +16275,17 @@ export default function Home() {
                         Alterar senha
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        setIsUserMenuClosing(false);
+                        setAtalhosModalOpen(true);
+                      }}
+                      className="flex w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#1A4567] px-[7px] py-[5px] text-[13px] text-white transition hover:bg-[#173d5c] focus:bg-[#173d5c] outline-none"
+                    >
+                      Atalhos
+                    </button>
                     {currentUser?.ie_base_conhecimento === 'S' && (
                       <button
                         type="button"
@@ -17742,7 +17827,7 @@ export default function Home() {
                       />
                     </div>
                     <div>
-                      <RotuloCampo texto={rotulo} colecao="plano_aula" campo={campo} prefixo={<RequiredAsterisk />} />
+                      <RotuloCampo texto={rotulo} colecao="plano_aula" campo={campo} prefixo={asteriscoModal(MODAL_GERAR_PLANO_AULA, campo)} />
                       <input
                         type="text"
                         inputMode="numeric"
@@ -17858,11 +17943,19 @@ export default function Home() {
             <>
               <div className="sm:col-span-9">
                 <RotuloCampo texto="Turma" colecao="turma_disciplina" campo="nr_seq_turma" />
-                <Select
-                  value={turmaDisciplinaFiltroExtra.nr_seq_turma}
-                  onChange={(v) => setTurmaDisciplinaFiltroExtra((f) => ({ ...f, nr_seq_turma: v }))}
-                  options={opcoesDeReferencia(turmas, (t) => t.ds_turma, turmaDisciplinaFiltroExtra.nr_seq_turma)}
-                />
+                <div className="flex items-center gap-2 flex-nowrap">
+                  <div style={{ width: 110 }}>
+                    <input inputMode="numeric" maxLength={10} className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 transition focus:border-[#003056] focus:outline-none" value={turmaDisciplinaFiltroExtra.nr_seq_turma} onChange={(e) => setTurmaDisciplinaFiltroExtra((f) => ({ ...f, nr_seq_turma: e.target.value.replace(/D/g, '').slice(0, 10) }))} />
+                  </div>
+                  <div className="relative flex-1 min-w-0">
+                    <input readOnly tabIndex={-1} className="w-full rounded-[3px] border border-slate-300 bg-slate-100 px-2 pr-[34px] py-1.5 text-sm text-slate-700 transition focus:outline-none" value={descricaoReferenciaTurmaDisciplina('nr_seq_turma', turmaDisciplinaFiltroExtra.nr_seq_turma)} />
+                    <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                      <button type="button" onClick={() => setTurmaDisciplinaFiltroTurmaLookupOpen(true)} className="inline-flex h-[30px] w-[28px] items-center justify-center rounded-[3px] cursor-pointer icon-lookup" aria-label="Localizar turma">
+                        <SearchIcon size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="sm:col-span-12">
                 <RotuloCampo texto="Disciplina" colecao="turma_disciplina" campo="nr_seq_disciplina" />
@@ -18489,8 +18582,9 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto="Status" colecao="aluno" campo="ie_status" />
+                <RotuloCampo texto="Status" colecao="aluno" campo="ie_status" prefixo={asteriscoModal(MODAL_ALUNO_ALTERAR_STATUS, 'ie_status')} />
                 <Select
+                  error={modalCampoErros.includes(campoKey(MODAL_ALUNO_ALTERAR_STATUS, 'ie_status'))}
                   value={alterarStatusForm.ie_status}
                   onChange={(v) => setAlterarStatusForm({ ...alterarStatusForm, ie_status: v })}
                   options={[
@@ -18576,13 +18670,15 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto={statusPeriodoModal.acao === 'encerrar' ? 'Data de término' : 'Data de reativação'} colecao="periodo_letivo" campo={statusPeriodoModal.acao === 'encerrar' ? 'dt_termino' : 'dt_reativacao'} />
+                <RotuloCampo texto={statusPeriodoModal.acao === 'encerrar' ? 'Data de término' : 'Data de reativação'} colecao="periodo_letivo" campo={statusPeriodoModal.acao === 'encerrar' ? 'dt_termino' : 'dt_reativacao'} prefixo={statusPeriodoModal.acao === 'encerrar' ? asteriscoModal(MODAL_PERIODO_LETIVO_ENCERRAR, 'dt_termino') : asteriscoModal(MODAL_PERIODO_LETIVO_REATIVAR, 'dt_reativacao')} />
                 <input
                   type="text"
                   inputMode="numeric"
                   maxLength={10}
                   placeholder="DD/MM/AAAA"
-                  className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]"
+                  className={statusPeriodoModal.acao === 'encerrar'
+                    ? classeCampoModal(MODAL_PERIODO_LETIVO_ENCERRAR, 'dt_termino', "w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]")
+                    : classeCampoModal(MODAL_PERIODO_LETIVO_REATIVAR, 'dt_reativacao', "w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]")}
                   value={statusPeriodoData}
                   onChange={(e) => setStatusPeriodoData(applyDateMask(e.target.value))}
                 />
@@ -18635,13 +18731,13 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto="Data de ingresso" colecao="aluno" campo="dt_ingresso" />
+                <RotuloCampo texto="Data de ingresso" colecao="aluno" campo="dt_ingresso" prefixo={asteriscoModal(MODAL_ALUNO_ALTERAR_INGRESSO, 'dt_ingresso')} />
                 <input
                   type="text"
                   inputMode="numeric"
                   maxLength={10}
                   placeholder="DD/MM/AAAA"
-                  className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]"
+                  className={classeCampoModal(MODAL_ALUNO_ALTERAR_INGRESSO, 'dt_ingresso', "w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]")}
                   value={alterarIngressoForm.dt_ingresso}
                   onChange={(e) => setAlterarIngressoForm({ ...alterarIngressoForm, dt_ingresso: applyDateMask(e.target.value) })}
                 />
@@ -18694,13 +18790,13 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto="Data de admissão" colecao="colaborador" campo="dt_admissao" />
+                <RotuloCampo texto="Data de admissão" colecao="colaborador" campo="dt_admissao" prefixo={asteriscoModal(MODAL_COLABORADOR_ALTERAR_ADMISSAO, 'dt_admissao')} />
                 <input
                   type="text"
                   inputMode="numeric"
                   maxLength={10}
                   placeholder="DD/MM/AAAA"
-                  className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]"
+                  className={classeCampoModal(MODAL_COLABORADOR_ALTERAR_ADMISSAO, 'dt_admissao', "w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]")}
                   value={alterarAdmissaoForm.dt_admissao}
                   onChange={(e) => setAlterarAdmissaoForm({ ...alterarAdmissaoForm, dt_admissao: applyDateMask(e.target.value) })}
                 />
@@ -18783,8 +18879,9 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto="Status" colecao="copia" campo="ie_status" />
+                <RotuloCampo texto="Status" colecao="copia" campo="ie_status" prefixo={asteriscoModal(MODAL_COPIA_ALTERAR_STATUS, 'ie_status')} />
                 <Select
+                  error={modalCampoErros.includes(campoKey(MODAL_COPIA_ALTERAR_STATUS, 'ie_status'))}
                   value={alterarStatusCopiaForm.ie_status}
                   onChange={(v) => setAlterarStatusCopiaForm({ ...alterarStatusCopiaForm, ie_status: v })}
                   options={STATUS_COPIA_OPTIONS.filter((o) => o.value !== (alterarStatusCopia.ie_status ?? ''))}
@@ -18861,8 +18958,9 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto="Status" colecao="colaborador" campo="ie_status" />
+                <RotuloCampo texto="Status" colecao="colaborador" campo="ie_status" prefixo={asteriscoModal(MODAL_COLABORADOR_ALTERAR_STATUS, 'ie_status')} />
                 <Select
+                  error={modalCampoErros.includes(campoKey(MODAL_COLABORADOR_ALTERAR_STATUS, 'ie_status'))}
                   value={alterarStatusColaboradorForm.ie_status}
                   onChange={(v) => setAlterarStatusColaboradorForm({ ...alterarStatusColaboradorForm, ie_status: v })}
                   options={STATUS_OPTIONS.filter((o) => !(alterarStatusColaboradorLote.length > 0 ? alterarStatusColaboradorLote : [alterarStatusColaborador]).some((c) => (c?.ie_status ?? '') === o.value))}
@@ -19014,12 +19112,12 @@ export default function Home() {
 
             <div className="grid gap-[15px] p-[15px]">
               <div>
-                <RotuloCampo texto="Localização" colecao="ativo" campo="nr_seq_localizacao" prefixo={<RequiredAsterisk />} />
+                <RotuloCampo texto="Localização" colecao="ativo" campo="nr_seq_localizacao" prefixo={asteriscoModal(MODAL_ATIVO_TRANSFERIR, 'nr_seq_localizacao')} />
                 <Select
                   value={ativoTransferirLocal}
-                  onChange={(v) => { setAtivoTransferirLocal(v); setAtivoTransferirErro(false); }}
+                  onChange={(v) => setAtivoTransferirLocal(v)}
                   options={cgFilterOptions(localizacoes, (op) => op.ds_localizacao)}
-                  error={ativoTransferirErro}
+                  error={modalCampoErros.includes(campoKey(MODAL_ATIVO_TRANSFERIR, 'nr_seq_localizacao'))}
                   visibleOptions={6}
                 />
               </div>
@@ -19173,6 +19271,21 @@ export default function Home() {
           onSelect={(item) => {
             setTurmaDisciplinaExtra((t) => ({ ...t, [turmaDisciplinaLookupCampo]: String(item.nr_sequencia) }));
             setTurmaDisciplinaLookupCampo(null);
+          }}
+        />
+      )}
+
+      {/* ── Atalhos (pop-up do usuário) ── */}
+      {atalhosModalOpen && <AtalhosModal onClose={fecharAtalhosModal} />}
+
+      {/* ── Lookup: Turma (filtro de Turmas x Disciplinas) ── */}
+      {turmaDisciplinaFiltroTurmaLookupOpen && (
+        <LookupModal
+          {...configLookup('turma')}
+          onClose={() => setTurmaDisciplinaFiltroTurmaLookupOpen(false)}
+          onSelect={(item) => {
+            setTurmaDisciplinaFiltroExtra((f) => ({ ...f, nr_seq_turma: String(item.nr_sequencia) }));
+            setTurmaDisciplinaFiltroTurmaLookupOpen(false);
           }}
         />
       )}

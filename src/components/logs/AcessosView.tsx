@@ -43,6 +43,7 @@ export const FILTRO_ACESSOS_VAZIO: FiltroAcessos = {
 const OPCOES_TIPO_LOGOUT = [
   { value: "M", label: "Manual" },
   { value: "A", label: "Automático" },
+  { value: "S", label: "Servidor" },
   { value: "sem", label: "Nenhum" },
 ];
 
@@ -94,7 +95,7 @@ export function filtrarAcessos(lista: LogAcesso[], filtro: FiltroAcessos): LogAc
     if (!dentroDoPeriodo(a.dt_login, f.dt_login_inicio, f.dt_login_fim)) return false;
     if (!dentroDoPeriodo(a.dt_logout, f.dt_logout_inicio, f.dt_logout_fim)) return false;
     if (f.ie_tipo_logout === "sem" && a.ie_tipo_logout) return false;
-    if ((f.ie_tipo_logout === "M" || f.ie_tipo_logout === "A") && a.ie_tipo_logout !== f.ie_tipo_logout) return false;
+    if ((f.ie_tipo_logout === "M" || f.ie_tipo_logout === "A" || f.ie_tipo_logout === "S") && a.ie_tipo_logout !== f.ie_tipo_logout) return false;
     return true;
   });
 }

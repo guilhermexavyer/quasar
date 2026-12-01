@@ -179,8 +179,8 @@ export default function TurmaDisciplinaProfessoresView({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [salvando]);
 
-  // Professor é sempre obrigatório; os demais, conforme Campos x Formulários.
-  const statusDe = (campo: CampoProfessor): CampoStatus => (campo === "nr_seq_professor" ? "O" : campoRegras[campo] ?? "N");
+  // Obrigatórios conforme Campos x Formulários (nenhum é obrigatório por padrão).
+  const statusDe = (campo: CampoProfessor): CampoStatus => campoRegras[campo] ?? "N";
   const asterisco = (campo: CampoProfessor) => (statusDe(campo) === "O" ? <RequiredAsterisk /> : undefined);
   const classeCampo = (campo: CampoProfessor) =>
     `w-full rounded-[3px] border ${erros.includes(campo) ? "border-red-500" : "border-slate-300"} bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa] disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`;
@@ -268,15 +268,15 @@ export default function TurmaDisciplinaProfessoresView({
       onMessage("Preencha os campos obrigatórios.");
       return;
     }
-    const nr = Number(form.nr_seq_professor);
-    if (!nomeProfessor(nr)) {
+    const nr = Number(form.nr_seq_professor) || 0;
+    if (nr && !nomeProfessor(nr)) {
       setErros(["nr_seq_professor"]);
       onMessage("Professor não encontrado.");
       return;
     }
     // Só colaboradores marcados como Professor (o já gravado pode continuar, se não for trocado).
     const mesmoDeAntes = professorAberto?.nr_seq_professor === nr;
-    if (!ehProfessor(nr) && !mesmoDeAntes) {
+    if (nr && !ehProfessor(nr) && !mesmoDeAntes) {
       setErros(["nr_seq_professor"]);
       onMessage("O colaborador não está marcado como Professor.");
       return;
@@ -294,7 +294,7 @@ export default function TurmaDisciplinaProfessoresView({
     }
     setSalvando(true);
     try {
-      const dados = { nr_seq_professor: nr, ie_tipo: form.ie_tipo, dt_inicial: form.dt_inicial, dt_final: form.dt_final };
+      const dados = { nr_seq_professor: nr || undefined, ie_tipo: form.ie_tipo, dt_inicial: form.dt_inicial, dt_final: form.dt_final };
       if (form.id) {
         await atualizarProfessorTurmaDisciplina(form.id, dados);
         onMessage("Registro alterado com sucesso!");

@@ -469,7 +469,8 @@ export default function AtivoDetalheView({
     // O responsável é um colaborador OU uma equipe (preenchido um, o outro fica desabilitado).
     const nrColaborador = Number(form.nr_seq_colaborador) || 0;
     const nrEquipe = Number(form.nr_seq_equipe) || 0;
-    if (!nrColaborador && !nrEquipe) {
+    // Obrigatório só conforme Campos x Formulários (preenchido um, o outro fica desabilitado).
+    if (!nrColaborador && !nrEquipe && (statusColaborador === 'O' || statusEquipe === 'O')) {
       setErro(true);
       onMessage('Preencha os campos obrigatórios.');
       return;
@@ -676,7 +677,7 @@ export default function AtivoDetalheView({
               <input disabled value={String(responsavelAberto?.nr_sequencia ?? '')} className="w-full rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm transition focus:outline-none" />
             </div>
             <div className="sm:col-span-5">
-              <RotuloCampo texto="Colaborador" colecao={COLECAO_ATIVO_RESPONSAVEL} campo="nr_seq_colaborador" prefixo={<RequiredAsterisk />} />
+              <RotuloCampo texto="Colaborador" colecao={COLECAO_ATIVO_RESPONSAVEL} campo="nr_seq_colaborador" prefixo={statusColaborador === 'O' ? <RequiredAsterisk /> : undefined} />
               <div className="flex items-center gap-2 flex-nowrap">
                 <div style={{ width: 110 }}>
                   <input
@@ -710,7 +711,7 @@ export default function AtivoDetalheView({
               </div>
             </div>
             <div className="sm:col-span-6">
-              <RotuloCampo texto="Equipe" colecao={COLECAO_ATIVO_RESPONSAVEL} campo="nr_seq_equipe" prefixo={<RequiredAsterisk />} />
+              <RotuloCampo texto="Equipe" colecao={COLECAO_ATIVO_RESPONSAVEL} campo="nr_seq_equipe" prefixo={statusEquipe === 'O' ? <RequiredAsterisk /> : undefined} />
               <div className="flex items-center gap-2 flex-nowrap">
                 <div style={{ width: 110 }}>
                   <input

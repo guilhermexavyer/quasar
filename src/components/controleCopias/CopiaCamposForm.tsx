@@ -296,7 +296,6 @@ export default function CopiaCamposFormView({
               className={`${CLASSE_BOTAO} ${selecionarDesabilitado ? 'opacity-40' : 'hover:bg-slate-300'}`}
               style={ESTILO_BOTAO}
               aria-label="Selecionar arquivo"
-              title={semTipos ? 'Nenhum tipo de arquivo liberado em Controle de Cópias > Parâmetros' : `Tipos aceitos: ${extensoesPermitidas.map((e) => `.${e}`).join(', ')}`}
             >
               Selecionar arquivo
             </button>

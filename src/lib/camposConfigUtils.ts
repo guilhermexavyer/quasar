@@ -149,6 +149,11 @@ export const MODAL_ATIVO_DESCARTAR = "modal_ativo_descartar";
 export const MODAL_ENVIAR_MANUTENCAO = "modal_enviar_manutencao";
 export const MODAL_ATIVO_TRANSFERIR = "modal_ativo_transferir";
 export const MODAL_CONCLUIR_MANUTENCAO = "modal_concluir_manutencao";
+export const MODAL_ALUNO_ALTERAR_INGRESSO = "modal_aluno_alterar_ingresso";
+export const MODAL_COLABORADOR_ALTERAR_ADMISSAO = "modal_colaborador_alterar_admissao";
+export const MODAL_PERIODO_LETIVO_ENCERRAR = "modal_periodo_letivo_encerrar";
+export const MODAL_PERIODO_LETIVO_REATIVAR = "modal_periodo_letivo_reativar";
+export const MODAL_GERAR_PLANO_AULA = "modal_gerar_plano_aula";
 
 /** Campos editáveis de cada função do sistema (pessoaFisica, administracaoSistema, cadastrosGerais). */
 export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
@@ -210,10 +215,14 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "aluno_responsavel.nr_seq_grau_parentesco", label: "Grau de parentesco", tipo: "Alunos > Responsáveis", colecao: "aluno_responsavel" },
     { key: "aluno_documento.ds_documento", label: "Descrição", tipo: "Alunos > Documentos", colecao: "aluno_documento" },
     { key: "aluno_documento.ie_arquivo", label: "Arquivo", tipo: "Alunos > Documentos", colecao: "aluno_documento" },
+    { key: "modal_aluno_alterar_status.ie_status", label: "Alterar status > Status", tipo: "Alunos", colecao: "modal_aluno_alterar_status" },
     { key: "modal_aluno_alterar_status.dt_status", label: "Alterar status > Data", tipo: "Alunos", colecao: "modal_aluno_alterar_status" },
     { key: "modal_aluno_alterar_status.ds_status", label: "Alterar status > Motivo", tipo: "Alunos", colecao: "modal_aluno_alterar_status" },
+    { key: "modal_aluno_alterar_ingresso.dt_ingresso", label: "Alterar data de ingresso > Data de ingresso", tipo: "Alunos", colecao: "modal_aluno_alterar_ingresso" },
+    { key: "modal_colaborador_alterar_status.ie_status", label: "Alterar status > Status", tipo: "Colaboradores", colecao: "modal_colaborador_alterar_status" },
     { key: "modal_colaborador_alterar_status.dt_status", label: "Alterar status > Data", tipo: "Colaboradores", colecao: "modal_colaborador_alterar_status" },
     { key: "modal_colaborador_alterar_status.ds_motivo_status", label: "Alterar status > Motivo", tipo: "Colaboradores", colecao: "modal_colaborador_alterar_status" },
+    { key: "modal_colaborador_alterar_admissao.dt_admissao", label: "Alterar data de admissão > Data de admissão", tipo: "Colaboradores", colecao: "modal_colaborador_alterar_admissao" },
     // Colaboradores: Matrícula, Status, Data do status e Motivo do status são
     // campos fixos (alterados pelas ações do menu de contexto).
     { key: "colaborador.nr_seq_pessoa_fisica", label: "Pessoa física", tipo: "Colaboradores", colecao: "colaborador" },
@@ -329,7 +338,7 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "modal_enviar_manutencao.dt_envio", label: "Enviar para manutenção > Data", tipo: "Ativos", colecao: "modal_enviar_manutencao" },
     { key: "modal_enviar_manutencao.nr_seq_prestador_servico", label: "Enviar para manutenção > Prestador de serviço", tipo: "Ativos", colecao: "modal_enviar_manutencao" },
     { key: "modal_enviar_manutencao.ds_motivo_manutencao", label: "Enviar para manutenção > Motivo", tipo: "Ativos", colecao: "modal_enviar_manutencao" },
-    // Transferir: a Localização é o campo principal (fixo, sempre obrigatório).
+    { key: "modal_ativo_transferir.nr_seq_localizacao", label: "Transferir > Localização", tipo: "Ativos", colecao: "modal_ativo_transferir" },
     { key: "modal_ativo_transferir.ds_motivo_transferencia", label: "Transferir > Motivo", tipo: "Ativos", colecao: "modal_ativo_transferir" },
 
     // Manutenções
@@ -457,10 +466,15 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "periodo_letivo_etapa.dt_final", label: "Data final", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
     { key: "periodo_letivo_etapa.ie_frequencia", label: "Frequência", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
     { key: "periodo_letivo_etapa.ie_notas", label: "Notas", tipo: "Período letivo > Etapas", colecao: "periodo_letivo_etapa" },
-    // Professores da Turma x Disciplina (Sequência é do sistema; Professor é sempre obrigatório).
+    // Professores da Turma x Disciplina (Sequência é preenchida pelo sistema).
+    { key: "turma_disciplina_professor.nr_seq_professor", label: "Professor", tipo: "Turmas x Disciplinas > Professores", colecao: "turma_disciplina_professor" },
     { key: "turma_disciplina_professor.ie_tipo", label: "Tipo", tipo: "Turmas x Disciplinas > Professores", colecao: "turma_disciplina_professor" },
     { key: "turma_disciplina_professor.dt_inicial", label: "Data inicial", tipo: "Turmas x Disciplinas > Professores", colecao: "turma_disciplina_professor" },
     { key: "turma_disciplina_professor.dt_final", label: "Data final", tipo: "Turmas x Disciplinas > Professores", colecao: "turma_disciplina_professor" },
+    { key: "modal_gerar_plano_aula.dt_inicial", label: "Gerar plano de aula > Data inicial", tipo: "Turmas x Disciplinas", colecao: "modal_gerar_plano_aula" },
+    { key: "modal_gerar_plano_aula.dt_final", label: "Gerar plano de aula > Data final", tipo: "Turmas x Disciplinas", colecao: "modal_gerar_plano_aula" },
+    { key: "modal_periodo_letivo_encerrar.dt_termino", label: "Encerrar > Data de término", tipo: "Período letivo", colecao: "modal_periodo_letivo_encerrar" },
+    { key: "modal_periodo_letivo_reativar.dt_reativacao", label: "Reativar > Data de reativação", tipo: "Período letivo", colecao: "modal_periodo_letivo_reativar" },
   ],
   controleCopias: [
     // Status: escolhido só no cadastro. Data do status e Motivo status são fixos (menu de contexto).
@@ -468,6 +482,7 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "copia.dt_recebimento", label: "Data do recebimento", tipo: "Cópias", colecao: "copia" },
     { key: "copia.dt_impressao", label: "Data da impressão", tipo: "Cópias", colecao: "copia" },
     { key: "copia.dt_entrega", label: "Data da entrega", tipo: "Cópias", colecao: "copia" },
+    { key: "modal_copia_alterar_status.ie_status", label: "Alterar status > Status", tipo: "Cópias", colecao: "modal_copia_alterar_status" },
     { key: "modal_copia_alterar_status.dt_status", label: "Alterar status > Data", tipo: "Cópias", colecao: "modal_copia_alterar_status" },
     { key: "modal_copia_alterar_status.ds_motivo_status", label: "Alterar status > Motivo", tipo: "Cópias", colecao: "modal_copia_alterar_status" },
     { key: "copia.nr_seq_solicitante", label: "Solicitante", tipo: "Cópias", colecao: "copia" },

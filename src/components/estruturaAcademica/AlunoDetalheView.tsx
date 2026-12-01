@@ -274,9 +274,9 @@ export default function AlunoDetalheView({
     if (!form || salvando) return;
     const nrPessoa = Number(form.nr_seq_pessoa_fisica) || 0;
     const nrGrau = Number(form.nr_seq_grau_parentesco) || 0;
-    // Pessoa física é sempre obrigatória; o grau de parentesco segue a regra do perfil.
+    // Obrigatórios conforme Campos x Formulários (nenhum é obrigatório por padrão).
     const faltando = [
-      ...(!nrPessoa ? ['nr_seq_pessoa_fisica'] : []),
+      ...(statusPessoa === 'O' && !nrPessoa ? ['nr_seq_pessoa_fisica'] : []),
       ...(statusGrau === 'O' && !nrGrau ? ['nr_seq_grau_parentesco'] : []),
     ];
     if (faltando.length > 0) {
@@ -284,17 +284,17 @@ export default function AlunoDetalheView({
       onMessage('Preencha os campos obrigatórios.');
       return;
     }
-    if (!pessoasFisicas.some((p) => p.nr_sequencia === nrPessoa)) {
+    if (nrPessoa && !pessoasFisicas.some((p) => p.nr_sequencia === nrPessoa)) {
       setErros(['nr_seq_pessoa_fisica']);
       onMessage('Pessoa física não encontrada.');
       return;
     }
-    if (nrPessoa === aluno.nr_seq_pessoa_fisica) {
+    if (nrPessoa && nrPessoa === aluno.nr_seq_pessoa_fisica) {
       setErros(['nr_seq_pessoa_fisica']);
       onMessage('O aluno não pode ser responsável por ele mesmo.');
       return;
     }
-    if (responsaveis.some((r) => r.nr_seq_pessoa_fisica === nrPessoa && r.id !== form.id)) {
+    if (nrPessoa && responsaveis.some((r) => r.nr_seq_pessoa_fisica === nrPessoa && r.id !== form.id)) {
       setErros(['nr_seq_pessoa_fisica']);
       onMessage('Esta pessoa física já é responsável pelo aluno.');
       return;
@@ -302,7 +302,7 @@ export default function AlunoDetalheView({
     setErros([]);
     setSalvando(true);
     try {
-      const dados = { nr_seq_pessoa_fisica: nrPessoa, nr_seq_grau_parentesco: nrGrau || undefined };
+      const dados = { nr_seq_pessoa_fisica: nrPessoa || undefined, nr_seq_grau_parentesco: nrGrau || undefined };
       if (form.id) {
         await atualizarAlunoResponsavel(form.id, dados);
         onMessage('Registro alterado com sucesso!');
@@ -429,7 +429,7 @@ export default function AlunoDetalheView({
               <input disabled value={String(responsavelAberto?.nr_sequencia ?? '')} className="w-full rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm transition focus:outline-none" />
             </div>
             <div className="sm:col-span-7">
-              <RotuloCampo texto="Pessoa física" colecao={COLECAO_ALUNO_RESPONSAVEL} campo="nr_seq_pessoa_fisica" prefixo={<RequiredAsterisk />} />
+              <RotuloCampo texto="Pessoa física" colecao={COLECAO_ALUNO_RESPONSAVEL} campo="nr_seq_pessoa_fisica" prefixo={statusPessoa === 'O' ? <RequiredAsterisk /> : undefined} />
               <div className="flex items-center gap-2 flex-nowrap">
                 <div style={{ width: 110 }}>
                   <input

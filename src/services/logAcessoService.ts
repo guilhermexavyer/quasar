@@ -11,8 +11,8 @@ export interface LogAcesso {
   ds_pessoa_fisica: string;
   dt_login: string;
   dt_logout: string;
-  /** M = manual (botão Sair), A = automático (regra de logout), vazio = sem logout registrado. */
-  ie_tipo_logout: "" | "M" | "A";
+  /** M = manual (botão Sair), A = automático (regra de logout), S = servidor (servidor encerrado ou novo deploy), vazio = sem logout registrado. */
+  ie_tipo_logout: "" | "M" | "A" | "S";
 }
 
 /** Acessos do mais recente para o mais antigo (somente leitura). */
@@ -23,5 +23,6 @@ export function obterAcessos(): Promise<LogAcesso[]> {
 export function rotuloTipoLogout(tipo: string): string {
   if (tipo === "M") return "Manual";
   if (tipo === "A") return "Automático";
+  if (tipo === "S") return "Servidor";
   return "";
 }

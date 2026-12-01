@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { query } from "@/lib/db";
 import type { Registro } from "@/lib/server/esquema";
+import { identificadorServidor } from "@/lib/server/servidorSessoes";
 
 /**
  * Sessão de login. O navegador recebe um cookie HttpOnly com um token
@@ -30,7 +31,10 @@ export function nomeParaAuditoria(usuario: Registro): string {
   return String(usuario.ds_usuario ?? "").trim() || "-";
 }
 
-/** Tipo do logout registrado em Logs > Acessos: M = manual (botão Sair), A = automático (regra de logout). */
+/**
+ * Tipo do logout registrado em Logs > Acessos: M = manual (botão Sair), A = automático (regra de logout).
+ * S = Servidor (servidor encerrado ou novo deploy) só é gravado por src/lib/server/servidorSessoes.ts.
+ */
 export type TipoLogout = "M" | "A";
 
 /**
@@ -63,8 +67,9 @@ export async function criarSessao(usuario: Registro): Promise<void> {
   await aplicarLogoutAutomatico(true);
   await query("delete from sessao where dt_expiracao < now()");
   const { rows } = await query<{ nr_sequencia: string }>(
-    "insert into sessao (ds_token_hash, nr_seq_usuario, dt_expiracao) values ($1, $2, $3) returning nr_sequencia",
-    [hashToken(token), nrUsuario, expira.toISOString()]
+    // ds_servidor: o servidor (local) ou deploy (Vercel) da sessão, para encerrá-la quando ele parar.
+    "insert into sessao (ds_token_hash, nr_seq_usuario, dt_expiracao, ds_servidor) values ($1, $2, $3, $4) returning nr_sequencia",
+    [hashToken(token), nrUsuario, expira.toISOString(), identificadorServidor()]
   );
   await registrarLogin(usuario, Number(rows[0].nr_sequencia));
   (await cookies()).set(COOKIE, token, {
