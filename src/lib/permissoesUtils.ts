@@ -210,8 +210,22 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "ver_copia", label: "Permite ver" },
 
     { key: "editar_copia", label: "Permite editar" },
-    { key: "alterar_status_copia", label: "Permite alterar status" },
+    { key: "andamento_copia", label: "Permite colocar em andamento" },
+    { key: "impresso_copia", label: "Permite marcar como impresso" },
+    { key: "entregar_copia", label: "Permite entregar" },
+    { key: "cancelar_copia", label: "Permite cancelar" },
     { key: "excluir_copia", label: "Permite excluir" },
+    // Solicitações
+    { key: "acessar_solicitacoes", label: "Permite acessar Solicitações" },
+    { key: "adicionar_solicitacao", label: "Permite adicionar" },
+    { key: "ver_solicitacao", label: "Permite ver" },
+    { key: "ver_todas_solicitacoes", label: "Permite ver as solicitações de todos os usuários" },
+    { key: "editar_solicitacao", label: "Permite editar" },
+    { key: "cancelar_solicitacao", label: "Permite cancelar" },
+    { key: "negar_solicitacao", label: "Permite negar" },
+    { key: "assumir_solicitacao", label: "Permite assumir" },
+    { key: "confirmar_recebimento_solicitacao", label: "Permite confirmar recebimento" },
+    { key: "excluir_solicitacao", label: "Permite excluir" },
   ],
   relatorio: [
     { key: "adicionar_relatorio", label: "Permite adicionar" },
@@ -469,7 +483,11 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
   controleCopias: [
     {
       titulo: 'Cópias',
-      chaves: ['acessar_copias', 'adicionar_copia', 'ver_copia', 'editar_copia', 'alterar_status_copia', 'excluir_copia'],
+      chaves: ['acessar_copias', 'adicionar_copia', 'ver_copia', 'editar_copia', 'andamento_copia', 'impresso_copia', 'entregar_copia', 'cancelar_copia', 'excluir_copia'],
+    },
+    {
+      titulo: 'Solicitações',
+      chaves: ['acessar_solicitacoes', 'adicionar_solicitacao', 'ver_solicitacao', 'ver_todas_solicitacoes', 'editar_solicitacao', 'cancelar_solicitacao', 'negar_solicitacao', 'assumir_solicitacao', 'confirmar_recebimento_solicitacao', 'excluir_solicitacao'],
     },
   ],
   relatorio: [
@@ -607,7 +625,7 @@ export type PermissoesConfig = Record<string, string[]>;
  * salvas antes da adição são migradas uma única vez (ver `migrarPermissoesConfig`),
  * concedendo as permissões novas por padrão.
  */
-export const PERMISSOES_CONFIG_VERSION = 38;
+export const PERMISSOES_CONFIG_VERSION = 41;
 
 /**
  * Permissões que mudaram de função (e de chave). Na migração, a nova só é
@@ -632,6 +650,14 @@ export const PERMISSOES_CONFIG_VERSION = 38;
  * Versão 38: Período letivo ganhou a aba Etapas (etapas_periodo_letivo, nova: concedida por padrão).
  * Horários de Aula (acessar/adicionar/ver/editar/excluir_horario_aula) foi removida: as chaves
  * que ficaram nas configurações salvas são ignoradas.
+ * Versão 39: Controle de Cópias ganhou Solicitações (acessar_solicitacoes, adicionar/ver/editar/
+ * cancelar/negar/assumir/confirmar_recebimento/excluir_solicitacao, novas: concedidas por padrão);
+ * em Cópias, "Alterar status" (alterar_status_copia) deu lugar a Em andamento, Impresso e Entregar
+ * (andamento/impresso/entregar_copia), concedidas só a quem tinha o "Alterar status".
+ * Versão 40: Cópias ganhou "Cancelar" (cancelar_copia, nova: concedida por padrão).
+ * Versão 41: Solicitações ganhou "Permite ver as solicitações de todos os usuários"
+ * (ver_todas_solicitacoes, nova: concedida por padrão); sem ela, o usuário vê só as próprias.
+ * Substitui o parâmetro "Exibir somente as próprias solicitações".
  */
 const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["cadastrosGerais", "acessar_categoria_ativo"], para: ["patrimonio", "acessar_categoria"] },
@@ -661,6 +687,9 @@ const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["estruturaAcademica", "alterar_status_colaborador"], para: ["pessoaFisica", "alterar_status_colaborador"] },
   { de: ["estruturaAcademica", "assumir_ativos_colaborador"], para: ["pessoaFisica", "assumir_ativos_colaborador"] },
   { de: ["estruturaAcademica", "excluir_colaborador"], para: ["pessoaFisica", "excluir_colaborador"] },
+  { de: ["controleCopias", "alterar_status_copia"], para: ["controleCopias", "andamento_copia"] },
+  { de: ["controleCopias", "alterar_status_copia"], para: ["controleCopias", "impresso_copia"] },
+  { de: ["controleCopias", "alterar_status_copia"], para: ["controleCopias", "entregar_copia"] },
 ];
 
 /**
@@ -829,6 +858,7 @@ export function logsSubmodulosPermitidos(config: PermissoesConfig | undefined): 
 /** Submódulos da função Controle de Cópias (dropdown PAI) e a permissão que libera o acesso a cada um deles. */
 export const CC_SUBMODULOS: { value: string; label: string; permissao: string }[] = [
   { value: 'copias', label: 'Cópias', permissao: 'acessar_copias' },
+  { value: 'solicitacoes', label: 'Solicitações', permissao: 'acessar_solicitacoes' },
 ];
 
 /** Submódulos de Controle de Cópias liberados conforme as permissões salvas (sem configuração = tudo liberado). */

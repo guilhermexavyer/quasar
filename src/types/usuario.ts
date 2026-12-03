@@ -36,6 +36,7 @@ export interface Usuario {
   config_colunas_turma_disciplina?: string;
   /* Controle de Cópias */
   config_colunas_copia?: string;
+  config_colunas_solicitacao_copia?: string;
   config_colunas_parametros_funcao_cc?: string;
   config_paineis_parametros_funcao_cc?: string;
   config_colunas_periodo_letivo_feriado?: string;

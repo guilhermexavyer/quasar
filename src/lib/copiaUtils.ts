@@ -1,9 +1,10 @@
 import { formatCadastroGeralCellValue } from "@/lib/cadastroGeralUtils";
 import { nomeDoArquivoCopia } from "@/lib/copiaArquivoUtils";
-import type { Copia } from "@/types/copia";
+import { STATUS_COPIA, STATUS_SOLICITACAO_COPIA, rotuloStatusCopiaFluxo, rotuloStatusSolicitacaoCopia } from "@/lib/copiaFluxo";
 
 export interface ColDef {
-  key: keyof Copia;
+  /** Coluna do registro (cópia ou solicitação). */
+  key: string;
   label: string;
   dataClass?: string;
   headerClass?: string;
@@ -11,31 +12,36 @@ export interface ColDef {
   clipe?: boolean;
 }
 
-/** Status da cópia: escolhido no cadastro; depois, só pelo menu de contexto "Alterar status". */
-export const STATUS_COPIA_OPTIONS = [
-  { value: "A", label: "Aguardando" },
-  { value: "C", label: "Cancelado" },
-  { value: "E", label: "Entregue" },
-  { value: "I", label: "Impresso" },
-];
+/** Status da cópia: muda só pelo menu de contexto (Em andamento, Impresso, Entregar). */
+export const STATUS_COPIA_OPTIONS: { value: string; label: string }[] = STATUS_COPIA.map(({ value, label }) => ({ value, label }));
 
-/** Cores padrão das bolinhas de status (enquanto não forem configuradas em Controle de Cópias > Parâmetros). */
-export const CORES_STATUS_COPIA_PADRAO: Record<"A" | "C" | "E" | "I", string> = {
+/** Status da solicitação: muda só pelo menu de contexto (Cancelar, Negar, Assumir, Confirmar recebimento) e pela cópia. */
+export const STATUS_SOLICITACAO_COPIA_OPTIONS: { value: string; label: string }[] = STATUS_SOLICITACAO_COPIA.map(({ value, label }) => ({ value, label }));
+
+/** Cores padrão das bolinhas de status (enquanto não forem configuradas nos parâmetros de Controle de Cópias). */
+export const CORES_STATUS_COPIA_PADRAO: Record<"A" | "EA" | "I" | "AC" | "E" | "C", string> = {
   A: "#f59e0b",
-  C: "#999999",
-  E: "#2cc958",
+  EA: "#8b5cf6",
   I: "#3b82f6",
+  AC: "#06b6d4",
+  E: "#2cc958",
+  C: "#999999",
 };
 
-/** A coluna Status (bolinha) fica fixa como a primeira da lista. */
-export const COPIA_COLUMNS: ColDef[] = [
-  { key: "ie_status", label: "Status" },
-  { key: "ie_arquivo", label: "", clipe: true },
-  { key: "nr_sequencia", label: "#", dataClass: "text-right" },
-  { key: "dt_recebimento", label: "Recebimento" },
-  { key: "dt_impressao", label: "Impressão" },
-  { key: "dt_entrega", label: "Entrega" },
+export const CORES_STATUS_SOLICITACAO_COPIA_PADRAO: Record<"S" | "C" | "N" | "A" | "EA" | "I" | "CR" | "R", string> = {
+  S: "#eab308",
+  C: "#999999",
+  N: "#ef4444",
+  A: "#f59e0b",
+  EA: "#8b5cf6",
+  I: "#3b82f6",
+  CR: "#06b6d4",
+  R: "#2cc958",
+};
+
+const COLUNAS_PEDIDO: ColDef[] = [
   { key: "nr_seq_solicitante", label: "Solicitante" },
+  { key: "nr_seq_encarregado", label: "Encarregado" },
   { key: "nr_seq_turma_disciplina", label: "Turma x Disciplina" },
   { key: "qt_copias", label: "Cópias", dataClass: "text-right" },
   { key: "qt_folhas", label: "Folhas", dataClass: "text-right" },
@@ -45,48 +51,99 @@ export const COPIA_COLUMNS: ColDef[] = [
   { key: "nr_seq_formato_papel", label: "Formato do papel" },
   { key: "nr_seq_tipo_papel", label: "Tipo de papel" },
   { key: "ie_arquivo", label: "Arquivo" },
-  { key: "dt_status", label: "Data do status" },
-  { key: "ds_motivo_status", label: "Motivo status" },
   { key: "dt_criacao", label: "Criação" },
   { key: "dt_alteracao", label: "Alteração" },
   { key: "ds_usuario_criacao", label: "Usuário criação" },
   { key: "ds_usuario_alteracao", label: "Usuário alteração" },
 ];
 
-export const COPIA_FIELD_INFOS = {
-  nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "copia" },
-  ds_copia: { type: "string", field: "ds_copia", collection: "copia" },
-  dt_recebimento: { type: "string", field: "dt_recebimento", collection: "copia" },
-  dt_impressao: { type: "string", field: "dt_impressao", collection: "copia" },
-  dt_entrega: { type: "string", field: "dt_entrega", collection: "copia" },
-  ie_status: { type: "string", field: "ie_status", collection: "copia" },
-  dt_status: { type: "string", field: "dt_status", collection: "copia" },
-  ds_motivo_status: { type: "string", field: "ds_motivo_status", collection: "copia" },
-  nr_seq_solicitante: { type: "int64", field: "nr_seq_solicitante", collection: "copia" },
-  nr_seq_turma_disciplina: { type: "int64", field: "nr_seq_turma_disciplina", collection: "copia" },
-  qt_copias: { type: "int64", field: "qt_copias", collection: "copia" },
-  qt_folhas: { type: "int64", field: "qt_folhas", collection: "copia" },
-  ie_frente_verso: { type: "string", field: "ie_frente_verso", collection: "copia" },
-  ie_grampear: { type: "string", field: "ie_grampear", collection: "copia" },
-  ie_guilhotinar: { type: "string", field: "ie_guilhotinar", collection: "copia" },
-  nr_seq_formato_papel: { type: "int64", field: "nr_seq_formato_papel", collection: "copia" },
-  nr_seq_tipo_papel: { type: "int64", field: "nr_seq_tipo_papel", collection: "copia" },
-  ie_arquivo: { type: "string", field: "ie_arquivo", collection: "copia" },
-  dt_criacao: { type: "string", field: "dt_criacao", collection: "copia" },
-  dt_alteracao: { type: "string", field: "dt_alteracao", collection: "copia" },
+/** A coluna Status (bolinha) fica fixa como a primeira da lista; o clipe, logo depois. */
+export const COPIA_COLUMNS: ColDef[] = [
+  { key: "ie_status", label: "Status" },
+  { key: "ie_arquivo", label: "", clipe: true },
+  { key: "nr_sequencia", label: "#", dataClass: "text-right" },
+  { key: "ds_copia", label: "Descrição" },
+  { key: "nr_seq_solicitacao", label: "Solicitação", dataClass: "text-right" },
+  { key: "dt_recebimento", label: "Recebimento" },
+  { key: "dt_andamento", label: "Em andamento" },
+  { key: "dt_impressao", label: "Impressão" },
+  { key: "dt_entrega", label: "Entrega" },
+  { key: "dt_cancelamento", label: "Cancelamento" },
+  ...COLUNAS_PEDIDO,
+];
+
+export const SOLICITACAO_COPIA_COLUMNS: ColDef[] = [
+  { key: "ie_status", label: "Status" },
+  { key: "ie_arquivo", label: "", clipe: true },
+  { key: "nr_sequencia", label: "#", dataClass: "text-right" },
+  { key: "ds_solicitacao", label: "Descrição" },
+  { key: "dt_solicitacao", label: "Solicitação" },
+  { key: "dt_cancelamento", label: "Cancelamento" },
+  { key: "dt_negado", label: "Negado" },
+  { key: "dt_andamento", label: "Em andamento" },
+  { key: "dt_impressao", label: "Impressão" },
+  { key: "dt_recebimento", label: "Recebimento" },
+  ...COLUNAS_PEDIDO,
+];
+
+function infos<C extends string>(collection: C, campos: Record<string, "int64" | "string">) {
+  return Object.fromEntries(Object.entries(campos).map(([field, type]) => [field, { type, field, collection }])) as Record<string, { type: string; field: string; collection: C }>;
+}
+
+const CAMPOS_PEDIDO = {
+  nr_seq_solicitante: "int64", nr_seq_encarregado: "int64", nr_seq_turma_disciplina: "int64", qt_copias: "int64", qt_folhas: "int64",
+  ie_frente_verso: "string", ie_grampear: "string", ie_guilhotinar: "string", nr_seq_formato_papel: "int64", nr_seq_tipo_papel: "int64",
+  ie_arquivo: "string", ds_observacao: "string", dt_criacao: "string", dt_alteracao: "string",
 } as const;
 
+export const COPIA_FIELD_INFOS = infos("copia", {
+  nr_sequencia: "int64", nr_seq_solicitacao: "int64", ds_copia: "string", ie_status: "string",
+  dt_recebimento: "string", dt_andamento: "string", dt_impressao: "string", dt_entrega: "string", dt_cancelamento: "string",
+  ...CAMPOS_PEDIDO,
+});
+
+export const SOLICITACAO_COPIA_FIELD_INFOS = infos("solicitacao_copia", {
+  nr_sequencia: "int64", ds_solicitacao: "string", ie_status: "string",
+  dt_solicitacao: "string", dt_cancelamento: "string", dt_negado: "string", dt_andamento: "string", dt_impressao: "string", dt_recebimento: "string",
+  ...CAMPOS_PEDIDO,
+});
+
 /** Colunas de referência (sequência → descrição exibida na lista). */
-export const COPIA_COLUNAS_REFERENCIA = ["nr_seq_solicitante", "nr_seq_turma_disciplina", "nr_seq_formato_papel", "nr_seq_tipo_papel"] as const;
+export const COPIA_COLUNAS_REFERENCIA = ["nr_seq_solicitante", "nr_seq_encarregado", "nr_seq_turma_disciplina", "nr_seq_formato_papel", "nr_seq_tipo_papel"] as const;
+
+/** Datas e horas preenchidas pelo sistema (exibidas como DD/MM/AAAA HH:MM). */
+const COLUNAS_DATA_HORA = new Set([
+  "dt_recebimento", "dt_andamento", "dt_impressao", "dt_entrega", "dt_solicitacao", "dt_cancelamento", "dt_negado",
+]);
 
 export function rotuloStatusCopia(valor: unknown): string {
-  return STATUS_COPIA_OPTIONS.find((o) => o.value === String(valor ?? ""))?.label ?? "";
+  return rotuloStatusCopiaFluxo(valor);
+}
+
+/** Instante ISO (ou data DD/MM/AAAA) → "DD/MM/AAAA HH:MM" (vazio = sem valor). */
+export function formatarDataHoraCopia(valor: unknown): string {
+  const texto = String(valor ?? "").trim();
+  if (!texto) return "";
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(texto)) return texto;
+  const d = new Date(texto);
+  if (Number.isNaN(d.getTime())) return texto;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** Célula da lista (sem as referências, que dependem dos cadastros carregados na tela). */
-export function formatCopiaCellValue(key: string, value: unknown): string {
-  if (key === "ie_status") return rotuloStatusCopia(value);
+function formatarCelula(key: string, value: unknown, rotuloStatus: (v: unknown) => string): string {
+  if (key === "ie_status") return rotuloStatus(value);
   if (key === "ie_frente_verso" || key === "ie_grampear" || key === "ie_guilhotinar") return value === "S" ? "Sim" : value === "N" ? "Não" : "";
   if (key === "ie_arquivo") return nomeDoArquivoCopia(value as string | undefined);
+  if (COLUNAS_DATA_HORA.has(key)) return formatarDataHoraCopia(value);
   return formatCadastroGeralCellValue(key, value);
+}
+
+export function formatCopiaCellValue(key: string, value: unknown): string {
+  return formatarCelula(key, value, rotuloStatusCopiaFluxo);
+}
+
+export function formatSolicitacaoCopiaCellValue(key: string, value: unknown): string {
+  return formatarCelula(key, value, rotuloStatusSolicitacaoCopia);
 }

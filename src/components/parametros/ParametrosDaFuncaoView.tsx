@@ -36,7 +36,12 @@ import {
   COLECAO_PARAM_COR_COPIA_CANCELADO,
   COLECAO_PARAM_COR_COPIA_ENTREGUE,
   COLECAO_PARAM_COR_COPIA_IMPRESSO,
-  COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA,
+  COLECAO_PARAM_COR_COPIA_ANDAMENTO,
+  COLECAO_PARAM_COR_COPIA_AGUARDANDO_CONFIRMACAO,
+  COLECAO_PARAM_ENTREGA_SEM_CONFIRMACAO,
+  COLECAO_PARAM_ALTERAR_ARQUIVO_COPIA,
+  COLECAO_PARAM_ALTERAR_SOLICITACAO,
+  COLECOES_PARAM_COR_SOLICITACAO_COPIA,
   COLECAO_PARAM_FORMATO_PAPEL_PADRAO,
   COLECAO_PARAM_TIPO_PAPEL_PADRAO,
   obterParametro,
@@ -56,7 +61,7 @@ import { CORES_STATUS_ATIVO_PADRAO } from "@/lib/ativoUtils";
 import { CORES_STATUS_MANUTENCAO_PADRAO } from "@/lib/manutencaoUtils";
 import type { AuditAutor } from "@/services/auditService";
 import { elementoVisivel } from "@/lib/visibilidade";
-import { CORES_STATUS_COPIA_PADRAO } from "@/lib/copiaUtils";
+import { CORES_STATUS_COPIA_PADRAO, CORES_STATUS_SOLICITACAO_COPIA_PADRAO, STATUS_SOLICITACAO_COPIA_OPTIONS } from "@/lib/copiaUtils";
 import { EXTENSOES_ARQUIVO_COPIA, extensoesPermitidasCopia, serializarExtensoesCopia } from "@/lib/copiaArquivoUtils";
 
 /**
@@ -248,12 +253,28 @@ export const PARAMETROS_CONTROLE_COPIAS: ParametroDef[] = [
     corPadrao: CORES_STATUS_COPIA_PADRAO.A,
   },
   {
+    id: "cor_status_copia_aguardando_confirmacao",
+    dropdown: "Cópias",
+    parametro: "Cor do status 'Aguardando confirmação'",
+    colecao: COLECAO_PARAM_COR_COPIA_AGUARDANDO_CONFIRMACAO,
+    tipo: "cor",
+    corPadrao: CORES_STATUS_COPIA_PADRAO.AC,
+  },
+  {
     id: "cor_status_copia_cancelado",
     dropdown: "Cópias",
     parametro: "Cor do status 'Cancelado'",
     colecao: COLECAO_PARAM_COR_COPIA_CANCELADO,
     tipo: "cor",
     corPadrao: CORES_STATUS_COPIA_PADRAO.C,
+  },
+  {
+    id: "cor_status_copia_andamento",
+    dropdown: "Cópias",
+    parametro: "Cor do status 'Em andamento'",
+    colecao: COLECAO_PARAM_COR_COPIA_ANDAMENTO,
+    tipo: "cor",
+    corPadrao: CORES_STATUS_COPIA_PADRAO.EA,
   },
   {
     id: "cor_status_copia_entregue",
@@ -272,10 +293,17 @@ export const PARAMETROS_CONTROLE_COPIAS: ParametroDef[] = [
     corPadrao: CORES_STATUS_COPIA_PADRAO.I,
   },
   {
-    id: "data_recebimento_automatica",
+    id: "entrega_sem_confirmacao",
     dropdown: "Cópias",
-    parametro: "'Data de recebimento' é automaticamente preenchido com a data atual",
-    colecao: COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA,
+    parametro: "Entregar sem confirmação de recebimento",
+    colecao: COLECAO_PARAM_ENTREGA_SEM_CONFIRMACAO,
+    tipo: "simNao",
+  },
+  {
+    id: "alterar_arquivo_copia",
+    dropdown: "Cópias",
+    parametro: "Permitir alterar o arquivo fora do status 'Aguardando'",
+    colecao: COLECAO_PARAM_ALTERAR_ARQUIVO_COPIA,
     tipo: "simNao",
   },
   {
@@ -307,6 +335,24 @@ export const PARAMETROS_CONTROLE_COPIAS: ParametroDef[] = [
     parametro: "Tipos de arquivo para anexo",
     colecao: COLECAO_PARAM_TIPOS_ARQUIVO_COPIA,
     tipo: "extensoes",
+  },
+  // Solicitações: cores dos status (em ordem alfabética, como as de Cópias) e alteração.
+  ...[...STATUS_SOLICITACAO_COPIA_OPTIONS]
+    .sort((a, b) => a.label.localeCompare(b.label, "pt-BR"))
+    .map(({ value, label }): ParametroDef => ({
+      id: `cor_status_solicitacao_copia_${value.toLowerCase()}`,
+      dropdown: "Solicitações",
+      parametro: `Cor do status '${label}'`,
+      colecao: COLECOES_PARAM_COR_SOLICITACAO_COPIA[value as keyof typeof COLECOES_PARAM_COR_SOLICITACAO_COPIA],
+      tipo: "cor",
+      corPadrao: CORES_STATUS_SOLICITACAO_COPIA_PADRAO[value as keyof typeof CORES_STATUS_SOLICITACAO_COPIA_PADRAO],
+    })),
+  {
+    id: "alterar_solicitacao",
+    dropdown: "Solicitações",
+    parametro: "Permitir alterar a solicitação com o status 'Solicitado'",
+    colecao: COLECAO_PARAM_ALTERAR_SOLICITACAO,
+    tipo: "simNao",
   },
 ];
 

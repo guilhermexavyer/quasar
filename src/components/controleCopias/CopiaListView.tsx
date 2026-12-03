@@ -4,8 +4,7 @@ import LoadingModal from "@/components/ui/LoadingModal";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, MouseEvent as ReactMouseEvent, SetStateAction } from "react";
 import type { ContextMenuState } from "@/types/contextMenu";
-import type { Copia } from "@/types/copia";
-import { COPIA_COLUMNS as COLUMNS } from "@/lib/copiaUtils";
+import { COPIA_COLUMNS, type ColDef } from "@/lib/copiaUtils";
 import { nomeDoArquivoCopia, urlDoArquivoCopia } from "@/lib/copiaArquivoUtils";
 import VisualizadorArquivoModal from "@/components/ui/VisualizadorArquivoModal";
 import { api } from "@/lib/apiCliente";
@@ -20,7 +19,6 @@ import FiltrosAplicados, { type FiltroAplicado } from "@/components/ui/FiltrosAp
  * Coluna Status (bolinha): fixa como a primeira da tabela, com largura fixa
  * (a do ícone + padding) e sem redimensionar/arrastar — só ordena.
  */
-const IDX_STATUS = COLUMNS.findIndex((c) => c.key === 'ie_status');
 const LARGURA_COLUNA_STATUS = 28;
 
 /**
@@ -28,15 +26,28 @@ const LARGURA_COLUNA_STATUS = 28;
  * redimensionar/arrastar/ordenar. O clipe abre a pré-visualização do arquivo,
  * como em Administração do Sistema > Imagens.
  */
-const IDX_CLIPE = COLUMNS.findIndex((c) => c.clipe);
 const LARGURA_COLUNA_CLIPE = 30;
-/** Quantas colunas ficam fixas no início (Status e clipe). */
+/** Largura da coluna de seleção (checkbox), fixa à esquerda de tudo (antes do Status). */
+const LARGURA_COLUNA_SELECAO = 32;
+/** Cabeçalhos das colunas de dados (sem o da seleção). */
+const SELETOR_TH_DADOS = 'thead tr th:not(.col-selecao)';
+/** Células de uma coluna de dados (a 1ª célula da linha é a do checkbox). */
+const seletorTdsDaColuna = (domIdx: number) => `tbody tr td:nth-child(${domIdx + 2})`;
+/** Quantas colunas de dados ficam fixas no início (Status e clipe). */
 const COLUNAS_FIXAS = 2;
 /** Imagens abrem na pré-visualização; PDF abre num visualizador; os demais tipos só baixam. */
 
 /** Garante Status e clipe nas primeiras posições (inclusive em ordens salvas antes). */
-function comStatusPrimeiro(order: number[]): number[] {
-  return [IDX_STATUS, IDX_CLIPE, ...order.filter((i) => i !== IDX_STATUS && i !== IDX_CLIPE)];
+function comStatusPrimeiro(order: number[], idxStatus: number, idxClipe: number): number[] {
+  return [idxStatus, idxClipe, ...order.filter((i) => i !== idxStatus && i !== idxClipe)];
+}
+
+/** Registro da lista (cópia ou solicitação). */
+export interface RegistroListaCopia {
+  id?: string;
+  nr_sequencia: number;
+  ie_arquivo?: string;
+  [campo: string]: unknown;
 }
 
 interface ListViewProps {
@@ -44,9 +55,14 @@ interface ListViewProps {
   filtrosAplicados?: FiltroAplicado[];
   message: string;
   loading: boolean;
-  copias: Copia[];
+  /** Registros da lista (cópias ou solicitações). */
+  copias: RegistroListaCopia[];
+  /** Colunas da lista (padrão: as de Cópias). Status e clipe ficam fixos no início. */
+  colunas?: ColDef[];
+  /** Complemento do texto da lista vazia: 'Clique em "Adicionar" para cadastrar uma ...'. */
+  nomeRegistro?: string;
   openNewForm: () => void;
-  openEditForm: (copia: Copia) => void;
+  openEditForm: (registro: RegistroListaCopia) => void;
   openFilter: () => void;
   handleDelete: (id: string) => void;
   setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
@@ -64,6 +80,9 @@ interface ListViewProps {
   formatCellValue: (key: string, value: unknown) => string;
   /** Cor da bolinha da coluna Status, por código do status (Controle de Cópias > Parâmetros). */
   coresStatus?: Record<string, string>;
+  /** Registros marcados na coluna de checkbox (ids), como em Patrimônio > Ativos. */
+  selecionados: string[];
+  onSelecionadosChange: (ids: string[]) => void;
 }
 
 /**
@@ -91,7 +110,13 @@ export default function CopiaListView({
   onColumnsChange,
   formatCellValue,
   coresStatus = {},
+  colunas: COLUMNS = COPIA_COLUMNS,
+  nomeRegistro = 'uma cópia',
+  selecionados,
+  onSelecionadosChange,
 }: ListViewProps) {
+  const IDX_STATUS = COLUMNS.findIndex((c) => c.key === 'ie_status');
+  const IDX_CLIPE = COLUMNS.findIndex((c) => c.clipe);
   const tableRef = useRef<HTMLTableElement>(null);
   // Refaz as larguras quando a função volta a aparecer (montada escondida, ex.: após o F5).
   const versaoVisivel = useVersaoVisivel(tableRef);
@@ -101,13 +126,15 @@ export default function CopiaListView({
   // exibida por cima do ícone. Fica em position: fixed para não ser cortada pelas células.
   const [legendaStatus, setLegendaStatus] = useState<{ texto: string; x: number; y: number } | null>(null);
   // Cópia cujo arquivo está na pré-visualização (clipe).
-  const [previewCopia, setPreviewCopia] = useState<Copia | null>(null);
+  const [previewCopia, setPreviewCopia] = useState<RegistroListaCopia | null>(null);
   const [frozenWidth, setFrozenWidth] = useState<string | null>(null);
   const [columnOrder, setColumnOrder] = useState<number[]>(() =>
     comStatusPrimeiro(
       savedColumns && isValidOrder(savedColumns.order, COLUMNS.length)
         ? [...savedColumns.order]
-        : Array.from({ length: COLUMNS.length }, (_, i) => i)
+        : Array.from({ length: COLUMNS.length }, (_, i) => i),
+      IDX_STATUS,
+      IDX_CLIPE
     )
   );
   const [dragCol, setDragCol] = useState<number | null>(null);
@@ -132,7 +159,7 @@ export default function CopiaListView({
     const table = tableRef.current;
     if (!table) return [];
 
-    const ths = table.querySelectorAll<HTMLElement>("thead tr th");
+    const ths = table.querySelectorAll<HTMLElement>(SELETOR_TH_DADOS);
     if (ths.length === 0) return [];
 
     const widths = new Array(COLUMNS.length).fill(0);
@@ -147,7 +174,7 @@ export default function CopiaListView({
 
   function measureColumnContentWidth(table: HTMLTableElement, domIdx: number): number {
     // Todas as células da coluna medidas de uma vez (uma só recalculada da tabela).
-    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(`tbody tr td:nth-child(${domIdx + 1})`))));
+    return Math.max(0, ...medirCelulas(Array.from(table.querySelectorAll<HTMLElement>(seletorTdsDaColuna(domIdx)))));
   }
 
   /** Larguras ajustadas pelo usuário, por coluna lógica (0 = automática). */
@@ -170,7 +197,7 @@ export default function CopiaListView({
       const logicalIdx = columnOrder[domIdx];
       const minW = minWidthsRef.current[logicalIdx] || 0;
       const savedW = currentWidthsRef.current[logicalIdx];
-      const contentW = Math.max(measureColumnContentWidth(table, domIdx), larguraColunaSequencia(table, domIdx, copias));
+      const contentW = Math.max(measureColumnContentWidth(table, domIdx), larguraColunaSequencia(table, domIdx + 1, copias));
       // Largura ajustada pelo usuário (salva) ou automática (maior conteúdo / cabeçalho).
       // A coluna Status tem largura fixa.
       const finalWidth = logicalIdx === IDX_STATUS
@@ -214,7 +241,7 @@ export default function CopiaListView({
       if (!didDragRef.current) return;
 
       const wrapper = tableRef.current.closest<HTMLElement>('.overflow-x-auto');
-      const ths = tableRef.current.querySelectorAll<HTMLElement>("thead tr th");
+      const ths = tableRef.current.querySelectorAll<HTMLElement>(SELETOR_TH_DADOS);
       let targetIdx = ths.length;
       for (let i = 0; i < ths.length; i++) {
         const rect = ths[i].getBoundingClientRect();
@@ -274,6 +301,18 @@ export default function CopiaListView({
     ? copias
     : copias.slice((currentPageSafe - 1) * pageSize, currentPageSafe * pageSize);
 
+  // Seleção: o checkbox do cabeçalho marca todos os registros da página exibida
+  // (conforme o dropdown do rodapé) e, ao desmarcar, desmarca todos.
+  const idsDaPagina = paginatedCopias.map((r) => r.id).filter((id): id is string => !!id);
+  const todosDaPaginaMarcados = idsDaPagina.length > 0 && idsDaPagina.every((id) => selecionados.includes(id));
+  function alternarTodosDaPagina(marcar: boolean) {
+    onSelecionadosChange(marcar ? [...new Set([...selecionados, ...idsDaPagina])] : []);
+  }
+  function alternarRegistro(id: string | undefined, marcar: boolean) {
+    if (!id) return;
+    onSelecionadosChange(marcar ? [...new Set([...selecionados, id])] : selecionados.filter((x) => x !== id));
+  }
+
   // O campo de página acompanha a página exibida (já limitada ao total de páginas).
   useEffect(() => {
     setPageInput(String(currentPageSafe));
@@ -310,7 +349,7 @@ export default function CopiaListView({
   }
 
   function freezeTableColumns(table: HTMLTableElement) {
-    const ths = table.querySelectorAll<HTMLElement>("thead tr th");
+    const ths = table.querySelectorAll<HTMLElement>(SELETOR_TH_DADOS);
     ths.forEach((th) => {
       th.style.boxSizing = "border-box";
       th.style.width = `${th.offsetWidth}px`;
@@ -318,7 +357,7 @@ export default function CopiaListView({
       th.style.minWidth = "0px";
     });
 
-    const totalWidth = Array.from(ths).reduce((sum, th) => sum + th.offsetWidth, 0);
+    const totalWidth = LARGURA_COLUNA_SELECAO + Array.from(ths).reduce((sum, th) => sum + th.offsetWidth, 0);
     table.style.width = `${totalWidth}px`;
     setFrozenWidth(`${totalWidth}px`);
     return ths;
@@ -336,7 +375,7 @@ export default function CopiaListView({
     th.style.minWidth = "0px";
 
     table.querySelectorAll<HTMLElement>(
-      `tbody tr td:nth-child(${domIdx + 1})`
+      seletorTdsDaColuna(domIdx)
     ).forEach((td) => {
       td.style.width = `${width}px`;
       td.style.maxWidth = `${width}px`;
@@ -346,7 +385,7 @@ export default function CopiaListView({
     const totalWidth = Array.from(ths).reduce((sum, thEl, i) => {
       if (i === domIdx) return sum + width;
       return sum + (parseFloat(thEl.style.width) || thEl.offsetWidth);
-    }, 0);
+    }, LARGURA_COLUNA_SELECAO);
     table.style.width = `${totalWidth}px`;
     return totalWidth;
   }
@@ -369,7 +408,7 @@ export default function CopiaListView({
     // medido antes de a fonte carregar e sair menor, cortando o nome com "...".
     const minW = medirCabecalhoColuna(ths[domIdx]);
     minWidthsRef.current[logicalIdx] = minW;
-    const finalWidth = Math.max(minW, Math.ceil(maxWidth), larguraColunaSequencia(table, domIdx, copias));
+    const finalWidth = Math.max(minW, Math.ceil(maxWidth), larguraColunaSequencia(table, domIdx + 1, copias));
     const totalWidth = applyColumnWidth(table, ths, domIdx, finalWidth);
     setFrozenWidth(`${totalWidth}px`);
     // O auto-ajuste (duplo clique) também é salvo, como o arrastar da borda.
@@ -481,7 +520,7 @@ export default function CopiaListView({
             <div className="flex flex-col items-center justify-center flex-1 py-16 text-center">
               <p className="mt-4 font-medium text-slate-500">Nenhum registro encontrado.</p>
               <p className="mt-1 text-sm text-slate-500">
-                Clique em "Adicionar" para cadastrar uma cópia.
+                Clique em &quot;Adicionar&quot; para cadastrar {nomeRegistro}.
               </p>
             </div>
           ) : (
@@ -490,6 +529,23 @@ export default function CopiaListView({
                 <table ref={tableRef} data-lista-registros="" className="text-sm" style={{ tableLayout: "fixed", width: frozenWidth || "100%", borderCollapse: "separate", borderSpacing: 0 }}>
                   <thead>
                     <tr className="bg-[#bbb]">
+                      {/* Seleção: fixa à esquerda de tudo (não arrasta nem redimensiona). */}
+                      <th
+                        scope="col"
+                        className="col-selecao sticky top-0 z-30 bg-[#bbb] px-[8px] py-[3px] min-w-0 align-middle border-r border-b border-[#666] select-none"
+                        style={{ width: LARGURA_COLUNA_SELECAO, maxWidth: LARGURA_COLUNA_SELECAO, borderRightColor: '#666', borderBottomColor: '#999', backgroundClip: 'padding-box', boxShadow: 'inset 0 -1px 0 #999' }}
+                        onDragStart={(e) => e.preventDefault()}
+                      >
+                        <div className="flex items-center justify-center">
+                          <input
+                            type="checkbox"
+                            className="cg-checkbox"
+                            aria-label="Selecionar todos os registros da página"
+                            checked={todosDaPaginaMarcados}
+                            onChange={(e) => alternarTodosDaPagina(e.target.checked)}
+                          />
+                        </div>
+                      </th>
                       {columnOrder.map((logicalIdx, visualIdx) => {
                         const col = COLUMNS[logicalIdx];
                         const isDragSource = dragCol === logicalIdx;
@@ -543,10 +599,14 @@ export default function CopiaListView({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {paginatedCopias.map((copia) => (
+                    {paginatedCopias.map((copia) => {
+                      const marcado = !!copia.id && selecionados.includes(copia.id);
+                      return (
                       <tr
                         key={copia.id}
-                        className={`cursor-[context-menu] hover:bg-[#eee] ${selectedId === copia.id ? 'row-selected' : ''}`}
+                        // Linha do clique (as marcadas na caixa também ficam destacadas).
+                        data-registro-clicado={selectedId === copia.id ? 'true' : undefined}
+                        className={`cursor-[context-menu] hover:bg-[#eee] ${selectedId === copia.id || marcado ? 'row-selected' : ''}`}
                         onClick={() => setSelectedId((prev) => (prev === copia.id ? null : copia.id ?? null))}
                         onContextMenu={(e) => {
                           e.preventDefault();
@@ -554,6 +614,21 @@ export default function CopiaListView({
                           setContextMenu({ x: e.clientX, y: e.clientY, section: 'controleCopias', item: copia as unknown as ContextMenuState['item'] });
                         }}
                       >
+                        <td
+                          className="col-selecao px-[8px] py-[3px] min-w-0 align-middle"
+                          style={{ width: LARGURA_COLUNA_SELECAO, maxWidth: LARGURA_COLUNA_SELECAO, borderBottom: '0.5px solid rgba(0,0,0,0.06)' }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="flex items-center justify-center">
+                            <input
+                              type="checkbox"
+                              className="cg-checkbox"
+                              aria-label={`Selecionar o registro ${copia.nr_sequencia}`}
+                              checked={marcado}
+                              onChange={(e) => alternarRegistro(copia.id, e.target.checked)}
+                            />
+                          </span>
+                        </td>
                         {columnOrder.map((logicalIdx) => {
                           const col = COLUMNS[logicalIdx];
                           const value = copia[col.key];
@@ -591,7 +666,8 @@ export default function CopiaListView({
                           );
                         })}
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
                 <div
@@ -678,6 +754,7 @@ export default function CopiaListView({
                         showPlaceholder={false}
                         className="min-w-[130px]"
                       />
+                      <span className="text-sm text-slate-600 whitespace-nowrap">{selecionados.length} registro(s) selecionado(s)</span>
                     </div>
                   </div>
 

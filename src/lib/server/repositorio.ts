@@ -410,6 +410,75 @@ export async function atualizar(
   });
 }
 
+/* ── Várias gravações numa transação ── */
+
+/** Operações de `emTransacao`: todas gravam os campos de controle e a auditoria, como criar/atualizar. */
+export interface OperacoesTransacao {
+  /** Linha atual no formato do banco, travada até o fim da transação (null = não existe). */
+  linha(tabela: string, nr: number): Promise<Registro | null>;
+  criar(tabela: string, dados: Registro): Promise<Registro>;
+  /** Grava só o que mudou (sem mudança, nada é gravado). Devolve o registro no formato da tela. */
+  atualizar(tabela: string, nr: number, dados: Registro): Promise<Registro | null>;
+}
+
+/**
+ * Executa várias gravações numa só transação (ex.: Controle de Cópias > Solicitações > "Assumir",
+ * que muda a solicitação e cria a cópia): ou tudo é gravado, ou nada. Para tabelas comuns
+ * (sem senha nem imagem).
+ */
+export async function emTransacao<T>(sessao: Sessao, fn: (ops: OperacoesTransacao) => Promise<T>): Promise<T> {
+  return transacao(async (db) => {
+    const ops: OperacoesTransacao = {
+      async linha(tabela, nr) {
+        await colunasDe(tabela);
+        const { rows } = await db.query<Registro>(`select * from ${ident(tabela)} where nr_sequencia = $1 for update`, [nr]);
+        return rows[0] ?? null;
+      },
+      async criar(tabela, dados) {
+        const colunas = await colunasDe(tabela);
+        const { valores, desconhecidas } = paraBanco(colunas, dados);
+        avisarDesconhecidas(tabela, desconhecidas);
+        const agora = new Date().toISOString();
+        valores.set("dt_criacao", agora);
+        valores.set("dt_alteracao", agora);
+        valores.set("ds_usuario_criacao", sessao.nomeUsuario);
+        valores.set("ds_usuario_alteracao", sessao.nomeUsuario);
+        const nomes = [...valores.keys()];
+        const { rows } = await db.query<Registro>(
+          `insert into ${ident(tabela)} (${nomes.map(ident).join(", ")})
+           values (${nomes.map((n, i) => parametro(colunas.get(n)!, i + 1)).join(", ")}) returning *`,
+          nomes.map((n) => valores.get(n))
+        );
+        const linha = rows[0];
+        await registrarAuditoria(db, tabela, Number(linha.nr_sequencia), "create", agora, sessao, paraHistorico(tabela, colunas, linha));
+        return paraTela(tabela, colunas, linha);
+      },
+      async atualizar(tabela, nr, dados) {
+        const colunas = await colunasDe(tabela);
+        const { valores, desconhecidas } = paraBanco(colunas, dados);
+        avisarDesconhecidas(tabela, desconhecidas);
+        const { rows } = await db.query<Registro>(`select * from ${ident(tabela)} where nr_sequencia = $1 for update`, [nr]);
+        const atual = rows[0];
+        if (!atual) return null;
+        const mudancas = [...valores].filter(([coluna, valor]) => !mesmoValor(colunas.get(coluna)!, atual[coluna], valor));
+        if (mudancas.length === 0) return paraTela(tabela, colunas, atual);
+        const agora = new Date().toISOString();
+        const params: unknown[] = [nr];
+        const sets = mudancas.map(([coluna, valor]) => {
+          params.push(valor);
+          return `${ident(coluna)} = ${parametro(colunas.get(coluna)!, params.length)}`;
+        });
+        params.push(agora, sessao.nomeUsuario);
+        sets.push(`dt_alteracao = $${params.length - 1}`, `ds_usuario_alteracao = $${params.length}`);
+        const { rows: novas } = await db.query<Registro>(`update ${ident(tabela)} set ${sets.join(", ")} where nr_sequencia = $1 returning *`, params);
+        await registrarAuditoria(db, tabela, nr, "update", agora, sessao, paraHistorico(tabela, colunas, novas[0]));
+        return paraTela(tabela, colunas, novas[0]);
+      },
+    };
+    return fn(ops);
+  });
+}
+
 /* ── Exclusão ── */
 
 /**

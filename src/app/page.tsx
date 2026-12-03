@@ -155,7 +155,11 @@ import {
   COLECAO_PARAM_COR_COPIA_CANCELADO,
   COLECAO_PARAM_COR_COPIA_ENTREGUE,
   COLECAO_PARAM_COR_COPIA_IMPRESSO,
-  COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA,
+  COLECAO_PARAM_COR_COPIA_ANDAMENTO,
+  COLECAO_PARAM_COR_COPIA_AGUARDANDO_CONFIRMACAO,
+  COLECAO_PARAM_ALTERAR_ARQUIVO_COPIA,
+  COLECAO_PARAM_ALTERAR_SOLICITACAO,
+  COLECOES_PARAM_COR_SOLICITACAO_COPIA,
   COLECAO_PARAM_FORMATO_PAPEL_PADRAO,
   COLECAO_PARAM_TIPO_PAPEL_PADRAO,
   obterParametro,
@@ -289,7 +293,6 @@ import {
   MODAL_ATIVO_ESTOQUE,
   MODAL_ATIVO_OPERACIONAL,
   MODAL_COLABORADOR_ALTERAR_STATUS,
-  MODAL_COPIA_ALTERAR_STATUS,
   MODAL_CONCLUIR_MANUTENCAO,
   MODAL_ENVIAR_MANUTENCAO,
   MODAL_ATIVO_TRANSFERIR,
@@ -400,11 +403,14 @@ import type { FormatoPapel } from "@/types/formatoPapel";
 import { TIPO_PAPEL_COLUMNS, TIPO_PAPEL_FIELD_INFOS } from "@/lib/tipoPapelUtils";
 import { atualizarTipoPapel, criarTipoPapel, excluirTipoPapel, obterTiposPapel } from "@/services/tipoPapelService";
 import type { TipoPapel } from "@/types/tipoPapel";
-import { CORES_STATUS_COPIA_PADRAO, COPIA_COLUMNS, COPIA_COLUNAS_REFERENCIA, COPIA_FIELD_INFOS, STATUS_COPIA_OPTIONS, formatCopiaCellValue, rotuloStatusCopia } from "@/lib/copiaUtils";
-import CopiaListView from "@/components/controleCopias/CopiaListView";
+import { CORES_STATUS_COPIA_PADRAO, CORES_STATUS_SOLICITACAO_COPIA_PADRAO, COPIA_COLUMNS, COPIA_COLUNAS_REFERENCIA, COPIA_FIELD_INFOS, SOLICITACAO_COPIA_COLUMNS, SOLICITACAO_COPIA_FIELD_INFOS, STATUS_COPIA_OPTIONS, STATUS_SOLICITACAO_COPIA_OPTIONS, formatCopiaCellValue, formatSolicitacaoCopiaCellValue, formatarDataHoraCopia, rotuloStatusCopia } from "@/lib/copiaUtils";
+import { ACOES_COPIA, ACOES_SOLICITACAO, CAMPOS_SISTEMA_COPIA, CAMPOS_SISTEMA_SOLICITACAO, MENSAGEM_ACAO, rotuloStatusSolicitacaoCopia, type AcaoCopia, type AcaoSolicitacao } from "@/lib/copiaFluxo";
+import CopiaListView, { type RegistroListaCopia } from "@/components/controleCopias/CopiaListView";
 import { atualizarCopia, criarCopia, enviarArquivoCopia, excluirCopia, obterCopias } from "@/services/copiaService";
+import { atualizarSolicitacaoCopia, criarSolicitacaoCopia, excluirSolicitacaoCopia, executarAcaoControleCopias, obterSolicitacoesCopia } from "@/services/solicitacaoCopiaService";
 import type { Copia } from "@/types/copia";
-import CopiaCamposFormView, { COPIA_CAMPOS_VAZIOS, type CopiaCamposForm } from "@/components/controleCopias/CopiaCamposForm";
+import type { SolicitacaoCopia } from "@/types/solicitacaoCopia";
+import CopiaCamposFormView, { COPIA_CAMPOS_VAZIOS, camposDoRegistroCopia, type CopiaCamposForm } from "@/components/controleCopias/CopiaCamposForm";
 import { EXTENSOES_COPIA_PADRAO, extensoesPermitidasCopia } from "@/lib/copiaArquivoUtils";
 import EmptySelectionMessage from "@/components/ui/EmptySelectionMessage";
 import type { Curso } from "@/types/curso";
@@ -469,7 +475,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.106.2";
+const SYSTEM_VERSION = "0.107.0";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -490,7 +496,7 @@ function getActivePerfilKey(userId?: string | null): string {
 type ViewType = "list" | "form";
 /** Lista do registro cujo formulário é reaberto após o Ctrl+Shift+S. */
 type ListaReabrir =
-  | "imagens" | "relatorios" | "categoriasAtivos" | "cursos" | "disciplinas" | "horarios" | "turmas" | "turmasDisciplinas" | "copias"
+  | "imagens" | "relatorios" | "categoriasAtivos" | "cursos" | "disciplinas" | "horarios" | "turmas" | "turmasDisciplinas" | "copias" | "solicitacoes"
   | "pessoasFisicas" | "alunos" | "colaboradores" | "periodosLetivos" | "ativos" | "pessoasJuridicas" | "usuarios" | "perfis"
   | "cgItems" | "manutencoes";
 type SectionType = "pessoaFisica" | "administracaoSistema" | "cadastrosGerais" | "estruturaAcademica" | "patrimonio" | "relatorio" | "logs" | "controleCopias";
@@ -700,6 +706,7 @@ const RELATORIO_SELECT_OPTIONS = [
 /* Opções do dropdown da função Controle de Cópias */
 const CC_SELECT_OPTIONS = [
   { value: 'copias', label: 'Cópias' },
+  { value: 'solicitacoes', label: 'Solicitações' },
 ];
 
 /** Filtro extra de Cópias (rascunho e aplicado). */
@@ -713,11 +720,13 @@ const RELATORIO_ORIENTACAO_FILTRO_OPTIONS = [{ value: 'P', label: 'Padrão' }, {
 const RELATORIO_STATUS_FILTRO_OPTIONS = [{ value: 'T', label: 'Todos' }, { value: 'A', label: 'Ativo' }, { value: 'I', label: 'Inativo' }];
 
 const COPIA_FILTRO_VAZIO = { ie_status: '', nr_seq_solicitante: '', nr_seq_turma_disciplina: '', nr_seq_formato_papel: '', nr_seq_tipo_papel: '' };
+/** Filtro extra de Solicitações (rascunho e aplicado): os mesmos campos do de Cópias. */
+const SOLICITACAO_COPIA_FILTRO_VAZIO = { ...COPIA_FILTRO_VAZIO };
 
 /** Coleções com formulário próprio reaproveitado no "Ver" de Exclusões e no Detalhe da auditoria. */
 const COLECOES_COM_FORMULARIO = new Set([
   'pessoa_fisica', 'pessoa_juridica', 'usuario', 'perfil', 'imagem', 'periodo_letivo', 'aluno', 'colaborador',
-  'categoria', 'disciplina', 'turma', 'turma_disciplina', 'copia', 'curso', 'manutencao', 'ativo',
+  'categoria', 'disciplina', 'turma', 'turma_disciplina', 'copia', 'solicitacao_copia', 'curso', 'manutencao', 'ativo',
 ]);
 
 /** Evento para chamar um handler de submit fora do formulário ("Salvar filtro", "Salvar e adicionar"). */
@@ -1203,7 +1212,7 @@ export default function Home() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
-  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'periodo_letivo_etapa' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'campo' | 'disciplina' | 'horario' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'turma_disciplina_professor' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento' | 'permissao'>('pessoa_fisica');
+  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'periodo_letivo_etapa' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'solicitacao_copia' | 'campo' | 'disciplina' | 'horario' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'turma_disciplina_professor' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento' | 'permissao'>('pessoa_fisica');
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedAuditIndex, setSelectedAuditIndex] = useState<number | null>(null);
   /** Tipos das colunas do banco (Detalhe da auditoria: datas sem hora exibidas como DD/MM/AAAA). */
@@ -1515,12 +1524,31 @@ export default function Home() {
   const [appliedCopiaFilterForm, setAppliedCopiaFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
   const [copiaFiltroExtra, setCopiaFiltroExtra] = useState(COPIA_FILTRO_VAZIO);
   const [copiaFiltroExtraAplicado, setCopiaFiltroExtraAplicado] = useState(COPIA_FILTRO_VAZIO);
-  /** Lookup de Turma x Disciplina aberto: no formulário ou no filtro. */
-  const [copiaTurmaDisciplinaLookup, setCopiaTurmaDisciplinaLookup] = useState<'form' | 'filtro' | null>(null);
+  /** Lookup de Turma x Disciplina aberto: no formulário ou no filtro (de Cópias ou de Solicitações). */
+  const [copiaTurmaDisciplinaLookup, setCopiaTurmaDisciplinaLookup] = useState<'form' | 'filtro' | 'solicitacaoForm' | 'solicitacaoFiltro' | null>(null);
+  /* Controle de Cópias > Solicitações (coleção solicitacao_copia). O formulário usa copiaForm/copiaExtra. */
+  const [solicitacoesCopia, setSolicitacoesCopia] = useState<SolicitacaoCopia[]>([]);
+  const [solicitacaoEditingId, setSolicitacaoEditingId] = useState<string | null>(null);
+  const [solicitacaoSortColumn, setSolicitacaoSortColumn] = useOrdenacaoPersistida<number | null>("solicitacao_copia.coluna", null, "controleCopias");
+  const [solicitacaoSortAsc, setSolicitacaoSortAsc] = useOrdenacaoPersistida<boolean | null>("solicitacao_copia.asc", null, "controleCopias");
+  const [solicitacaoFilterModalOpen, setSolicitacaoFilterModalOpen] = useState(false);
+  const [solicitacaoFilterForm, setSolicitacaoFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+  const [appliedSolicitacaoFilterForm, setAppliedSolicitacaoFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+  const [solicitacaoFiltroExtra, setSolicitacaoFiltroExtra] = useState(SOLICITACAO_COPIA_FILTRO_VAZIO);
+  const [solicitacaoFiltroExtraAplicado, setSolicitacaoFiltroExtraAplicado] = useState(SOLICITACAO_COPIA_FILTRO_VAZIO);
+  /** Ação do menu de contexto de Controle de Cópias em andamento (evita clique duplo). */
+  const [acaoCopiaEmAndamento, setAcaoCopiaEmAndamento] = useState(false);
+  /** Registros marcados na coluna de checkbox de Cópias / Solicitações. */
+  const [copiasSelecionadas, setCopiasSelecionadas] = useState<string[]>([]);
+  const [solicitacoesSelecionadas, setSolicitacoesSelecionadas] = useState<string[]>([]);
+  /** Confirmação das ações sem volta do menu de contexto (Negar e Cancelar a solicitação). */
+  const [confirmAcaoCopia, setConfirmAcaoCopia] = useState<{ titulo: string; mensagem: string; executar: () => void } | null>(null);
   /** Extensões liberadas no parâmetro "Tipos de arquivo para anexo" (Controle de Cópias). */
   const [extensoesCopia, setExtensoesCopia] = useState<string[]>(EXTENSOES_COPIA_PADRAO);
-  /** Parâmetro: a Data do recebimento de uma cópia nova já vem com a data atual. */
-  const [recebimentoAutomaticoCopia, setRecebimentoAutomaticoCopia] = useState(false);
+  /** Parâmetro "Permitir alterar o arquivo fora do status 'Aguardando'" (Cópias; Sim = 'S'). */
+  const [alterarArquivoCopiaForaAguardando, setAlterarArquivoCopiaForaAguardando] = useState(false);
+  /** Parâmetro "Permitir alterar a solicitação com o status 'Solicitado'". */
+  const [alterarSolicitacaoSolicitado, setAlterarSolicitacaoSolicitado] = useState(false);
   /** Parâmetros: Formato do papel / Tipo de papel já preenchidos numa cópia nova ("" = sem padrão). */
   const [papelPadraoCopia, setPapelPadraoCopia] = useState({ nr_seq_formato_papel: '', nr_seq_tipo_papel: '' });
   const [categoriaEditingId, setCategoriaEditingId] = useState<string | null>(null);
@@ -1741,7 +1769,7 @@ export default function Home() {
   const [enviarManutSaving, setEnviarManutSaving] = useState(false);
   // Lookup de colaborador / fornecedor / prestador de serviço (configLookup; os dois últimos, só os ativos).
   const [enviarManutPrestadorLookupOpen, setEnviarManutPrestadorLookupOpen] = useState(false);
-  const enviarManutPrestadorLookupTargetRef = useRef<'modal' | 'form' | 'ativoResponsavel' | 'ativoFilter' | 'ativoFornecedor' | 'ativoFilterFornecedor' | 'copiaSolicitante' | 'copiaFiltroSolicitante' | 'manutencaoFilter'>('modal');
+  const enviarManutPrestadorLookupTargetRef = useRef<'modal' | 'form' | 'ativoResponsavel' | 'ativoFilter' | 'ativoFornecedor' | 'ativoFilterFornecedor' | 'copiaSolicitante' | 'copiaFiltroSolicitante' | 'solicitacaoFiltroSolicitante' | 'manutencaoFilter'>('modal');
   /** O lookup lista os fornecedores (Fornecedor do ativo). */
   const [lookupColaboradorFornecedor, setLookupColaboradorFornecedor] = useState(false);
   /** O lookup lista todos os colaboradores (Responsável do ativo), não só os prestadores de serviço. */
@@ -1844,10 +1872,7 @@ export default function Home() {
   const [coresStatusAtivo, setCoresStatusAtivo] = useState<Record<string, string>>(CORES_STATUS_ATIVO_PADRAO);
   // Controle de Cópias > Cópias: cores das bolinhas de status e o modal "Alterar status".
   const [coresStatusCopia, setCoresStatusCopia] = useState<Record<string, string>>(CORES_STATUS_COPIA_PADRAO);
-  const [alterarStatusCopiaModalOpen, setAlterarStatusCopiaModalOpen] = useState(false);
-  const [alterarStatusCopia, setAlterarStatusCopia] = useState<Copia | null>(null);
-  const [alterarStatusCopiaForm, setAlterarStatusCopiaForm] = useState({ dt_status: '', ie_status: '', ds_motivo_status: '' });
-  const [alterarStatusCopiaSaving, setAlterarStatusCopiaSaving] = useState(false);
+  const [coresStatusSolicitacaoCopia, setCoresStatusSolicitacaoCopia] = useState<Record<string, string>>(CORES_STATUS_SOLICITACAO_COPIA_PADRAO);
   // Cores da bolinha de status das Manutenções (Patrimônio > Parâmetros).
   const [coresStatusManutencao, setCoresStatusManutencao] = useState<Record<string, string>>(CORES_STATUS_MANUTENCAO_PADRAO);
 
@@ -2299,7 +2324,7 @@ export default function Home() {
 
   // Submódulos da função Controle de Cópias (Cópias/Parâmetros) liberados ao usuário logado.
   const allowedCcSubmodulos = useMemo(() => {
-    if (isAdminSemConfig) return ['copias'];
+    if (isAdminSemConfig) return ['copias', 'solicitacoes'];
     return ccSubmodulosPermitidos(permissoesAtivas);
   }, [isAdminSemConfig, permissoesAtivas]);
 
@@ -2311,8 +2336,13 @@ export default function Home() {
       adicionarCopia: permitida('adicionar_copia'),
       verCopia: permitida('ver_copia'),
       editarCopia: permitida('editar_copia'),
-      alterarStatusCopia: permitida('alterar_status_copia'),
       excluirCopia: permitida('excluir_copia'),
+      adicionarSolicitacao: permitida('adicionar_solicitacao'),
+      verSolicitacao: permitida('ver_solicitacao'),
+      editarSolicitacao: permitida('editar_solicitacao'),
+      excluirSolicitacao: permitida('excluir_solicitacao'),
+      /** Ações do menu de contexto (Em andamento, Impresso, Entregar, Assumir...), pela permissão de cada uma. */
+      acao: permitida,
     };
   }, [isAdminSemConfig, permissoesAtivas]);
 
@@ -2329,6 +2359,10 @@ export default function Home() {
     setCopiaArquivoNovo(null);
     setCopiaEditingId(null);
     setCopiaFilterModalOpen(false);
+    setSolicitacaoEditingId(null);
+    setSolicitacaoFilterModalOpen(false);
+    setCopiasSelecionadas([]);
+    setSolicitacoesSelecionadas([]);
     setMessage("");
     setView("list");
   }
@@ -3103,10 +3137,15 @@ export default function Home() {
     }
   }, []);
 
-  const loadRecebimentoAutomaticoCopia = useCallback(async () => {
+  const loadAlterarArquivoCopia = useCallback(async () => {
     try {
-      const doc = await obterParametro(COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA);
-      setRecebimentoAutomaticoCopia(doc?.ie_regra === 'S');
+      // Também o "Permitir alterar a solicitação com o status 'Solicitado'" (Solicitações).
+      const [arquivo, solicitacao] = await Promise.all([
+        obterParametro(COLECAO_PARAM_ALTERAR_ARQUIVO_COPIA),
+        obterParametro(COLECAO_PARAM_ALTERAR_SOLICITACAO),
+      ]);
+      setAlterarArquivoCopiaForaAguardando(arquivo?.ie_regra === 'S');
+      setAlterarSolicitacaoSolicitado(solicitacao?.ie_regra === 'S');
     } catch {
       // mantém o valor atual em caso de falha
     }
@@ -3135,18 +3174,33 @@ export default function Home() {
 
   const loadCoresStatusCopia = useCallback(async () => {
     try {
-      const [aguardando, cancelado, entregue, impresso] = await Promise.all([
+      const [aguardando, cancelado, entregue, impresso, andamento, aguardandoConfirmacao] = await Promise.all([
         obterParametro(COLECAO_PARAM_COR_COPIA_AGUARDANDO),
         obterParametro(COLECAO_PARAM_COR_COPIA_CANCELADO),
         obterParametro(COLECAO_PARAM_COR_COPIA_ENTREGUE),
         obterParametro(COLECAO_PARAM_COR_COPIA_IMPRESSO),
+        obterParametro(COLECAO_PARAM_COR_COPIA_ANDAMENTO),
+        obterParametro(COLECAO_PARAM_COR_COPIA_AGUARDANDO_CONFIRMACAO),
       ]);
       setCoresStatusCopia({
         A: aguardando?.cd_cor || CORES_STATUS_COPIA_PADRAO.A,
         C: cancelado?.cd_cor || CORES_STATUS_COPIA_PADRAO.C,
         E: entregue?.cd_cor || CORES_STATUS_COPIA_PADRAO.E,
         I: impresso?.cd_cor || CORES_STATUS_COPIA_PADRAO.I,
+        EA: andamento?.cd_cor || CORES_STATUS_COPIA_PADRAO.EA,
+        AC: aguardandoConfirmacao?.cd_cor || CORES_STATUS_COPIA_PADRAO.AC,
       });
+    } catch {
+      // mantém as cores atuais em caso de falha
+    }
+  }, []);
+
+  /** Cores dos status de Solicitações (parâmetros de Controle de Cópias; sem valor = cor padrão). */
+  const loadCoresStatusSolicitacaoCopia = useCallback(async () => {
+    try {
+      const entradas = Object.entries(COLECOES_PARAM_COR_SOLICITACAO_COPIA) as [keyof typeof CORES_STATUS_SOLICITACAO_COPIA_PADRAO, string][];
+      const docs = await Promise.all(entradas.map(([, colecao]) => obterParametro(colecao)));
+      setCoresStatusSolicitacaoCopia(Object.fromEntries(entradas.map(([status], i) => [status, docs[i]?.cd_cor || CORES_STATUS_SOLICITACAO_COPIA_PADRAO[status]])));
     } catch {
       // mantém as cores atuais em caso de falha
     }
@@ -3393,6 +3447,17 @@ export default function Home() {
     }
   }, []);
 
+  const loadSolicitacoesCopia = useCallback(async () => {
+    setLoading(true);
+    try {
+      setSolicitacoesCopia(await obterSolicitacoesCopia());
+    } catch {
+      setMessage("Erro ao carregar registros.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   /** Tipos de arquivo liberados para o anexo de Cópias (parâmetro de Controle de Cópias). */
   const loadExtensoesCopia = useCallback(async () => {
     try {
@@ -3411,10 +3476,11 @@ export default function Home() {
     if (colecao === COLECAO_PARAM_ENCERRAMENTO_AUTOMATICO_PERIODO_LETIVO) loadEncerramentoAutomaticoPeriodoLetivo();
     if (colecao === COLECAO_PARAM_FERIADO_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_TURMA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_TURMA_DISCIPLINA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_COPIA_PERIODO_ENCERRADO || colecao === COLECAO_PARAM_CONFLITO_HORARIO_PLANO_AULA) loadPermitePeriodoEncerrado();
     if (colecao === COLECAO_PARAM_TIPOS_ARQUIVO_COPIA) loadExtensoesCopia();
-    if ([COLECAO_PARAM_COR_COPIA_AGUARDANDO, COLECAO_PARAM_COR_COPIA_CANCELADO, COLECAO_PARAM_COR_COPIA_ENTREGUE, COLECAO_PARAM_COR_COPIA_IMPRESSO].includes(colecao)) loadCoresStatusCopia();
-    if (colecao === COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA) loadRecebimentoAutomaticoCopia();
+    if ([COLECAO_PARAM_COR_COPIA_AGUARDANDO, COLECAO_PARAM_COR_COPIA_CANCELADO, COLECAO_PARAM_COR_COPIA_ENTREGUE, COLECAO_PARAM_COR_COPIA_IMPRESSO, COLECAO_PARAM_COR_COPIA_ANDAMENTO, COLECAO_PARAM_COR_COPIA_AGUARDANDO_CONFIRMACAO].includes(colecao)) loadCoresStatusCopia();
+    if (Object.values(COLECOES_PARAM_COR_SOLICITACAO_COPIA).includes(colecao)) loadCoresStatusSolicitacaoCopia();
+    if (colecao === COLECAO_PARAM_ALTERAR_ARQUIVO_COPIA || colecao === COLECAO_PARAM_ALTERAR_SOLICITACAO) loadAlterarArquivoCopia();
     if (colecao === COLECAO_PARAM_FORMATO_PAPEL_PADRAO || colecao === COLECAO_PARAM_TIPO_PAPEL_PADRAO) loadPapelPadraoCopia();
-  }, [loadCoresStatusAtivo, loadCoresStatusManutencao, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadExtensoesCopia, loadCoresStatusCopia, loadRecebimentoAutomaticoCopia, loadPapelPadraoCopia]);
+  }, [loadCoresStatusAtivo, loadCoresStatusManutencao, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadExtensoesCopia, loadCoresStatusCopia, loadCoresStatusSolicitacaoCopia, loadAlterarArquivoCopia, loadPapelPadraoCopia]);
 
   const loadDisciplinas = useCallback(async () => {
     setLoading(true);
@@ -3627,9 +3693,11 @@ export default function Home() {
     loadFormatosPapel();
     loadTiposPapel();
     loadCopias();
+    loadSolicitacoesCopia();
     loadExtensoesCopia();
     loadCoresStatusCopia();
-    loadRecebimentoAutomaticoCopia();
+    loadCoresStatusSolicitacaoCopia();
+    loadAlterarArquivoCopia();
     loadPapelPadraoCopia();
     loadAtivos();
     loadManutencoes();
@@ -3643,7 +3711,7 @@ export default function Home() {
     loadPermitePeriodoEncerrado();
     loadCoresStatusAtivo();
     loadCoresStatusManutencao();
-  }, [isAuthenticated, loadPessoasFisicas, loadUsuarios, loadPerfis, loadSexos, loadEstadoCivis, loadCoresRacas, loadProfissoes, loadOrgaosEmissores, loadLogradouros, loadGrausParentesco, loadCargos, loadVinculosContratuais, loadLocalizacoes, loadMarcas, loadCategoriasAtivos, loadCursos, loadDisciplinas, loadHorarios, loadPlanosAula, loadTurmas, loadTurmasDisciplinas, loadModalidadesEnsino, loadFormatosPapel, loadTiposPapel, loadCopias, loadExtensoesCopia, loadCoresStatusCopia, loadRecebimentoAutomaticoCopia, loadPapelPadraoCopia, loadSistemasOperacionais, loadCombustiveis, loadAtivos, loadManutencoes, loadPessoasJuridicas, loadAlunos, loadColaboradores, loadPeriodosLetivos, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadCoresStatusAtivo, loadCoresStatusManutencao]);
+  }, [isAuthenticated, loadPessoasFisicas, loadUsuarios, loadPerfis, loadSexos, loadEstadoCivis, loadCoresRacas, loadProfissoes, loadOrgaosEmissores, loadLogradouros, loadGrausParentesco, loadCargos, loadVinculosContratuais, loadLocalizacoes, loadMarcas, loadCategoriasAtivos, loadCursos, loadDisciplinas, loadHorarios, loadPlanosAula, loadTurmas, loadTurmasDisciplinas, loadModalidadesEnsino, loadFormatosPapel, loadTiposPapel, loadCopias, loadSolicitacoesCopia, loadExtensoesCopia, loadCoresStatusCopia, loadCoresStatusSolicitacaoCopia, loadAlterarArquivoCopia, loadPapelPadraoCopia, loadSistemasOperacionais, loadCombustiveis, loadAtivos, loadManutencoes, loadPessoasJuridicas, loadAlunos, loadColaboradores, loadPeriodosLetivos, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadCoresStatusAtivo, loadCoresStatusManutencao]);
 
   // Período letivo em tempo real: a lista acompanha qualquer alteração no banco
   // (ex.: encerramento automático feito por este ou por outro usuário).
@@ -3927,7 +3995,7 @@ export default function Home() {
           setAtivoManageSelection(session.patrimonioManageSelection);
           setAtivoInteracted(true);
         }
-        if (session.ccManageSelection === 'copias') {
+        if (session.ccManageSelection === 'copias' || session.ccManageSelection === 'solicitacoes') {
           setCcManageSelection(session.ccManageSelection);
         }
         if (session.logsManageSelection === 'acessos' || session.logsManageSelection === 'exclusoes') {
@@ -4499,7 +4567,7 @@ export default function Home() {
       if (contextMenu?.item && ativosAlvoDoContexto(contextMenu.item as Ativo).length > 1) return false;
       return permissoesPatrimonio.verAtivo;
     }
-    if (s === 'controleCopias') return permissoesCC.verCopia;
+    if (s === 'controleCopias') return ccManageSelection === 'solicitacoes' ? permissoesCC.verSolicitacao : permissoesCC.verCopia;
     if (s === 'relatorio') return permissoesRelatorio.ver;
     return true;
   }
@@ -4546,7 +4614,15 @@ export default function Home() {
       if (ativoManageSelection === 'categoria') return permissoesPatrimonio.excluirCategoria;
       return permissoesPatrimonio.excluirAtivo;
     }
-    if (s === 'controleCopias') return permissoesCC.excluirCopia;
+    if (s === 'controleCopias') {
+      // Cópia gerada por uma solicitação não pode ser excluída; solicitação assumida (já tem
+      // cópia) também não. Com vários marcados, vale para todos eles.
+      const clicado = contextMenu?.item as unknown as (Copia & SolicitacaoCopia) | undefined;
+      if (!clicado) return false;
+      const alvos = controleCopiasAlvoDoContexto(clicado);
+      if (ccManageSelection === 'solicitacoes') return permissoesCC.excluirSolicitacao && alvos.every((a) => ['S', 'C', 'N'].includes(String(a.ie_status ?? '')));
+      return permissoesCC.excluirCopia && alvos.every((a) => a.nr_seq_solicitacao == null);
+    }
     // Relatório Quasar (Origem 'Q'): não pode ser excluído.
     if (s === 'relatorio') return permissoesRelatorio.excluir && (contextMenu?.item as Relatorio | undefined)?.ie_origem !== 'Q';
     return true;
@@ -5286,6 +5362,7 @@ export default function Home() {
       case 'turmas': abrir(turmas as unknown as { id?: string }[], (r) => openTurmaEditForm(r as unknown as Turma)); break;
       case 'turmasDisciplinas': abrir(turmasDisciplinas as unknown as { id?: string }[], (r) => openTurmaDisciplinaEditForm(r as unknown as TurmaDisciplina)); break;
       case 'copias': abrir(copias as unknown as { id?: string }[], (r) => openCopiaEditForm(r as unknown as Copia)); break;
+      case 'solicitacoes': abrir(solicitacoesCopia as unknown as { id?: string }[], (r) => openSolicitacaoEditForm(r as unknown as SolicitacaoCopia)); break;
       case 'pessoasFisicas': abrir(pessoasFisicas, openEditForm); break;
       case 'alunos': abrir(alunos, openAlunoEditForm); break;
       case 'colaboradores': abrir(colaboradores as unknown as { id?: string }[], (r) => openColaboradorEditForm(r as unknown as Colaborador)); break;
@@ -5469,6 +5546,8 @@ export default function Home() {
     restaurar(salvo('colaborador')?.form, setAppliedColaboradorFilterForm, setColaboradorFilterForm);
     restaurar(salvo('copia')?.form, setAppliedCopiaFilterForm, setCopiaFilterForm);
     restaurar(salvo('copia')?.extra, setCopiaFiltroExtraAplicado, setCopiaFiltroExtra);
+    restaurar(salvo('solicitacao_copia')?.form, setAppliedSolicitacaoFilterForm, setSolicitacaoFilterForm);
+    restaurar(salvo('solicitacao_copia')?.extra, setSolicitacaoFiltroExtraAplicado, setSolicitacaoFiltroExtra);
     restaurar(salvo('relatorio')?.form, setAppliedRelatorioFilterForm, setRelatorioFilterForm);
     restaurar(salvo('relatorio')?.extra, setRelatorioFiltroExtraAplicado, setRelatorioFiltroExtra);
     const acessos = salvo('logs_acessos')?.form;
@@ -8676,71 +8755,149 @@ export default function Home() {
     return [turma, disciplina].filter(Boolean).join(' x ') || `#${seq}`;
   }
 
-  /** Descrição de uma referência da cópia (Solicitante, Turma x Disciplina, Formato e Tipo de papel). */
+  /** Descrição de uma referência da cópia/solicitação (Solicitante, Encarregado, Turma x Disciplina, Formato e Tipo de papel, Solicitação). */
   function descricaoReferenciaCopia(key: string, valor: unknown): string {
     if (valor === null || valor === undefined || valor === '') return '';
     const seq = Number(valor);
-    if (key === 'nr_seq_solicitante') return nomeColaboradorPorSeq(seq);
+    if (key === 'nr_seq_solicitante' || key === 'nr_seq_encarregado') return nomeColaboradorPorSeq(seq);
     if (key === 'nr_seq_turma_disciplina') return descricaoTurmaDisciplinaPorSeq(seq);
     if (key === 'nr_seq_formato_papel') return formatosPapel.find((f) => f.nr_sequencia === seq)?.ds_formato_papel ?? '';
     if (key === 'nr_seq_tipo_papel') return tiposPapel.find((t) => t.nr_sequencia === seq)?.ds_tipo_papel ?? '';
+    if (key === 'nr_seq_solicitacao') return solicitacoesCopia.find((s) => s.nr_sequencia === seq)?.ds_solicitacao ?? '';
     return String(valor);
   }
 
-  /** Célula da lista: referências pela descrição; Sim/Não, nome do arquivo e o resto como nos Cadastros Gerais. */
+  /** Célula da lista: referências pela descrição; Sim/Não, datas, nome do arquivo e o resto como nos Cadastros Gerais. */
   function formatCopiaListaCellValue(key: string, value: unknown): string {
     if ((COPIA_COLUNAS_REFERENCIA as readonly string[]).includes(key)) return descricaoReferenciaCopia(key, value);
     return formatCopiaCellValue(key, value);
   }
 
-  const filteredSortedCopias = useMemo(() => {
-    const filtro = appliedCopiaFilterForm;
-    const extra = copiaFiltroExtraAplicado;
-    const lista = copias.filter((c) => {
-      if (filtro.nr_sequencia && String(c.nr_sequencia) !== filtro.nr_sequencia.trim()) return false;
-      if (extra.nr_seq_solicitante && String(c.nr_seq_solicitante ?? '') !== extra.nr_seq_solicitante) return false;
-      if (extra.nr_seq_turma_disciplina && String(c.nr_seq_turma_disciplina ?? '') !== extra.nr_seq_turma_disciplina) return false;
-      if (extra.nr_seq_formato_papel && String(c.nr_seq_formato_papel ?? '') !== extra.nr_seq_formato_papel) return false;
-      if (extra.nr_seq_tipo_papel && String(c.nr_seq_tipo_papel ?? '') !== extra.nr_seq_tipo_papel) return false;
-      if (extra.ie_status && (c.ie_status ?? '') !== extra.ie_status) return false;
+  function formatSolicitacaoListaCellValue(key: string, value: unknown): string {
+    if ((COPIA_COLUNAS_REFERENCIA as readonly string[]).includes(key)) return descricaoReferenciaCopia(key, value);
+    return formatSolicitacaoCopiaCellValue(key, value);
+  }
+
+  /** Filtro e ordenação das listas de Cópias e de Solicitações (mesmos campos de filtro). */
+  function filtrarOrdenarControleCopias<T extends { nr_sequencia: number }>(
+    registros: T[], filtro: CadastroGeralFilterForm, extra: typeof COPIA_FILTRO_VAZIO,
+    colunas: { key: string }[], sortColumn: number | null, sortAsc: boolean | null
+  ): T[] {
+    const campo = (r: T, k: string) => (r as unknown as Record<string, unknown>)[k];
+    const lista = registros.filter((r) => {
+      if (filtro.nr_sequencia && String(r.nr_sequencia) !== filtro.nr_sequencia.trim()) return false;
+      for (const k of ['nr_seq_solicitante', 'nr_seq_turma_disciplina', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_status'] as const) {
+        if (extra[k] && String(campo(r, k) ?? '') !== extra[k]) return false;
+      }
       return true;
     });
-    if (copiaSortColumn === null || copiaSortAsc === null) {
+    if (sortColumn === null || sortAsc === null || !colunas[sortColumn]) {
       // Ordem padrão: coluna # decrescente (mais recente primeiro).
       return lista.sort((a, b) => Number(b.nr_sequencia) - Number(a.nr_sequencia));
     }
-    const key = COPIA_COLUMNS[copiaSortColumn].key;
+    const key = colunas[sortColumn].key;
     const referencia = (COPIA_COLUNAS_REFERENCIA as readonly string[]).includes(key);
     return lista.sort((a, b) => {
       // Referências ordenam pela descrição exibida.
-      const valA = referencia ? descricaoReferenciaCopia(key, a[key]) : a[key];
-      const valB = referencia ? descricaoReferenciaCopia(key, b[key]) : b[key];
-      if (typeof valA === 'number' && typeof valB === 'number') return copiaSortAsc ? valA - valB : valB - valA;
+      const valA = referencia ? descricaoReferenciaCopia(key, campo(a, key)) : campo(a, key);
+      const valB = referencia ? descricaoReferenciaCopia(key, campo(b, key)) : campo(b, key);
+      if (typeof valA === 'number' && typeof valB === 'number') return sortAsc ? valA - valB : valB - valA;
       const strA = String(valA ?? '').toLowerCase();
       const strB = String(valB ?? '').toLowerCase();
-      if (strA < strB) return copiaSortAsc ? -1 : 1;
-      if (strA > strB) return copiaSortAsc ? 1 : -1;
+      if (strA < strB) return sortAsc ? -1 : 1;
+      if (strA > strB) return sortAsc ? 1 : -1;
       return 0;
     });
+  }
+
+  const filteredSortedCopias = useMemo(
+    () => filtrarOrdenarControleCopias(copias, appliedCopiaFilterForm, copiaFiltroExtraAplicado, COPIA_COLUMNS, copiaSortColumn, copiaSortAsc),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [copias, appliedCopiaFilterForm, copiaFiltroExtraAplicado, copiaSortColumn, copiaSortAsc, colaboradores, pessoasFisicas, pessoasJuridicas, turmasDisciplinas, turmas, disciplinas, formatosPapel, tiposPapel]);
+    [copias, appliedCopiaFilterForm, copiaFiltroExtraAplicado, copiaSortColumn, copiaSortAsc, colaboradores, pessoasFisicas, pessoasJuridicas, turmasDisciplinas, turmas, disciplinas, formatosPapel, tiposPapel]
+  );
+
+  const filteredSortedSolicitacoes = useMemo(
+    () => filtrarOrdenarControleCopias(solicitacoesCopia, appliedSolicitacaoFilterForm, solicitacaoFiltroExtraAplicado, SOLICITACAO_COPIA_COLUMNS, solicitacaoSortColumn, solicitacaoSortAsc),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [solicitacoesCopia, appliedSolicitacaoFilterForm, solicitacaoFiltroExtraAplicado, solicitacaoSortColumn, solicitacaoSortAsc, colaboradores, pessoasFisicas, pessoasJuridicas, turmasDisciplinas, turmas, disciplinas, formatosPapel, tiposPapel]
+  );
 
   const currentCopiaEditIndex = copiaEditingId ? filteredSortedCopias.findIndex((c) => c.id === copiaEditingId) : -1;
   const hasPrevCopiaRecord = currentCopiaEditIndex > 0;
   const hasNextCopiaRecord = currentCopiaEditIndex >= 0 && currentCopiaEditIndex < filteredSortedCopias.length - 1;
+  const currentSolicitacaoEditIndex = solicitacaoEditingId ? filteredSortedSolicitacoes.findIndex((s) => s.id === solicitacaoEditingId) : -1;
+  const hasPrevSolicitacaoRecord = currentSolicitacaoEditIndex > 0;
+  const hasNextSolicitacaoRecord = currentSolicitacaoEditIndex >= 0 && currentSolicitacaoEditIndex < filteredSortedSolicitacoes.length - 1;
 
-  function handleCopiaSortChange(logicalIndex: number) {
-    if (copiaSortColumn === logicalIndex) {
-      if (copiaSortAsc) {
-        setCopiaSortAsc(false);
+  /** Cópia e solicitação abertas no formulário (registros como estão gravados). */
+  const copiaEmEdicao = copiaEditingId ? copias.find((c) => c.id === copiaEditingId) : undefined;
+  const solicitacaoEmEdicao = solicitacaoEditingId ? solicitacoesCopia.find((s) => s.id === solicitacaoEditingId) : undefined;
+  /** Cópia gerada por uma solicitação: nada muda no formulário (só o status, pelo menu de contexto). */
+  const copiaSomenteLeitura = copiaEmEdicao?.nr_seq_solicitacao != null;
+  /**
+   * Solicitação cadastrada só é alterada com o parâmetro "Permitir alterar a solicitação com o
+   * status 'Solicitado'" = Sim, e enquanto estiver Solicitado.
+   */
+  const solicitacaoSomenteLeitura = solicitacaoEmEdicao != null && (!alterarSolicitacaoSolicitado || solicitacaoEmEdicao.ie_status !== 'S');
+  /** Arquivo da cópia adicionada em Cópias: fora de Aguardando, só com o parâmetro. */
+  const copiaArquivoBloqueado = copiaEmEdicao != null && (copiaEmEdicao.ie_status ?? 'A') !== 'A' && !alterarArquivoCopiaForaAguardando;
+
+  function trocarOrdenacao(
+    logicalIndex: number, coluna: number | null, asc: boolean | null,
+    setColuna: (v: number | null) => void, setAsc: (v: boolean | null) => void
+  ) {
+    if (coluna === logicalIndex) {
+      if (asc) {
+        setAsc(false);
       } else {
-        setCopiaSortColumn(null);
-        setCopiaSortAsc(null);
+        setColuna(null);
+        setAsc(null);
       }
     } else {
-      setCopiaSortColumn(logicalIndex);
-      setCopiaSortAsc(true);
+      setColuna(logicalIndex);
+      setAsc(true);
     }
+  }
+
+  function handleCopiaSortChange(logicalIndex: number) {
+    trocarOrdenacao(logicalIndex, copiaSortColumn, copiaSortAsc, setCopiaSortColumn, setCopiaSortAsc);
+  }
+
+  function handleSolicitacaoSortChange(logicalIndex: number) {
+    trocarOrdenacao(logicalIndex, solicitacaoSortColumn, solicitacaoSortAsc, setSolicitacaoSortColumn, setSolicitacaoSortAsc);
+  }
+
+  /** Parâmetros "'Formato do papel' padrão" e "'Tipo de papel' padrão": só se o cadastro ainda existe e está ativo. */
+  function papelPadraoDoNovo(): Pick<CopiaCamposForm, 'nr_seq_formato_papel' | 'nr_seq_tipo_papel'> {
+    const ativoNaLista = (lista: { nr_sequencia: number; ie_status?: string }[], valor: string) =>
+      valor !== '' && lista.some((item) => String(item.nr_sequencia) === valor && String(item.ie_status ?? 'A').toUpperCase() !== 'I') ? valor : '';
+    return {
+      nr_seq_formato_papel: ativoNaLista(formatosPapel, papelPadraoCopia.nr_seq_formato_papel),
+      nr_seq_tipo_papel: ativoNaLista(tiposPapel, papelPadraoCopia.nr_seq_tipo_papel),
+    };
+  }
+
+  /** Colaborador da mesma pessoa física do usuário logado (o primeiro não desligado), só para exibir. */
+  function colaboradorDoUsuarioLogado(): string {
+    const pf = currentUser?.nr_seq_pessoa_fisica;
+    if (pf == null) return '';
+    const daPessoa = colaboradores.filter((c) => c.nr_seq_pessoa_fisica === pf).sort((a, b) => a.nr_sequencia - b.nr_sequencia);
+    const colaborador = daPessoa.find((c) => c.ie_status !== 'D') ?? daPessoa[0];
+    return colaborador ? String(colaborador.nr_sequencia) : '';
+  }
+
+  /** Abre o formulário vazio de Cópias / Solicitações. */
+  function abrirFormularioNovoControleCopias(extra: Partial<CopiaCamposForm>) {
+    setCopiaForm(emptyCgForm);
+    setCopiaExtra({ ...COPIA_CAMPOS_VAZIOS, ...papelPadraoDoNovo(), ...extra });
+    setCopiaArquivoNovo(null);
+    setCopiaEditingId(null);
+    setSolicitacaoEditingId(null);
+    setCopiaAuditInfo({ createdAt: '', updatedAt: '', createdBy: '', updatedBy: '' });
+    setMessage("");
+    setCopiaCampoErros([]);
+    setView("form");
+    setActiveSection("controleCopias");
   }
 
   // Botão "Adicionar": sem a permissão, mostra aviso.
@@ -8749,31 +8906,23 @@ export default function Home() {
       setMessage("Você não tem permissão para adicionar.");
       return;
     }
-    setCopiaForm(emptyCgForm);
-    // Parâmetro "'Data de recebimento' é automaticamente preenchido com a data atual".
-    const hoje = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    // Parâmetros "'Formato do papel' padrão" e "'Tipo de papel' padrão": só se o cadastro ainda existe e está ativo.
-    const ativoNaLista = (lista: { nr_sequencia: number; ie_status?: string }[], valor: string) =>
-      valor !== '' && lista.some((item) => String(item.nr_sequencia) === valor && String(item.ie_status ?? 'A').toUpperCase() !== 'I') ? valor : '';
-    setCopiaExtra({
-      ...COPIA_CAMPOS_VAZIOS,
-      ...(recebimentoAutomaticoCopia ? { dt_recebimento: `${pad(hoje.getDate())}/${pad(hoje.getMonth() + 1)}/${hoje.getFullYear()}` } : {}),
-      nr_seq_formato_papel: ativoNaLista(formatosPapel, papelPadraoCopia.nr_seq_formato_papel),
-      nr_seq_tipo_papel: ativoNaLista(tiposPapel, papelPadraoCopia.nr_seq_tipo_papel),
-    });
-    setCopiaArquivoNovo(null);
-    setCopiaEditingId(null);
-    setCopiaAuditInfo({ createdAt: '', updatedAt: '', createdBy: '', updatedBy: '' });
-    setMessage("");
-    setCopiaCampoErros([]);
-    setView("form");
-    setActiveSection("controleCopias");
+    // Recebimento e Encarregado são preenchidos pelo sistema ao salvar.
+    const agora = new Date().toISOString();
+    abrirFormularioNovoControleCopias({ ie_status: 'A', dt_recebimento: agora, nr_seq_encarregado: colaboradorDoUsuarioLogado() });
   }
 
-  async function carregarAutorAuditoriaCopia(id: string) {
+  function handleSolicitacaoNewForm() {
+    if (!permissoesCC.adicionarSolicitacao) {
+      setMessage("Você não tem permissão para adicionar.");
+      return;
+    }
+    // Solicitação e Solicitante são preenchidos pelo sistema (e conferidos pelo servidor) ao salvar.
+    abrirFormularioNovoControleCopias({ ie_status: 'S', dt_solicitacao: new Date().toISOString(), nr_seq_solicitante: colaboradorDoUsuarioLogado() });
+  }
+
+  async function carregarAutorAuditoriaCopia(id: string, colecao: 'copia' | 'solicitacao_copia' = 'copia') {
     try {
-      const logs = await fetchAuditByDocumentId('copia', id);
+      const logs = await fetchAuditByDocumentId(colecao, id);
       if (auditCopiaIdRef.current !== id) return;
       const createLog = logs.find((l) => String(l.acao ?? '').toLowerCase() === 'create');
       const lastChangeLog = logs.find((l) => String(l.acao ?? '').toLowerCase() === 'update');
@@ -8787,42 +8936,33 @@ export default function Home() {
     }
   }
 
-  function openCopiaEditForm(c: Copia) {
-    const texto = (v: number | undefined) => (v != null ? String(v) : '');
-    setCopiaForm(emptyCgForm);
-    setCopiaExtra({
-      ds_copia: c.ds_copia ?? '',
-      dt_recebimento: c.dt_recebimento ?? '',
-      dt_impressao: c.dt_impressao ?? '',
-      dt_entrega: c.dt_entrega ?? '',
-      ie_status: c.ie_status ?? 'A',
-      dt_status: c.dt_status ?? '',
-      ds_motivo_status: c.ds_motivo_status ?? '',
-      nr_seq_solicitante: texto(c.nr_seq_solicitante),
-      nr_seq_turma_disciplina: texto(c.nr_seq_turma_disciplina),
-      qt_copias: texto(c.qt_copias),
-      qt_folhas: texto(c.qt_folhas),
-      ie_frente_verso: c.ie_frente_verso === 'S' ? 'S' : 'N',
-      ie_grampear: c.ie_grampear === 'S' ? 'S' : 'N',
-      ie_guilhotinar: c.ie_guilhotinar === 'S' ? 'S' : 'N',
-      nr_seq_formato_papel: texto(c.nr_seq_formato_papel),
-      nr_seq_tipo_papel: texto(c.nr_seq_tipo_papel),
-      ie_arquivo: c.ie_arquivo ?? '',
-    });
+  /** Abre o formulário de uma cópia ou solicitação gravada. */
+  function abrirFormularioControleCopias(r: Copia | SolicitacaoCopia, colecao: 'copia' | 'solicitacao_copia') {
+    setCopiaForm({ ...emptyCgForm, ds_observacao: r.ds_observacao ?? '' });
+    setCopiaExtra(camposDoRegistroCopia(r as unknown as Record<string, unknown>));
     setCopiaArquivoNovo(null);
-    setCopiaEditingId(c.id ?? null);
+    setCopiaEditingId(colecao === 'copia' ? r.id ?? null : null);
+    setSolicitacaoEditingId(colecao === 'solicitacao_copia' ? r.id ?? null : null);
     setCopiaAuditInfo({
-      createdAt: c.dt_criacao ?? '',
-      updatedAt: c.dt_alteracao ?? '',
-      createdBy: c.ds_usuario_criacao ?? '',
-      updatedBy: c.ds_usuario_alteracao ?? '',
+      createdAt: r.dt_criacao ?? '',
+      updatedAt: r.dt_alteracao ?? '',
+      createdBy: r.ds_usuario_criacao ?? '',
+      updatedBy: r.ds_usuario_alteracao ?? '',
     });
-    auditCopiaIdRef.current = c.id ?? null;
+    auditCopiaIdRef.current = r.id ?? null;
     setMessage("");
     setCopiaCampoErros([]);
     setView("form");
     setActiveSection("controleCopias");
-    if (c.id) carregarAutorAuditoriaCopia(c.id);
+    if (r.id) carregarAutorAuditoriaCopia(r.id, colecao);
+  }
+
+  function openCopiaEditForm(c: Copia) {
+    abrirFormularioControleCopias(c, 'copia');
+  }
+
+  function openSolicitacaoEditForm(s: SolicitacaoCopia) {
+    abrirFormularioControleCopias(s, 'solicitacao_copia');
   }
 
   function goToCopiaList() {
@@ -8830,6 +8970,7 @@ export default function Home() {
     setCopiaExtra(COPIA_CAMPOS_VAZIOS);
     setCopiaArquivoNovo(null);
     setCopiaEditingId(null);
+    setSolicitacaoEditingId(null);
     setMessage("");
     setView("list");
     setActiveSection("controleCopias");
@@ -8845,18 +8986,36 @@ export default function Home() {
     if (proximo) openCopiaEditForm(proximo);
   }
 
-  async function openCopiaAuditModal(id?: string | null) {
+  function goToPrevSolicitacaoRecord() {
+    const anterior = hasPrevSolicitacaoRecord ? filteredSortedSolicitacoes[currentSolicitacaoEditIndex - 1] : undefined;
+    if (anterior) openSolicitacaoEditForm(anterior);
+  }
+
+  function goToNextSolicitacaoRecord() {
+    const proximo = hasNextSolicitacaoRecord ? filteredSortedSolicitacoes[currentSolicitacaoEditIndex + 1] : undefined;
+    if (proximo) openSolicitacaoEditForm(proximo);
+  }
+
+  async function abrirAuditoriaControleCopias(colecao: 'copia' | 'solicitacao_copia', id?: string | null) {
     if (!id) return;
-    setAuditDocumentType('copia');
+    setAuditDocumentType(colecao);
     setAuditModalOpen(true);
     setAuditLoading(true);
     try {
-      setAuditLogs(await fetchAuditByDocumentId('copia', id));
+      setAuditLogs(await fetchAuditByDocumentId(colecao, id));
     } catch {
       setAuditLogs([]);
     } finally {
       setAuditLoading(false);
     }
+  }
+
+  function openCopiaAuditModal(id?: string | null) {
+    void abrirAuditoriaControleCopias('copia', id);
+  }
+
+  function openSolicitacaoAuditModal(id?: string | null) {
+    void abrirAuditoriaControleCopias('solicitacao_copia', id);
   }
 
   function openCopiaFilterModal() {
@@ -8879,18 +9038,46 @@ export default function Home() {
     setCopiaFilterModalOpen(false);
   }
 
-  async function handleCopiaSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function openSolicitacaoFilterModal() {
+    setSolicitacaoFilterForm(appliedSolicitacaoFilterForm);
+    setSolicitacaoFiltroExtra(solicitacaoFiltroExtraAplicado);
+    setSolicitacaoFilterModalOpen(true);
+  }
+
+  function clearSolicitacaoFilter() {
+    setSolicitacaoFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+    setAppliedSolicitacaoFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+    setSolicitacaoFiltroExtra(SOLICITACAO_COPIA_FILTRO_VAZIO);
+    setSolicitacaoFiltroExtraAplicado(SOLICITACAO_COPIA_FILTRO_VAZIO);
+  }
+
+  function handleSolicitacaoFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (copiaEditingId && bloquearEdicaoSemPermissao(permissoesCC.editarCopia)) return;
+    setAppliedSolicitacaoFilterForm({ ...solicitacaoFilterForm, ie_status: 'T' });
+    setSolicitacaoFiltroExtraAplicado(solicitacaoFiltroExtra);
+    setSolicitacaoFilterModalOpen(false);
+  }
+
+  /**
+   * Salvar de Cópias / Solicitações. Status, datas, Solicitante (na solicitação), Encarregado e
+   * Solicitação (na cópia) são do sistema: não vão no envio (o servidor também os ignora).
+   */
+  async function salvarControleCopias(tipo: 'copia' | 'solicitacao') {
+    const solicitacao = tipo === 'solicitacao';
+    const editingId = solicitacao ? solicitacaoEditingId : copiaEditingId;
+    if (editingId && bloquearEdicaoSemPermissao(solicitacao ? permissoesCC.editarSolicitacao : permissoesCC.editarCopia)) return;
+    if (solicitacao ? solicitacaoSomenteLeitura : copiaSomenteLeitura) {
+      setMessage(!solicitacao ? "A cópia gerada por uma solicitação não pode ser alterada."
+        : !alterarSolicitacaoSolicitado ? "A solicitação não pode ser alterada depois de cadastrada."
+        : "A solicitação só pode ser alterada enquanto estiver com o status Solicitado.");
+      return;
+    }
     setMessage("");
+    const colecao = solicitacao ? 'solicitacao_copia' : 'copia';
     const numero = (v: string) => (v.trim() === '' ? null : Number(v));
-    const data = (v: string) => (v.trim() === '' ? null : v.trim());
-    const payload = {
-      ds_copia: copiaExtra.ds_copia.trim() === '' ? null : copiaExtra.ds_copia.trim(),
-      dt_recebimento: data(copiaExtra.dt_recebimento),
-      dt_impressao: data(copiaExtra.dt_impressao),
-      dt_entrega: data(copiaExtra.dt_entrega),
-      nr_seq_solicitante: numero(copiaExtra.nr_seq_solicitante),
+    const descricao = (solicitacao ? copiaExtra.ds_solicitacao : copiaExtra.ds_copia).trim();
+    const payload: Record<string, string | number | null> = {
+      ...(solicitacao ? { ds_solicitacao: descricao || null } : { ds_copia: descricao || null, nr_seq_solicitante: numero(copiaExtra.nr_seq_solicitante) }),
       nr_seq_turma_disciplina: numero(copiaExtra.nr_seq_turma_disciplina),
       qt_copias: numero(copiaExtra.qt_copias),
       qt_folhas: numero(copiaExtra.qt_folhas),
@@ -8900,32 +9087,19 @@ export default function Home() {
       nr_seq_formato_papel: numero(copiaExtra.nr_seq_formato_papel),
       nr_seq_tipo_papel: numero(copiaExtra.nr_seq_tipo_papel),
       ie_arquivo: copiaExtra.ie_arquivo.trim() === '' ? null : copiaExtra.ie_arquivo,
+      ds_observacao: (copiaForm.ds_observacao ?? '').trim() === '' ? null : (copiaForm.ds_observacao ?? '').trim(),
     };
-    // Campos obrigatórios (perfil ativo) precisam estar preenchidos (o arquivo novo conta como preenchido).
-    // Só valem os campos que o usuário consegue preencher no formulário: Data do status e
-    // Motivo status vêm do "Alterar status" (sempre bloqueados aqui), e as datas de impressão
-    // e de entrega só se abrem no cadastro com o status delas (Impresso / Entregue).
-    const statusCopia = copiaEditingId ? (copias.find((c) => c.id === copiaEditingId)?.ie_status ?? copiaExtra.ie_status) : copiaExtra.ie_status;
-    const naoEditaveis = new Set<string>(['dt_status', 'ds_motivo_status']);
-    if (copiaEditingId || statusCopia !== 'I') naoEditaveis.add('dt_impressao');
-    if (copiaEditingId || statusCopia !== 'E') naoEditaveis.add('dt_entrega');
-    const regrasCopia = Object.fromEntries(
-      Object.entries(campoRegrasDaColecao(campoRegrasAtivas, 'copia')).filter(([campo]) => !naoEditaveis.has(campo))
+    // Campos obrigatórios (perfil ativo) precisam estar preenchidos (o arquivo novo conta como
+    // preenchido). Os campos do sistema não entram (não são preenchidos no formulário).
+    const doSistema = new Set<string>(solicitacao ? CAMPOS_SISTEMA_SOLICITACAO : CAMPOS_SISTEMA_COPIA);
+    if (!solicitacao && copiaArquivoBloqueado) doSistema.add('ie_arquivo');
+    const regras = Object.fromEntries(
+      Object.entries(campoRegrasDaColecao(campoRegrasAtivas, colecao)).filter(([campo]) => !doSistema.has(campo))
     );
-    const faltantes = camposObrigatoriosVazios(
-      { ...payload, ie_status: statusCopia, ie_arquivo: copiaArquivoNovo ? copiaArquivoNovo.name : payload.ie_arquivo },
-      regrasCopia
-    );
+    const faltantes = camposObrigatoriosVazios({ ...payload, ie_arquivo: copiaArquivoNovo ? copiaArquivoNovo.name : payload.ie_arquivo }, regras);
     if (faltantes.length > 0) {
       setCopiaCampoErros(faltantes);
       setMessage("Preencha os campos obrigatórios.");
-      return;
-    }
-    // Datas digitadas precisam ser válidas.
-    const datasErradas = datasInvalidas(payload, ['dt_recebimento', 'dt_impressao', 'dt_entrega']);
-    if (datasErradas.length > 0) {
-      setCopiaCampoErros(datasErradas as string[]);
-      setMessage("Data inválida: informe no formato DD/MM/AAAA.");
       return;
     }
     // Solicitante e Turma x Disciplina digitados precisam existir.
@@ -8938,10 +9112,10 @@ export default function Home() {
       setMessage(invalidos.includes('nr_seq_solicitante') ? "Solicitante não encontrado." : "Turma x Disciplina não encontrada.");
       return;
     }
-    // Turma x Disciplina de período letivo encerrado só com o parâmetro de Cópias = Sim (mantida se já era a da cópia).
-    const tdAnterior = copiaEditingId ? copias.find((c) => c.id === copiaEditingId)?.nr_seq_turma_disciplina : undefined;
+    // Turma x Disciplina de período letivo encerrado só com o parâmetro de Cópias = Sim (mantida se já era a do registro).
+    const atual = (solicitacao ? solicitacaoEmEdicao : copiaEmEdicao) as unknown as Record<string, unknown> | undefined;
     const tdEscolhida = turmasDisciplinas.find((td) => td.nr_sequencia === payload.nr_seq_turma_disciplina);
-    if (String(tdAnterior ?? '') !== String(payload.nr_seq_turma_disciplina ?? '') && !permitePeriodoEncerrado.copia && tdEscolhida && turmaDePeriodoEncerrado(tdEscolhida.nr_seq_turma)) {
+    if (String(atual?.nr_seq_turma_disciplina ?? '') !== String(payload.nr_seq_turma_disciplina ?? '') && !permitePeriodoEncerrado.copia && tdEscolhida && turmaDePeriodoEncerrado(tdEscolhida.nr_seq_turma)) {
       setCopiaCampoErros(['nr_seq_turma_disciplina']);
       setMessage("O período letivo da turma está encerrado.");
       return;
@@ -8959,86 +9133,133 @@ export default function Home() {
           return;
         }
       }
-      if (copiaEditingId) {
-        const atual = copias.find((c) => c.id === copiaEditingId);
-        const mudou = !atual || (Object.keys(payload) as (keyof typeof payload)[]).some((k) => String(atual[k] ?? '') !== String(payload[k] ?? ''));
+      if (editingId) {
+        const mudou = !atual || Object.keys(payload).some((k) => String(atual[k] ?? '') !== String(payload[k] ?? ''));
         if (!mudou) {
           setMessage("Nenhuma alteração detectada.");
         } else {
-          await atualizarCopia(copiaEditingId, payload as unknown as Partial<Copia>, auditAutor);
+          if (solicitacao) await atualizarSolicitacaoCopia(editingId, payload as unknown as Partial<SolicitacaoCopia>, auditAutor);
+          else await atualizarCopia(editingId, payload as unknown as Partial<Copia>, auditAutor);
           setMessage("Atualizado com sucesso!");
         }
       } else {
-        // O status só é escolhido no cadastro (depois, pelo "Alterar status").
-        registrarCriado(await criarCopia({ ...payload, ie_status: copiaExtra.ie_status || 'A' } as unknown as Omit<Copia, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>, auditAutor));
+        type Novo<T> = Omit<T, 'id' | 'nr_sequencia' | 'dt_criacao' | 'dt_alteracao' | 'ds_usuario_criacao' | 'ds_usuario_alteracao'>;
+        registrarCriado(solicitacao
+          ? await criarSolicitacaoCopia(payload as unknown as Novo<SolicitacaoCopia>, auditAutor)
+          : await criarCopia(payload as unknown as Novo<Copia>, auditAutor));
         setMessage("Cadastrado com sucesso!");
       }
       setCopiaForm(emptyCgForm);
       setCopiaExtra(COPIA_CAMPOS_VAZIOS);
       setCopiaArquivoNovo(null);
       setCopiaEditingId(null);
-      await loadCopias();
+      setSolicitacaoEditingId(null);
+      await (solicitacao ? loadSolicitacoesCopia() : loadCopias());
       setView("list");
-      abrirNovoAposSalvar({ lista: 'copias', id: copiaEditingId });
-    } catch {
-      setMessage("Erro ao salvar.");
+      abrirNovoAposSalvar({ lista: solicitacao ? 'solicitacoes' : 'copias', id: editingId });
+    } catch (e) {
+      setMessage(e instanceof Error && e.message ? e.message : "Erro ao salvar.");
     } finally {
       setCopiaSubmitting(false);
     }
   }
 
-  function openAlterarStatusCopiaModal(copia: Copia) {
-    setModalCampoErros([]);
-    setAlterarStatusCopia(copia);
-    // Como em Colaboradores: a data vem com a de hoje; status e motivo começam vazios
-    // (o status atual não fica disponível no dropdown).
-    const hoje = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    setAlterarStatusCopiaForm({ dt_status: `${pad(hoje.getDate())}/${pad(hoje.getMonth() + 1)}/${hoje.getFullYear()}`, ie_status: '', ds_motivo_status: '' });
-    setMessage("");
-    setAlterarStatusCopiaModalOpen(true);
-  }
-
-  function closeAlterarStatusCopiaModal() {
-    setAlterarStatusCopiaModalOpen(false);
-    setAlterarStatusCopia(null);
-  }
-
-  async function handleAlterarStatusCopiaSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleCopiaSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!alterarStatusCopia?.id) return;
+    await salvarControleCopias('copia');
+  }
+
+  async function handleSolicitacaoSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await salvarControleCopias('solicitacao');
+  }
+
+
+  /** Registros do menu de contexto: o clicado ou, se ele estiver marcado, todos os marcados (como em Ativos). */
+  function controleCopiasAlvoDoContexto<T extends { id?: string }>(item: T): T[] {
+    const solicitacao = ccManageSelection === 'solicitacoes';
+    const selecionados = solicitacao ? solicitacoesSelecionadas : copiasSelecionadas;
+    if (!item.id || !selecionados.includes(item.id)) return [item];
+    const lista = (solicitacao ? filteredSortedSolicitacoes : filteredSortedCopias) as unknown as T[];
+    const marcados = lista.filter((r) => r.id && selecionados.includes(r.id));
+    return marcados.length > 0 ? marcados : [item];
+  }
+
+  /**
+   * Ação da opção "Status" do menu de contexto de Controle de Cópias (Solicitações: Assumir, Negar,
+   * Cancelar, Confirmar recebimento; Cópias: Em andamento, Impresso, Entregar, Cancelar), no registro
+   * clicado ou em todos os marcados. O servidor confere a permissão e o status e grava a
+   * solicitação e a cópia juntas; o lote para no primeiro erro.
+   */
+  async function executarAcaoCopia(colecao: 'solicitacao_copia' | 'copia', registros: { id?: string; nr_sequencia: number }[], acao: AcaoSolicitacao | AcaoCopia) {
+    const lote = registros.filter((r) => r.id);
+    if (acaoCopiaEmAndamento || lote.length === 0) return;
+    setAcaoCopiaEmAndamento(true);
     setMessage("");
-    if (!validarCamposModal(MODAL_COPIA_ALTERAR_STATUS, alterarStatusCopiaForm)) return;
-    if (datasInvalidas(alterarStatusCopiaForm, ['dt_status']).length > 0) {
-      setMessage("Data inválida: informe no formato DD/MM/AAAA.");
-      return;
-    }
-    setAlterarStatusCopiaSaving(true);
+    let feitos = 0;
+    const aberto = colecao === 'copia' ? copiaEditingId : solicitacaoEditingId;
     try {
-      // Impresso / Entregue também preenchem a Data da impressão / da entrega com a data do status.
-      const datasDoStatus: Partial<Copia> =
-        alterarStatusCopiaForm.ie_status === 'I' ? { dt_impressao: alterarStatusCopiaForm.dt_status }
-        : alterarStatusCopiaForm.ie_status === 'E' ? { dt_entrega: alterarStatusCopiaForm.dt_status }
-        : {};
-      await atualizarCopia(alterarStatusCopia.id, {
-        // Status vazio (não obrigatório em Campos x Modais): mantém o atual.
-        ...(alterarStatusCopiaForm.ie_status ? { ie_status: alterarStatusCopiaForm.ie_status } : {}),
-        dt_status: alterarStatusCopiaForm.dt_status,
-        ds_motivo_status: alterarStatusCopiaForm.ds_motivo_status,
-        ...datasDoStatus,
-      }, auditAutor);
-      setMessage("Status alterado com sucesso!");
-      closeAlterarStatusCopiaModal();
-      await loadCopias();
-      // Formulário aberto no mesmo registro: mostra o novo status.
-      if (view === 'form' && copiaEditingId === alterarStatusCopia.id) {
-        setCopiaExtra((c) => ({ ...c, ie_status: alterarStatusCopiaForm.ie_status || c.ie_status, dt_status: alterarStatusCopiaForm.dt_status, ds_motivo_status: alterarStatusCopiaForm.ds_motivo_status, ...(datasDoStatus as Partial<CopiaCamposForm>) }));
+      for (const registro of lote) {
+        const resultado = await executarAcaoControleCopias(colecao, registro.nr_sequencia, acao);
+        feitos++;
+        // Formulário aberto no mesmo registro: mostra o novo status e as datas.
+        const atualizado = colecao === 'copia' ? resultado.copia : resultado.solicitacao;
+        if (view === 'form' && atualizado && atualizado.id === aberto) {
+          setCopiaExtra(camposDoRegistroCopia(atualizado as unknown as Record<string, unknown>));
+        }
       }
-    } catch {
-      setMessage("Erro ao alterar o status.");
+      setMessage(lote.length > 1 ? `${lote.length} registros atualizados com sucesso!` : MENSAGEM_ACAO[acao]);
+      if (lote.length > 1) {
+        if (colecao === 'copia') setCopiasSelecionadas([]);
+        else setSolicitacoesSelecionadas([]);
+      }
+    } catch (e) {
+      const detalhe = e instanceof Error && e.message ? e.message : "Erro ao executar a ação.";
+      setMessage(feitos > 0 ? `${detalhe} (${feitos} de ${lote.length} registros foram atualizados.)` : detalhe);
     } finally {
-      setAlterarStatusCopiaSaving(false);
+      await Promise.all([loadCopias(), loadSolicitacoesCopia()]);
+      setAcaoCopiaEmAndamento(false);
     }
+  }
+
+  /**
+   * Menu de contexto de Cópias / Solicitações: as opções que mudam o status ficam dentro de
+   * "Status" (submenu, como em Patrimônio > Ativos). Com vários registros marcados, cada opção só
+   * aparece se valer para o status de todos eles.
+   */
+  function itensMenuControleCopias(registro: Copia | SolicitacaoCopia): { label: string; onClick?: () => void; children?: { label: string; onClick: () => void }[] }[] {
+    const solicitacao = ccManageSelection === 'solicitacoes';
+    const colecao = solicitacao ? 'solicitacao_copia' : 'copia';
+    const alvos = controleCopiasAlvoDoContexto(registro);
+    const defs = (solicitacao ? ACOES_SOLICITACAO : ACOES_COPIA) as { acao: AcaoSolicitacao | AcaoCopia; label: string; permissao: string; de: readonly string[] }[];
+    // Ações sem volta pedem confirmação.
+    const confirmar: Partial<Record<AcaoSolicitacao | AcaoCopia, [string, string, string]>> = {
+      negar: ['Negar solicitação', 'negar', 'a solicitação'],
+      cancelar: ['Cancelar solicitação', 'cancelar', 'a solicitação'],
+      cancelar_copia: ['Cancelar cópia', 'cancelar', 'a cópia'],
+    };
+    const children = defs
+      .filter((d) => alvos.every((a) => d.de.includes(String(a.ie_status ?? ''))) && permissoesCC.acao(d.permissao))
+      .map((d) => ({
+        label: d.label,
+        onClick: () => {
+          setContextMenu(null);
+          const conf = confirmar[d.acao];
+          if (conf) {
+            const [titulo, verbo, artigo] = conf;
+            setConfirmAcaoCopia({
+              titulo,
+              mensagem: alvos.length > 1
+                ? `Deseja mesmo ${verbo} os ${alvos.length} registros selecionados?`
+                : `Deseja mesmo ${verbo} ${artigo} ${registro.nr_sequencia}?`,
+              executar: () => { void executarAcaoCopia(colecao, alvos, d.acao); },
+            });
+            return;
+          }
+          void executarAcaoCopia(colecao, alvos, d.acao);
+        },
+      }));
+    return children.length > 0 ? [{ label: 'Status', children }] : [];
   }
 
   async function handleCopiaDelete(id: string) {
@@ -9047,10 +9268,38 @@ export default function Home() {
       await excluirCopia(id);
       setMessage("Excluído com sucesso!");
       await loadCopias();
-    } catch {
-      setMessage("Erro ao excluir.");
+    } catch (e) {
+      setMessage(e instanceof Error && e.message ? e.message : "Erro ao excluir.");
     }
     if (view === 'form') goToCopiaList();
+  }
+
+  async function handleSolicitacaoDelete(id: string) {
+    setMessage("");
+    try {
+      await excluirSolicitacaoCopia(id);
+      setMessage("Excluído com sucesso!");
+      await loadSolicitacoesCopia();
+    } catch (e) {
+      setMessage(e instanceof Error && e.message ? e.message : "Erro ao excluir.");
+    }
+    if (view === 'form') goToCopiaList();
+  }
+
+  /** Exclui de uma vez as cópias / solicitações marcadas (confirmado no modal "Excluir registro"). */
+  async function handleControleCopiasDeleteLote(colecao: 'copia' | 'solicitacao_copia', ids: string[]) {
+    setMessage("");
+    let excluidos = 0;
+    try {
+      excluidos = await aplicarEmLote(ids, (id) => (colecao === 'copia' ? excluirCopia(id) : excluirSolicitacaoCopia(id)));
+      setMessage(`${ids.length} registros excluídos com sucesso!`);
+      if (colecao === 'copia') setCopiasSelecionadas([]);
+      else setSolicitacoesSelecionadas([]);
+    } catch (err) {
+      const detalhe = err instanceof Error && err.message ? ` ${err.message}` : '';
+      setMessage(excluidos > 0 ? `Erro ao excluir: ${excluidos} de ${ids.length} registros foram excluídos.${detalhe}` : `Erro ao excluir.${detalhe}`);
+    }
+    await (colecao === 'copia' ? loadCopias() : loadSolicitacoesCopia());
   }
 
   function goToPrevPjRecord() {
@@ -10324,7 +10573,9 @@ export default function Home() {
         item = (planosAula.find((pa) => pa.id === planoAulaEditingId) ?? null) as unknown as ContextMenuState['item'] | null;
       }
     } else if (activeSection === 'controleCopias') {
-      item = (copias.find((c) => c.id === copiaEditingId) ?? null) as unknown as ContextMenuState['item'] | null;
+      item = (ccManageSelection === 'solicitacoes'
+        ? solicitacoesCopia.find((s) => s.id === solicitacaoEditingId) ?? null
+        : copias.find((c) => c.id === copiaEditingId) ?? null) as unknown as ContextMenuState['item'] | null;
     } else if (activeSection === 'patrimonio') {
       item = ativoManageSelection === 'categoria'
         ? categoriasAtivos.find((c) => c.id === categoriaEditingId) ?? null
@@ -10992,10 +11243,10 @@ export default function Home() {
     }
   }
 
-  function openEnviarManutPrestadorLookup(target: 'modal' | 'form' | 'ativoResponsavel' | 'ativoFilter' | 'ativoFornecedor' | 'ativoFilterFornecedor' | 'copiaSolicitante' | 'copiaFiltroSolicitante' | 'manutencaoFilter' = 'modal') {
+  function openEnviarManutPrestadorLookup(target: 'modal' | 'form' | 'ativoResponsavel' | 'ativoFilter' | 'ativoFornecedor' | 'ativoFilterFornecedor' | 'copiaSolicitante' | 'copiaFiltroSolicitante' | 'solicitacaoFiltroSolicitante' | 'manutencaoFilter' = 'modal') {
     enviarManutPrestadorLookupTargetRef.current = target;
     const fornecedor = target === 'ativoFornecedor' || target === 'ativoFilterFornecedor';
-    const todos = target === 'ativoResponsavel' || target === 'ativoFilter' || target === 'copiaSolicitante' || target === 'copiaFiltroSolicitante';
+    const todos = target === 'ativoResponsavel' || target === 'ativoFilter' || target === 'copiaSolicitante' || target === 'copiaFiltroSolicitante' || target === 'solicitacaoFiltroSolicitante';
     setLookupColaboradorFornecedor(fornecedor);
     setLookupColaboradorTodos(todos);
     setEnviarManutPrestadorLookupOpen(true);
@@ -11027,6 +11278,8 @@ export default function Home() {
       setCopiaExtra((prev) => ({ ...prev, nr_seq_solicitante: String(colaborador.nr_sequencia) }));
     } else if (target === 'copiaFiltroSolicitante') {
       setCopiaFiltroExtra((prev) => ({ ...prev, nr_seq_solicitante: String(colaborador.nr_sequencia) }));
+    } else if (target === 'solicitacaoFiltroSolicitante') {
+      setSolicitacaoFiltroExtra((prev) => ({ ...prev, nr_seq_solicitante: String(colaborador.nr_sequencia) }));
     } else {
       setEnviarManutForm((prev) => ({ ...prev, nr_seq_prestador_servico: colaborador.nr_sequencia }));
     }
@@ -12098,6 +12351,8 @@ export default function Home() {
       setLogsManageSelection(''); setAcessosFiltro(FILTRO_ACESSOS_VAZIO); setExclusaoVer(null);
     } else if (secao === 'controleCopias') {
       setCcManageSelection(''); setCopiaEditingId(null); setCopiaArquivoNovo(null); setCopiaFilterModalOpen(false);
+      setSolicitacaoEditingId(null); setSolicitacaoFilterModalOpen(false); setConfirmAcaoCopia(null);
+      setCopiasSelecionadas([]); setSolicitacoesSelecionadas([]);
     }
     if (secao === activeSection) {
       setActiveSection(null);
@@ -12331,17 +12586,19 @@ export default function Home() {
             </>
           )}
         />;
-      case 'copia': {
-        const valores: CopiaCamposForm = {
-          ...COPIA_CAMPOS_VAZIOS,
-          ...Object.fromEntries(Object.keys(COPIA_CAMPOS_VAZIOS).map((k) => [k, dados[k] != null ? String(dados[k]) : ''])),
-        };
-        return <CadastroGeralFormView {...comuns} form={{ descricao: '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: '' }} selectOptions={[]} fieldInfos={COPIA_FIELD_INFOS} descFieldKey="nr_seq_solicitante" collectionName="copia" hideDescricao hideStatus
+      case 'copia':
+      case 'solicitacao_copia': {
+        const solicitacao = ex.ds_tabela === 'solicitacao_copia';
+        const valores: CopiaCamposForm = camposDoRegistroCopia(dados as Record<string, unknown>);
+        return <CadastroGeralFormView {...comuns} form={{ descricao: '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: dados.ds_observacao ?? '' }} selectOptions={[]} fieldInfos={solicitacao ? SOLICITACAO_COPIA_FIELD_INFOS : COPIA_FIELD_INFOS} descFieldKey={solicitacao ? 'ds_solicitacao' : 'ds_copia'} collectionName={ex.ds_tabela} hideDescricao hideStatus showObservacao
           extraFields={(aux) => (
             <CopiaCamposFormView
+              tipo={solicitacao ? 'solicitacao' : 'copia'}
               aux={aux}
               valores={valores}
               descricaoSolicitante={descricaoReferenciaCopia('nr_seq_solicitante', dados.nr_seq_solicitante)}
+              descricaoEncarregado={descricaoReferenciaCopia('nr_seq_encarregado', dados.nr_seq_encarregado)}
+              descricaoSolicitacao={descricaoReferenciaCopia('nr_seq_solicitacao', dados.nr_seq_solicitacao)}
               descricaoTurmaDisciplina={descricaoReferenciaCopia('nr_seq_turma_disciplina', dados.nr_seq_turma_disciplina)}
               opcoesFormatoPapel={formatosPapel.map((f) => ({ value: String(f.nr_sequencia), label: f.ds_formato_papel || `#${f.nr_sequencia}` }))}
               opcoesTipoPapel={tiposPapel.map((t) => ({ value: String(t.nr_sequencia), label: t.ds_tipo_papel || `#${t.nr_sequencia}` }))}
@@ -12838,6 +13095,7 @@ export default function Home() {
   useFormularioPersistido('patrimonio', ativoManageSelection, 'categoria', categoriaEditingId, categoriasAtivos, openCategoriaEditForm, handleCategoriaNewForm);
   useFormularioPersistido('patrimonio', ativoManageSelection, 'manutencoes', manutencaoEditingId, manutencoes, openManutencaoEditForm, handleManutencaoNewForm);
   useFormularioPersistido('controleCopias', ccManageSelection, 'copias', copiaEditingId, copias, openCopiaEditForm, handleCopiaNewForm);
+  useFormularioPersistido('controleCopias', ccManageSelection, 'solicitacoes', solicitacaoEditingId, solicitacoesCopia, openSolicitacaoEditForm, handleSolicitacaoNewForm);
   // Cadastros Gerais: uma opção do dropdown por cadastro (o escopo é a opção).
   useRegistroAbertoPersistido<CgItem>({
     chave: 'form.cadastroGeral',
@@ -12877,14 +13135,14 @@ export default function Home() {
       colaborador: loadColaboradores, usuario: loadUsuarios, perfil: loadPerfis, imagem: loadImagens,
       periodo_letivo: loadPeriodosLetivos, curso: loadCursos, disciplina: loadDisciplinas, horario: loadHorarios, plano_aula: loadPlanosAula, turma: loadTurmas,
       turma_disciplina: loadTurmasDisciplinas, ativo: loadAtivos, categoria: loadCategoriasAtivos,
-      manutencao: loadManutencoes, copia: loadCopias, relatorio: loadRelatorios, localizacao: loadLocalizacoes,
+      manutencao: loadManutencoes, copia: loadCopias, solicitacao_copia: loadSolicitacoesCopia, relatorio: loadRelatorios, localizacao: loadLocalizacoes,
     };
     const colecaoDaTela: Record<string, string> = {
       pessoasFisicas: 'pessoa_fisica', pessoasJuridicas: 'pessoa_juridica', alunos: 'aluno', colaboradores: 'colaborador',
       fornecedores: 'fornecedor', prestadoresServico: 'prestador_servico', equipes: 'equipe',
       usuarios: 'usuario', perfis: 'perfil', imagens: 'imagem',
       periodoLetivo: 'periodo_letivo', cursos: 'curso', disciplinas: 'disciplina', turmas: 'turma', turmasDisciplinas: 'turma_disciplina',
-      ativos: 'ativo', categoria: 'categoria', manutencoes: 'manutencao', copias: 'copia', relatorio: 'relatorio',
+      ativos: 'ativo', categoria: 'categoria', manutencoes: 'manutencao', copias: 'copia', solicitacoes: 'solicitacao_copia', relatorio: 'relatorio',
     };
     recarregarParaFiltrarRef.current = (colecaoDoLookup) => {
       const recarregar = (colecao: string) => {
@@ -13146,6 +13404,17 @@ export default function Home() {
       { campo: 'nr_seq_formato_papel', rotulo: 'Formato do papel', exibir: (v) => descricaoReferenciaCopia('nr_seq_formato_papel', v) || v },
       { campo: 'nr_seq_tipo_papel', rotulo: 'Tipo de papel', exibir: (v) => descricaoReferenciaCopia('nr_seq_tipo_papel', v) || v },
     ], removedorDeFiltro(setCopiaFiltroExtraAplicado, setCopiaFiltroExtra)),
+  ];
+
+  const cardsSolicitacao = [
+    ...cardsDeFiltro('solicitacao_copia', appliedSolicitacaoFilterForm, camposCg(false, false), removedorDeFiltro(setAppliedSolicitacaoFilterForm, setSolicitacaoFilterForm)),
+    ...cardsDeFiltro('solicitacao_copia_extra', solicitacaoFiltroExtraAplicado, [
+      { campo: 'ie_status', rotulo: 'Status', exibir: rotuloDeOpcao(STATUS_SOLICITACAO_COPIA_OPTIONS) },
+      { campo: 'nr_seq_solicitante', rotulo: 'Solicitante', exibir: (v) => descricaoReferenciaCopia('nr_seq_solicitante', v) || v },
+      { campo: 'nr_seq_turma_disciplina', rotulo: 'Turma x Disciplina', exibir: (v) => descricaoReferenciaCopia('nr_seq_turma_disciplina', v) || v },
+      { campo: 'nr_seq_formato_papel', rotulo: 'Formato do papel', exibir: (v) => descricaoReferenciaCopia('nr_seq_formato_papel', v) || v },
+      { campo: 'nr_seq_tipo_papel', rotulo: 'Tipo de papel', exibir: (v) => descricaoReferenciaCopia('nr_seq_tipo_papel', v) || v },
+    ], removedorDeFiltro(setSolicitacaoFiltroExtraAplicado, setSolicitacaoFiltroExtra)),
   ];
 
   /**
@@ -14424,7 +14693,9 @@ export default function Home() {
                     key="copias"
                     message={message}
                     loading={loading}
-                    copias={filteredSortedCopias}
+                    copias={filteredSortedCopias as unknown as RegistroListaCopia[]}
+                    selecionados={copiasSelecionadas}
+                    onSelecionadosChange={setCopiasSelecionadas}
                     formatCellValue={formatCopiaListaCellValue}
                     coresStatus={coresStatusCopia}
                     handleDelete={handleCopiaDelete}
@@ -14433,13 +14704,40 @@ export default function Home() {
                     onManageSelectionChange={handleCcManageSelectionChange}
                     allowedSubmodulos={allowedCcSubmodulos}
                     openNewForm={handleCopiaNewForm}
-                    openEditForm={openCopiaEditForm}
+                    openEditForm={(r) => openCopiaEditForm(r as unknown as Copia)}
                     openFilter={openCopiaFilterModal}
                     setContextMenu={setContextMenu}
                     sortColumn={copiaSortColumn}
                     sortAsc={copiaSortAsc}
                     onSortChange={handleCopiaSortChange}
                     {...colunasPorIndice('config_colunas_copia')}
+                  />
+                ) : ccManageSelection === 'solicitacoes' ? (
+                  <CopiaListView
+                    filtrosAplicados={cardsSolicitacao}
+                    key="solicitacoes"
+                    message={message}
+                    loading={loading}
+                    copias={filteredSortedSolicitacoes as unknown as RegistroListaCopia[]}
+                    selecionados={solicitacoesSelecionadas}
+                    onSelecionadosChange={setSolicitacoesSelecionadas}
+                    colunas={SOLICITACAO_COPIA_COLUMNS}
+                    nomeRegistro="uma solicitação"
+                    formatCellValue={formatSolicitacaoListaCellValue}
+                    coresStatus={coresStatusSolicitacaoCopia}
+                    handleDelete={handleSolicitacaoDelete}
+                    selectOptions={CC_SELECT_OPTIONS}
+                    manageSelection={ccManageSelection}
+                    onManageSelectionChange={handleCcManageSelectionChange}
+                    allowedSubmodulos={allowedCcSubmodulos}
+                    openNewForm={handleSolicitacaoNewForm}
+                    openEditForm={(r) => openSolicitacaoEditForm(r as unknown as SolicitacaoCopia)}
+                    openFilter={openSolicitacaoFilterModal}
+                    setContextMenu={setContextMenu}
+                    sortColumn={solicitacaoSortColumn}
+                    sortAsc={solicitacaoSortAsc}
+                    onSortChange={handleSolicitacaoSortChange}
+                    {...colunasPorIndice('config_colunas_solicitacao_copia')}
                   />
                 ) : (
                   <div className="flex-1 flex flex-col min-h-0 space-y-6">
@@ -15197,56 +15495,73 @@ export default function Home() {
                   />
                 ) : null
               ) : activeSection === "controleCopias" ? (
-                ccManageSelection === 'copias' ? (
+                ccManageSelection === 'copias' || ccManageSelection === 'solicitacoes' ? (() => {
+                  // Cópias e Solicitações usam o mesmo formulário (campos do pedido).
+                  const solicitacao = ccManageSelection === 'solicitacoes';
+                  const colecao = solicitacao ? 'solicitacao_copia' : 'copia';
+                  const editingId = solicitacao ? solicitacaoEditingId : copiaEditingId;
+                  const registro = solicitacao ? solicitacaoEmEdicao : copiaEmEdicao;
+                  const somenteLeitura = solicitacao ? solicitacaoSomenteLeitura : copiaSomenteLeitura;
+                  const regras = campoRegrasDaColecao(campoRegrasAtivas, colecao);
+                  return (
                   <CadastroGeralFormView
-                    editingId={copiaEditingId}
-                    sequence={copiaEditingId ? (copias.find((c) => c.id === copiaEditingId)?.nr_sequencia ?? null) : null}
+                    key={colecao}
+                    editingId={editingId}
+                    sequence={registro?.nr_sequencia ?? null}
                     form={copiaForm}
                     setForm={setCopiaForm}
-                    submitting={copiaSubmitting}
-                    handleSubmit={handleCopiaSubmit}
-                    onSalvarEAdicionar={() => { void salvarEAdicionar(handleCopiaSubmit, handleCopiaNewForm); }}
+                    submitting={copiaSubmitting || acaoCopiaEmAndamento}
+                    handleSubmit={solicitacao ? handleSolicitacaoSubmit : handleCopiaSubmit}
+                    onSalvarEAdicionar={() => { void (solicitacao ? salvarEAdicionar(handleSolicitacaoSubmit, handleSolicitacaoNewForm) : salvarEAdicionar(handleCopiaSubmit, handleCopiaNewForm)); }}
                     goToList={goToCopiaList}
                     createdAt={copiaAuditInfo.createdAt}
                     updatedAt={copiaAuditInfo.updatedAt}
                     createdBy={resolverNomeAutorExibicao(copiaAuditInfo.createdBy)}
                     updatedBy={resolverNomeAutorExibicao(copiaAuditInfo.updatedBy)}
-                    onPrevRecord={goToPrevCopiaRecord}
-                    onNextRecord={goToNextCopiaRecord}
-                    hasPrevRecord={hasPrevCopiaRecord}
-                    hasNextRecord={hasNextCopiaRecord}
-                    onOpenAudit={openCopiaAuditModal}
+                    onPrevRecord={solicitacao ? goToPrevSolicitacaoRecord : goToPrevCopiaRecord}
+                    onNextRecord={solicitacao ? goToNextSolicitacaoRecord : goToNextCopiaRecord}
+                    hasPrevRecord={solicitacao ? hasPrevSolicitacaoRecord : hasPrevCopiaRecord}
+                    hasNextRecord={solicitacao ? hasNextSolicitacaoRecord : hasNextCopiaRecord}
+                    onOpenAudit={solicitacao ? openSolicitacaoAuditModal : openCopiaAuditModal}
                     manageSelection={ccManageSelection}
                     onManageSelectionChange={handleCcManageSelectionChange}
                     allowedSubmodulos={allowedCcSubmodulos}
                     selectOptions={CC_SELECT_OPTIONS}
-                    fieldInfos={COPIA_FIELD_INFOS}
-                    descFieldKey="nr_seq_solicitante"
-                    collectionName="copia"
+                    fieldInfos={solicitacao ? SOLICITACAO_COPIA_FIELD_INFOS : COPIA_FIELD_INFOS}
+                    descFieldKey={solicitacao ? 'ds_solicitacao' : 'ds_copia'}
+                    collectionName={colecao}
                     hideDescricao
                     hideStatus
+                    showObservacao
+                    somenteLeitura={somenteLeitura}
                     extraFields={(aux) => (
                       <CopiaCamposFormView
+                        tipo={solicitacao ? 'solicitacao' : 'copia'}
                         aux={aux}
                         valores={copiaExtra}
                         onChange={(campo, valor) => setCopiaExtra((c) => ({ ...c, [campo]: valor }))}
                         descricaoSolicitante={descricaoReferenciaCopia('nr_seq_solicitante', copiaExtra.nr_seq_solicitante)}
+                        descricaoEncarregado={descricaoReferenciaCopia('nr_seq_encarregado', copiaExtra.nr_seq_encarregado)}
                         descricaoTurmaDisciplina={descricaoReferenciaCopia('nr_seq_turma_disciplina', copiaExtra.nr_seq_turma_disciplina)}
+                        descricaoSolicitacao={descricaoReferenciaCopia('nr_seq_solicitacao', copiaExtra.nr_seq_solicitacao)}
                         opcoesFormatoPapel={opcoesDeReferencia(formatosPapel, (f) => f.ds_formato_papel, copiaExtra.nr_seq_formato_papel)}
                         opcoesTipoPapel={opcoesDeReferencia(tiposPapel, (t) => t.ds_tipo_papel, copiaExtra.nr_seq_tipo_papel)}
                         onLocalizarSolicitante={() => openEnviarManutPrestadorLookup('copiaSolicitante')}
-                        onLocalizarTurmaDisciplina={() => setCopiaTurmaDisciplinaLookup('form')}
+                        onLocalizarTurmaDisciplina={() => setCopiaTurmaDisciplinaLookup(solicitacao ? 'solicitacaoForm' : 'form')}
                         arquivoNovo={copiaArquivoNovo}
                         onArquivoNovoChange={setCopiaArquivoNovo}
                         extensoesPermitidas={extensoesCopia}
                         onArquivoInvalido={setMessage}
-                        novo={!copiaEditingId}
+                        somenteLeitura={somenteLeitura}
+                        arquivoBloqueado={!solicitacao && copiaArquivoBloqueado}
                       />
                     )}
-                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'copia')}
+                    // Registro somente leitura: a Observação também fica desabilitada.
+                    campoRegras={somenteLeitura ? { ...regras, ds_observacao: 'D' } : regras}
                     campoErros={copiaCampoErros}
                   />
-                ) : (
+                  );
+                })() : (
                   <div className="flex-1 flex flex-col min-h-0 space-y-6">
                     <div className="flex min-h-[42px] items-center gap-2">
                       <Select
@@ -15498,7 +15813,8 @@ export default function Home() {
                 openAtivoEditForm(contextMenu.item as Ativo);
               }
             } else if (contextMenu.section === 'controleCopias') {
-              openCopiaEditForm(contextMenu.item as unknown as Copia);
+              if (ccManageSelection === 'solicitacoes') openSolicitacaoEditForm(contextMenu.item as unknown as SolicitacaoCopia);
+              else openCopiaEditForm(contextMenu.item as unknown as Copia);
             } else if (contextMenu.section === 'relatorio') {
               openRelatorioEditForm(contextMenu.item as Relatorio);
             } else {
@@ -15535,12 +15851,9 @@ export default function Home() {
             setContextMenu(null);
           }}
           customItems={(() => {
-            if (contextMenu.section === 'controleCopias' && ccManageSelection === 'copias') {
-              const copiaClicada = contextMenu.item as unknown as Copia;
-              const items: { label: string; onClick?: () => void }[] = [];
-              if (permissoesCC.alterarStatusCopia) {
-                items.push({ label: 'Alterar status', onClick: () => { openAlterarStatusCopiaModal(copiaClicada); setContextMenu(null); } });
-              }
+            if (contextMenu.section === 'controleCopias' && (ccManageSelection === 'copias' || ccManageSelection === 'solicitacoes')) {
+              // Assumir, Negar, Cancelar e Confirmar recebimento (Solicitações); Em andamento, Impresso e Entregar (Cópias).
+              const items = itensMenuControleCopias(contextMenu.item as unknown as Copia | SolicitacaoCopia);
               return items.length > 0 ? items : undefined;
             }
             if (contextMenu.section === 'patrimonio' && ativoManageSelection === 'ativos') {
@@ -15913,9 +16226,15 @@ export default function Home() {
               }
             } else if (contextMenu.section === 'controleCopias') {
               const copia = contextMenu.item as unknown as Copia;
-              if (copia.id) {
+              const colecao = ccManageSelection === 'solicitacoes' ? 'solicitacao_copia' : 'copia';
+              const alvos = controleCopiasAlvoDoContexto(copia).filter((c) => c.id);
+              if (alvos.length > 1) {
+                setConfirmDeleteMessage(`Deseja mesmo excluir os ${alvos.length} registros selecionados?`);
+                setConfirmDeleteAction(() => () => handleControleCopiasDeleteLote(colecao, alvos.map((c) => c.id as string)));
+                setConfirmDeleteOpen(true);
+              } else if (copia.id) {
                 setConfirmDeleteMessage(`Deseja mesmo excluir o registro ${copia.nr_sequencia}?`);
-                setConfirmDeleteAction(() => () => handleCopiaDelete(copia.id as string));
+                setConfirmDeleteAction(() => () => (colecao === 'solicitacao_copia' ? handleSolicitacaoDelete(copia.id as string) : handleCopiaDelete(copia.id as string)));
                 setConfirmDeleteOpen(true);
               }
             } else if (contextMenu.section === 'relatorio') {
@@ -17975,39 +18294,47 @@ export default function Home() {
         />
       )}
 
-      {copiaFilterModalOpen && view === "list" && activeSection === "controleCopias" && ccManageSelection === 'copias' && (
+      {view === "list" && activeSection === "controleCopias" && ((ccManageSelection === 'copias' && copiaFilterModalOpen) || (ccManageSelection === 'solicitacoes' && solicitacaoFilterModalOpen)) && (() => {
+        // Cópias e Solicitações: mesmos campos de filtro.
+        const solicitacao = ccManageSelection === 'solicitacoes';
+        const colecao = solicitacao ? 'solicitacao_copia' : 'copia';
+        const filtroExtra = solicitacao ? solicitacaoFiltroExtra : copiaFiltroExtra;
+        const setFiltroExtra = solicitacao ? setSolicitacaoFiltroExtra : setCopiaFiltroExtra;
+        return (
         <CadastroGeralFilterModal
-          open={copiaFilterModalOpen}
-          onClose={() => setCopiaFilterModalOpen(false)}
-          filterForm={copiaFilterForm}
-          setFilterForm={setCopiaFilterForm}
-          onSubmit={handleCopiaFilterSubmit}
-          onSalvarFiltro={() => { void salvarFiltroDaTela('copia', { form: copiaFilterForm, extra: copiaFiltroExtra }, () => handleCopiaFilterSubmit(EVENTO_SUBMIT)); }}
-          onClear={clearCopiaFilter}
-          colecao="copia"
+          open
+          onClose={() => (solicitacao ? setSolicitacaoFilterModalOpen(false) : setCopiaFilterModalOpen(false))}
+          filterForm={solicitacao ? solicitacaoFilterForm : copiaFilterForm}
+          setFilterForm={solicitacao ? setSolicitacaoFilterForm : setCopiaFilterForm}
+          onSubmit={solicitacao ? handleSolicitacaoFilterSubmit : handleCopiaFilterSubmit}
+          onSalvarFiltro={() => { void (solicitacao
+            ? salvarFiltroDaTela('solicitacao_copia', { form: solicitacaoFilterForm, extra: solicitacaoFiltroExtra }, () => handleSolicitacaoFilterSubmit(EVENTO_SUBMIT))
+            : salvarFiltroDaTela('copia', { form: copiaFilterForm, extra: copiaFiltroExtra }, () => handleCopiaFilterSubmit(EVENTO_SUBMIT))); }}
+          onClear={solicitacao ? clearSolicitacaoFilter : clearCopiaFilter}
+          colecao={colecao}
           campoDescricao="nr_seq_solicitante"
           hideDescricao
           hideStatus
           extraFields={(
             <>
               <div className="sm:col-span-9">
-                <RotuloCampo texto="Status" colecao="copia" campo="ie_status" />
+                <RotuloCampo texto="Status" colecao={colecao} campo="ie_status" />
                 <Select
-                  value={copiaFiltroExtra.ie_status}
-                  onChange={(v) => setCopiaFiltroExtra((f) => ({ ...f, ie_status: v }))}
-                  options={STATUS_COPIA_OPTIONS}
+                  value={filtroExtra.ie_status}
+                  onChange={(v) => setFiltroExtra((f) => ({ ...f, ie_status: v }))}
+                  options={solicitacao ? STATUS_SOLICITACAO_COPIA_OPTIONS : STATUS_COPIA_OPTIONS}
                 />
               </div>
               <div className="sm:col-span-12">
-                <RotuloCampo texto="Solicitante" colecao="copia" campo="nr_seq_solicitante" />
+                <RotuloCampo texto="Solicitante" colecao={colecao} campo="nr_seq_solicitante" />
                 <div className="flex items-center gap-2 flex-nowrap">
                   <div style={{ width: 110 }}>
-                    <input inputMode="numeric" maxLength={10} className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 transition focus:border-[#003056] focus:outline-none" value={copiaFiltroExtra.nr_seq_solicitante} onChange={(e) => setCopiaFiltroExtra((f) => ({ ...f, nr_seq_solicitante: e.target.value.replace(/\D/g, '').slice(0, 10) }))} />
+                    <input inputMode="numeric" maxLength={10} className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 transition focus:border-[#003056] focus:outline-none" value={filtroExtra.nr_seq_solicitante} onChange={(e) => setFiltroExtra((f) => ({ ...f, nr_seq_solicitante: e.target.value.replace(/\D/g, '').slice(0, 10) }))} />
                   </div>
                   <div className="relative flex-1 min-w-0">
-                    <input readOnly tabIndex={-1} className="w-full rounded-[3px] border border-slate-300 bg-slate-100 px-2 pr-[34px] py-1.5 text-sm text-slate-700 transition focus:outline-none" value={descricaoReferenciaCopia('nr_seq_solicitante', copiaFiltroExtra.nr_seq_solicitante)} />
+                    <input readOnly tabIndex={-1} className="w-full rounded-[3px] border border-slate-300 bg-slate-100 px-2 pr-[34px] py-1.5 text-sm text-slate-700 transition focus:outline-none" value={descricaoReferenciaCopia('nr_seq_solicitante', filtroExtra.nr_seq_solicitante)} />
                     <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                      <button type="button" onClick={() => openEnviarManutPrestadorLookup('copiaFiltroSolicitante')} className="inline-flex h-[30px] w-[28px] items-center justify-center rounded-[3px] cursor-pointer icon-lookup" aria-label="Localizar solicitante">
+                      <button type="button" onClick={() => openEnviarManutPrestadorLookup(solicitacao ? 'solicitacaoFiltroSolicitante' : 'copiaFiltroSolicitante')} className="inline-flex h-[30px] w-[28px] items-center justify-center rounded-[3px] cursor-pointer icon-lookup" aria-label="Localizar solicitante">
                         <SearchIcon size={16} />
                       </button>
                     </div>
@@ -18015,15 +18342,15 @@ export default function Home() {
                 </div>
               </div>
               <div className="sm:col-span-12">
-                <RotuloCampo texto="Turma x Disciplina" colecao="copia" campo="nr_seq_turma_disciplina" />
+                <RotuloCampo texto="Turma x Disciplina" colecao={colecao} campo="nr_seq_turma_disciplina" />
                 <div className="flex items-center gap-2 flex-nowrap">
                   <div style={{ width: 110 }}>
-                    <input inputMode="numeric" maxLength={10} className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 transition focus:border-[#003056] focus:outline-none" value={copiaFiltroExtra.nr_seq_turma_disciplina} onChange={(e) => setCopiaFiltroExtra((f) => ({ ...f, nr_seq_turma_disciplina: e.target.value.replace(/\D/g, '').slice(0, 10) }))} />
+                    <input inputMode="numeric" maxLength={10} className="w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 transition focus:border-[#003056] focus:outline-none" value={filtroExtra.nr_seq_turma_disciplina} onChange={(e) => setFiltroExtra((f) => ({ ...f, nr_seq_turma_disciplina: e.target.value.replace(/\D/g, '').slice(0, 10) }))} />
                   </div>
                   <div className="relative flex-1 min-w-0">
-                    <input readOnly tabIndex={-1} className="w-full rounded-[3px] border border-slate-300 bg-slate-100 px-2 pr-[34px] py-1.5 text-sm text-slate-700 transition focus:outline-none" value={descricaoReferenciaCopia('nr_seq_turma_disciplina', copiaFiltroExtra.nr_seq_turma_disciplina)} />
+                    <input readOnly tabIndex={-1} className="w-full rounded-[3px] border border-slate-300 bg-slate-100 px-2 pr-[34px] py-1.5 text-sm text-slate-700 transition focus:outline-none" value={descricaoReferenciaCopia('nr_seq_turma_disciplina', filtroExtra.nr_seq_turma_disciplina)} />
                     <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                      <button type="button" onClick={() => setCopiaTurmaDisciplinaLookup('filtro')} className="inline-flex h-[30px] w-[28px] items-center justify-center rounded-[3px] cursor-pointer icon-lookup" aria-label="Localizar turma x disciplina">
+                      <button type="button" onClick={() => setCopiaTurmaDisciplinaLookup(solicitacao ? 'solicitacaoFiltro' : 'filtro')} className="inline-flex h-[30px] w-[28px] items-center justify-center rounded-[3px] cursor-pointer icon-lookup" aria-label="Localizar turma x disciplina">
                         <SearchIcon size={16} />
                       </button>
                     </div>
@@ -18031,25 +18358,26 @@ export default function Home() {
                 </div>
               </div>
               <div className="sm:col-span-6">
-                <RotuloCampo texto="Formato do papel" colecao="copia" campo="nr_seq_formato_papel" />
+                <RotuloCampo texto="Formato do papel" colecao={colecao} campo="nr_seq_formato_papel" />
                 <Select
-                  value={copiaFiltroExtra.nr_seq_formato_papel}
-                  onChange={(v) => setCopiaFiltroExtra((f) => ({ ...f, nr_seq_formato_papel: v }))}
-                  options={opcoesDeReferencia(formatosPapel, (f) => f.ds_formato_papel, copiaFiltroExtra.nr_seq_formato_papel)}
+                  value={filtroExtra.nr_seq_formato_papel}
+                  onChange={(v) => setFiltroExtra((f) => ({ ...f, nr_seq_formato_papel: v }))}
+                  options={opcoesDeReferencia(formatosPapel, (f) => f.ds_formato_papel, filtroExtra.nr_seq_formato_papel)}
                 />
               </div>
               <div className="sm:col-span-6">
-                <RotuloCampo texto="Tipo de papel" colecao="copia" campo="nr_seq_tipo_papel" />
+                <RotuloCampo texto="Tipo de papel" colecao={colecao} campo="nr_seq_tipo_papel" />
                 <Select
-                  value={copiaFiltroExtra.nr_seq_tipo_papel}
-                  onChange={(v) => setCopiaFiltroExtra((f) => ({ ...f, nr_seq_tipo_papel: v }))}
-                  options={opcoesDeReferencia(tiposPapel, (t) => t.ds_tipo_papel, copiaFiltroExtra.nr_seq_tipo_papel)}
+                  value={filtroExtra.nr_seq_tipo_papel}
+                  onChange={(v) => setFiltroExtra((f) => ({ ...f, nr_seq_tipo_papel: v }))}
+                  options={opcoesDeReferencia(tiposPapel, (t) => t.ds_tipo_papel, filtroExtra.nr_seq_tipo_papel)}
                 />
               </div>
             </>
           )}
         />
-      )}
+        );
+      })()}
 
       {/* Filtro de Gerenciador de Relatórios > Relatórios (na ordem pedida: Sequência, Descrição, Formato,
           Nome do arquivo, Formato do papel, Orientação, Status, Usuário criação e Usuário alteração). */}
@@ -18851,21 +19179,18 @@ export default function Home() {
         );
       })()}
 
-      {/* ── Controle de Cópias > Cópias: Alterar status (menu de contexto) ── */}
-      {alterarStatusCopiaModalOpen && alterarStatusCopia && (
+      {/* ── Controle de Cópias > Solicitações: confirmação de Negar / Cancelar (menu de contexto) ── */}
+      {confirmAcaoCopia && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6">
-          <div className="absolute inset-0 bg-black/40" onClick={closeAlterarStatusCopiaModal} />
-          <form
-            onSubmit={handleAlterarStatusCopiaSubmit}
-            className="relative w-full max-w-[420px] bg-white modal-dark p-0 shadow-xl shadow-black/20"
-          >
+          <div className="absolute inset-0 bg-black/40" onClick={() => setConfirmAcaoCopia(null)} />
+          <div className="relative w-full max-w-[420px] bg-white modal-dark p-0 shadow-xl shadow-black/20">
             <div className="flex items-center justify-between bg-[#ccc] px-[15px]">
-              <h2 className="text-base font-semibold" style={{ color: '#000' }}>Alterar status</h2>
+              <h2 className="text-base font-semibold" style={{ color: '#000' }}>{confirmAcaoCopia.titulo}</h2>
               <button
                 type="button"
-                onClick={closeAlterarStatusCopiaModal}
-                className="inline-flex h-9 items-center justify-center rounded-[3px] text-slate-700 transition cursor-pointer p-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#066fc5] focus-visible:outline-offset-2"
-                aria-label="Fechar alterar status"
+                onClick={() => setConfirmAcaoCopia(null)}
+                className="inline-flex h-9 items-center justify-center rounded-[3px] text-slate-700 transition cursor-pointer p-0"
+                aria-label="Fechar"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 6 6 18" />
@@ -18874,60 +19199,33 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="grid gap-[15px] p-[15px]">
-              <div>
-                <RotuloCampo texto="Status" colecao="copia" campo="ie_status" prefixo={asteriscoModal(MODAL_COPIA_ALTERAR_STATUS, 'ie_status')} />
-                <Select
-                  error={modalCampoErros.includes(campoKey(MODAL_COPIA_ALTERAR_STATUS, 'ie_status'))}
-                  value={alterarStatusCopiaForm.ie_status}
-                  onChange={(v) => setAlterarStatusCopiaForm({ ...alterarStatusCopiaForm, ie_status: v })}
-                  options={STATUS_COPIA_OPTIONS.filter((o) => o.value !== (alterarStatusCopia.ie_status ?? ''))}
-                />
-              </div>
-              <div>
-                <RotuloCampo texto="Data" colecao="copia" campo="dt_status" prefixo={asteriscoModal(MODAL_COPIA_ALTERAR_STATUS, 'dt_status')} />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="DD/MM/AAAA"
-                  disabled={regraModal(MODAL_COPIA_ALTERAR_STATUS, 'dt_status') === 'D'}
-                  className={classeCampoModal(MODAL_COPIA_ALTERAR_STATUS, 'dt_status', "w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none placeholder:text-[#aaa]")}
-                  value={alterarStatusCopiaForm.dt_status}
-                  onChange={(e) => setAlterarStatusCopiaForm({ ...alterarStatusCopiaForm, dt_status: applyDateMask(e.target.value) })}
-                />
-              </div>
-              <div>
-                <RotuloCampo texto="Motivo" colecao="copia" campo="ds_motivo_status" prefixo={asteriscoModal(MODAL_COPIA_ALTERAR_STATUS, 'ds_motivo_status')} />
-                <textarea
-                  rows={3}
-                  disabled={regraModal(MODAL_COPIA_ALTERAR_STATUS, 'ds_motivo_status') === 'D'}
-                  className={classeCampoModal(MODAL_COPIA_ALTERAR_STATUS, 'ds_motivo_status', "w-full rounded-[3px] border border-slate-300 bg-white px-2 py-1.5 text-sm transition focus:border-[#003056] focus:outline-none resize-none")}
-                  value={alterarStatusCopiaForm.ds_motivo_status}
-                  onChange={(e) => setAlterarStatusCopiaForm({ ...alterarStatusCopiaForm, ds_motivo_status: e.target.value })}
-                />
-              </div>
+            <div className="px-[15px] pt-[15px]">
+              <p className="text-sm text-slate-900">{confirmAcaoCopia.mensagem}</p>
             </div>
 
-            <div className="flex justify-end gap-2 px-[15px] pb-[15px]">
+            <div className="flex justify-end gap-2 px-[15px] pt-20 pb-[15px]">
               <button
                 type="button"
-                onClick={closeAlterarStatusCopiaModal}
+                onClick={() => setConfirmAcaoCopia(null)}
                 className="px-4 py-2.5 text-sm text-black transition rounded-[3px] border-b button-cancel cursor-pointer min-w-[96px] justify-center"
                 style={{ backgroundColor: '#bdbdbd', borderBottomColor: '#000' } as React.CSSProperties}
               >
-                Cancelar
+                Não
               </button>
               <button
-                type="submit"
-                disabled={alterarStatusCopiaSaving}
-                className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center disabled:cursor-default disabled:opacity-60"
+                type="button"
+                onClick={() => {
+                  const executar = confirmAcaoCopia.executar;
+                  setConfirmAcaoCopia(null);
+                  executar();
+                }}
+                className="px-4 py-2.5 text-sm text-white transition rounded-[3px] border-b button-save cursor-pointer min-w-[96px] justify-center"
                 style={{ backgroundColor: '#003056', borderBottomColor: '#000' } as React.CSSProperties}
               >
-                Salvar
+                Sim
               </button>
             </div>
-          </form>
+          </div>
         </div>
       )}
 
@@ -19302,14 +19600,16 @@ export default function Home() {
       {/* ── Lookup: Turma x Disciplina (formulário e filtro de Cópias) ── */}
       {copiaTurmaDisciplinaLookup && (
         <LookupModal
-          {...configLookup('turma_disciplina', true, copiaTurmaDisciplinaLookup === 'form' && !permitePeriodoEncerrado.copia)}
-          onAdicionar={copiaTurmaDisciplinaLookup === 'form'
+          {...configLookup('turma_disciplina', true, (copiaTurmaDisciplinaLookup === 'form' || copiaTurmaDisciplinaLookup === 'solicitacaoForm') && !permitePeriodoEncerrado.copia)}
+          onAdicionar={copiaTurmaDisciplinaLookup === 'form' || copiaTurmaDisciplinaLookup === 'solicitacaoForm'
             ? botaoAdicionarDoLookup('turma_disciplina', () => setCopiaTurmaDisciplinaLookup(null), (nr) => setCopiaExtra((c) => ({ ...c, nr_seq_turma_disciplina: String(nr) })))
             : undefined}
           onClose={() => setCopiaTurmaDisciplinaLookup(null)}
           onSelect={(item) => {
             if (copiaTurmaDisciplinaLookup === 'filtro') {
               setCopiaFiltroExtra((f) => ({ ...f, nr_seq_turma_disciplina: String(item.nr_sequencia) }));
+            } else if (copiaTurmaDisciplinaLookup === 'solicitacaoFiltro') {
+              setSolicitacaoFiltroExtra((f) => ({ ...f, nr_seq_turma_disciplina: String(item.nr_sequencia) }));
             } else {
               setCopiaExtra((c) => ({ ...c, nr_seq_turma_disciplina: String(item.nr_sequencia) }));
             }
@@ -19687,7 +19987,9 @@ export default function Home() {
           : auditDocumentType === 'turma_disciplina'
           ? ['nr_sequencia', 'nr_seq_turma', 'nr_seq_disciplina', 'ie_status', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'copia'
-          ? ['nr_sequencia', 'ds_copia', 'dt_recebimento', 'dt_impressao', 'dt_entrega', 'ie_status', 'dt_status', 'ds_motivo_status', 'nr_seq_solicitante', 'nr_seq_turma_disciplina', 'qt_copias', 'qt_folhas', 'ie_frente_verso', 'ie_grampear', 'ie_guilhotinar', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_arquivo', 'dt_criacao', 'dt_alteracao']
+          ? ['nr_sequencia', 'ds_copia', 'ie_status', 'nr_seq_solicitacao', 'dt_recebimento', 'dt_andamento', 'dt_impressao', 'dt_entrega', 'dt_cancelamento', 'nr_seq_solicitante', 'nr_seq_encarregado', 'nr_seq_turma_disciplina', 'qt_copias', 'qt_folhas', 'ie_frente_verso', 'ie_grampear', 'ie_guilhotinar', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_arquivo', 'ds_observacao', 'dt_criacao', 'dt_alteracao']
+          : auditDocumentType === 'solicitacao_copia'
+          ? ['nr_sequencia', 'ds_solicitacao', 'ie_status', 'dt_solicitacao', 'dt_cancelamento', 'dt_negado', 'dt_andamento', 'dt_impressao', 'dt_recebimento', 'nr_seq_solicitante', 'nr_seq_encarregado', 'nr_seq_turma_disciplina', 'qt_copias', 'qt_folhas', 'ie_frente_verso', 'ie_grampear', 'ie_guilhotinar', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_arquivo', 'ds_observacao', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'turma'
           ? ['nr_sequencia', 'ds_turma', 'nr_seq_curso', 'nr_seq_periodo_letivo', 'qt_max_alunos', 'nr_seq_localizacao', 'nr_seq_modalidade_ensino', 'dt_criacao', 'dt_alteracao']
           : isAtivoResponsavel
@@ -19915,6 +20217,13 @@ export default function Home() {
                       ds_imagem: 'Descrição',
                       ds_documento: 'Descrição',
                       ds_copia: 'Descrição',
+                      ds_solicitacao: 'Descrição',
+                      nr_seq_solicitacao: 'Solicitação',
+                      nr_seq_encarregado: 'Encarregado',
+                      dt_andamento: 'Em andamento',
+                      dt_solicitacao: 'Solicitação',
+                      dt_cancelamento: 'Cancelamento',
+                      dt_negado: 'Negado',
                       ds_esqueceu_senha: 'Conteúdo',
                       ds_politica_privacidade: 'Conteúdo',
                       ie_arquivo: 'Arquivo',
@@ -19977,9 +20286,9 @@ export default function Home() {
                       ds_formato_papel: 'Descrição',
                       ds_tipo_papel: 'Descrição',
                       nr_seq_solicitante: 'Solicitante',
-                      dt_recebimento: 'Data do recebimento',
-                      dt_impressao: 'Data da impressão',
-                      dt_entrega: 'Data da entrega',
+                      dt_recebimento: 'Recebimento',
+                      dt_impressao: 'Impressão',
+                      dt_entrega: 'Entrega',
                       nr_seq_turma_disciplina: 'Turma x Disciplina',
                       ie_dia_semana: 'Dia da semana',
                       nr_seq_horario: 'Horário',
@@ -20179,6 +20488,8 @@ export default function Home() {
                         nr_seq_turma: () => turmas.find((t) => t.nr_sequencia === seq)?.ds_turma,
                         nr_seq_disciplina: () => disciplinas.find((d) => d.nr_sequencia === seq)?.ds_disciplina,
                         nr_seq_solicitante: () => nomeColaboradorPorSeq(seq),
+                        nr_seq_encarregado: () => nomeColaboradorPorSeq(seq),
+                        nr_seq_solicitacao: () => descricaoReferenciaCopia('nr_seq_solicitacao', seq),
                         nr_seq_turma_disciplina: () => descricaoTurmaDisciplinaPorSeq(seq),
                         nr_seq_horario: () => descricaoHorarioPorSeq(seq),
                         nr_seq_formato_papel: () => formatosPapel.find((f) => f.nr_sequencia === seq)?.ds_formato_papel,
@@ -20226,6 +20537,9 @@ export default function Home() {
                       // Relatório, banda, elemento e parâmetro: A = Ativo, I = Inativo.
                       if (field === 'ie_status' && isRelatorio) return String(normalized) === 'I' ? 'Inativo' : String(normalized) === 'A' ? 'Ativo' : String(normalized);
                       if (field === 'ie_status' && auditDocumentType === 'copia') return rotuloStatusCopia(normalized) || String(normalized);
+                      if (field === 'ie_status' && auditDocumentType === 'solicitacao_copia') return rotuloStatusSolicitacaoCopia(normalized) || String(normalized);
+                      // Datas e horas do Controle de Cópias (gravadas como instante).
+                      if ((auditDocumentType === 'copia' || auditDocumentType === 'solicitacao_copia') && /^dt_(recebimento|andamento|impressao|entrega|solicitacao|cancelamento|negado)$/.test(field)) return formatarDataHoraCopia(normalized);
                       if (field === 'ie_status') {
                         if (isColaborador) return formatColaboradorCellValue('ie_status', normalized);
                         if (isPeriodoLetivo) return formatPeriodoLetivoCellValue('ie_status', normalized);
@@ -21041,7 +21355,7 @@ export default function Home() {
       {(
         gerandoMatricula || parametrosSaving || relatorioGerando ||
         submitting || pjSubmitting || adminSubmitting || cgSubmitting ||
-        perfilSubmitting || imagemSubmitting || renomearSubmitting || categoriaSubmitting || cursoSubmitting || disciplinaSubmitting || horarioSubmitting || gerarPlanoAulaSaving || turmaSubmitting || turmaDisciplinaSubmitting || copiaSubmitting || alterarStatusCopiaSaving ||
+        perfilSubmitting || imagemSubmitting || renomearSubmitting || categoriaSubmitting || cursoSubmitting || disciplinaSubmitting || horarioSubmitting || gerarPlanoAulaSaving || turmaSubmitting || turmaDisciplinaSubmitting || copiaSubmitting ||
         alunoSubmitting || colaboradorSubmitting || periodoLetivoSubmitting || statusPeriodoSaving ||
         alterarStatusSaving || alterarIngressoSaving || alterarAdmissaoSaving || alterarStatusColaboradorSaving ||
         ativoStatusSaving || enviarManutSaving || concluirManutSaving || cancelarManutSaving || periodoLetivoFeriadoSaving || ativoResponsavelSaving || alunoResponsavelSaving || documentoSaving || relacionamentoSaving || pfDetalheSaving || ativoTransferirSaving || assumirAtivosSaving ||

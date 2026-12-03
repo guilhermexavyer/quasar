@@ -142,7 +142,6 @@ export interface CampoDef {
  */
 export const MODAL_ALUNO_ALTERAR_STATUS = "modal_aluno_alterar_status";
 export const MODAL_COLABORADOR_ALTERAR_STATUS = "modal_colaborador_alterar_status";
-export const MODAL_COPIA_ALTERAR_STATUS = "modal_copia_alterar_status";
 export const MODAL_ATIVO_OPERACIONAL = "modal_ativo_operacional";
 export const MODAL_ATIVO_ESTOQUE = "modal_ativo_estoque";
 export const MODAL_ATIVO_DESCARTAR = "modal_ativo_descartar";
@@ -475,24 +474,30 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "modal_periodo_letivo_reativar.dt_reativacao", label: "Reativar > Data de reativação", tipo: "Período letivo", colecao: "modal_periodo_letivo_reativar" },
   ],
   controleCopias: [
-    // Status: escolhido só no cadastro. Data do status e Motivo status são fixos (menu de contexto).
+    // Status, datas, Solicitante (em Solicitações), Encarregado e Solicitação são preenchidos pelo sistema.
     { key: "copia.ds_copia", label: "Descrição", tipo: "Cópias", colecao: "copia" },
-    { key: "copia.dt_recebimento", label: "Data do recebimento", tipo: "Cópias", colecao: "copia" },
-    { key: "copia.dt_impressao", label: "Data da impressão", tipo: "Cópias", colecao: "copia" },
-    { key: "copia.dt_entrega", label: "Data da entrega", tipo: "Cópias", colecao: "copia" },
-    { key: "modal_copia_alterar_status.ie_status", label: "Alterar status > Status", tipo: "Cópias", colecao: "modal_copia_alterar_status" },
-    { key: "modal_copia_alterar_status.dt_status", label: "Alterar status > Data", tipo: "Cópias", colecao: "modal_copia_alterar_status" },
-    { key: "modal_copia_alterar_status.ds_motivo_status", label: "Alterar status > Motivo", tipo: "Cópias", colecao: "modal_copia_alterar_status" },
     { key: "copia.nr_seq_solicitante", label: "Solicitante", tipo: "Cópias", colecao: "copia" },
     { key: "copia.nr_seq_turma_disciplina", label: "Turma x Disciplina", tipo: "Cópias", colecao: "copia" },
+    { key: "copia.ie_arquivo", label: "Arquivo", tipo: "Cópias", colecao: "copia" },
     { key: "copia.qt_copias", label: "Cópias", tipo: "Cópias", colecao: "copia" },
     { key: "copia.qt_folhas", label: "Folhas", tipo: "Cópias", colecao: "copia" },
+    { key: "copia.nr_seq_formato_papel", label: "Formato do papel", tipo: "Cópias", colecao: "copia" },
+    { key: "copia.nr_seq_tipo_papel", label: "Tipo de papel", tipo: "Cópias", colecao: "copia" },
     { key: "copia.ie_frente_verso", label: "Frente e verso", tipo: "Cópias", colecao: "copia" },
     { key: "copia.ie_grampear", label: "Grampear", tipo: "Cópias", colecao: "copia" },
     { key: "copia.ie_guilhotinar", label: "Guilhotinar", tipo: "Cópias", colecao: "copia" },
-    { key: "copia.nr_seq_formato_papel", label: "Formato do papel", tipo: "Cópias", colecao: "copia" },
-    { key: "copia.nr_seq_tipo_papel", label: "Tipo de papel", tipo: "Cópias", colecao: "copia" },
-    { key: "copia.ie_arquivo", label: "Arquivo", tipo: "Cópias", colecao: "copia" },
+    { key: "copia.ds_observacao", label: "Observação", tipo: "Cópias", colecao: "copia" },
+    { key: "solicitacao_copia.ds_solicitacao", label: "Descrição", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.nr_seq_turma_disciplina", label: "Turma x Disciplina", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.ie_arquivo", label: "Arquivo", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.qt_copias", label: "Cópias", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.qt_folhas", label: "Folhas", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.nr_seq_formato_papel", label: "Formato do papel", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.nr_seq_tipo_papel", label: "Tipo de papel", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.ie_frente_verso", label: "Frente e verso", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.ie_grampear", label: "Grampear", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.ie_guilhotinar", label: "Guilhotinar", tipo: "Solicitações", colecao: "solicitacao_copia" },
+    { key: "solicitacao_copia.ds_observacao", label: "Observação", tipo: "Solicitações", colecao: "solicitacao_copia" },
   ],
 };
 

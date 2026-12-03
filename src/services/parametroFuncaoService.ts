@@ -36,11 +36,28 @@ export const COLECAO_PARAM_TIPOS_ARQUIVO_COPIA = "copia_param_tipos_arquivo";
 export const COLECAO_PARAM_TIPOS_ARQUIVO_ALUNO = "aluno_param_tipos_arquivo";
 export const COLECAO_PARAM_TIPOS_ARQUIVO_COLABORADOR = "colaborador_param_tipos_arquivo";
 export const COLECAO_PARAM_COR_COPIA_AGUARDANDO = "copia_param_cor_aguardando";
-/** Sim: a Data do recebimento de uma cópia nova já vem com a data atual. */
-export const COLECAO_PARAM_DATA_RECEBIMENTO_AUTOMATICA = "copia_param_data_recebimento_automatica";
 export const COLECAO_PARAM_COR_COPIA_CANCELADO = "copia_param_cor_cancelado";
 export const COLECAO_PARAM_COR_COPIA_ENTREGUE = "copia_param_cor_entregue";
 export const COLECAO_PARAM_COR_COPIA_IMPRESSO = "copia_param_cor_impresso";
+export const COLECAO_PARAM_COR_COPIA_ANDAMENTO = "copia_param_cor_andamento";
+export const COLECAO_PARAM_COR_COPIA_AGUARDANDO_CONFIRMACAO = "copia_param_cor_aguardando_confirmacao";
+/** Sim: "Entregar" deixa a cópia Entregue e a solicitação Recebido (sem a confirmação do solicitante). */
+export const COLECAO_PARAM_ENTREGA_SEM_CONFIRMACAO = "copia_param_entrega_sem_confirmacao";
+/** Sim: o arquivo de uma cópia adicionada em Cópias pode ser alterado fora do status Aguardando. */
+export const COLECAO_PARAM_ALTERAR_ARQUIVO_COPIA = "copia_param_alterar_arquivo";
+/** Sim: em Solicitações, quem não assume nem nega solicitações vê só as suas. */
+export const COLECAO_PARAM_ALTERAR_SOLICITACAO = "solicitacao_copia_param_alterar_solicitado";
+/** Cores dos status de Solicitações (por código do status). */
+export const COLECOES_PARAM_COR_SOLICITACAO_COPIA: Record<"S" | "C" | "N" | "A" | "EA" | "I" | "CR" | "R", string> = {
+  S: "solicitacao_copia_param_cor_solicitado",
+  C: "solicitacao_copia_param_cor_cancelado",
+  N: "solicitacao_copia_param_cor_negado",
+  A: "solicitacao_copia_param_cor_aguardando",
+  EA: "solicitacao_copia_param_cor_andamento",
+  I: "solicitacao_copia_param_cor_impresso",
+  CR: "solicitacao_copia_param_cor_confirmar_recebimento",
+  R: "solicitacao_copia_param_cor_recebido",
+};
 
 /** Valor padrão do Formato do papel / Tipo de papel de uma cópia nova (vazio = sem padrão). */
 export const COLECAO_PARAM_FORMATO_PAPEL_PADRAO = "copia_param_formato_papel_padrao";

@@ -16,7 +16,7 @@ import { TURMA_DISCIPLINA_COLUMNS } from "@/lib/turmaDisciplinaUtils";
 import { MODALIDADE_ENSINO_COLUMNS } from "@/lib/modalidadeEnsinoUtils";
 import { FORMATO_PAPEL_COLUMNS } from "@/lib/formatoPapelUtils";
 import { TIPO_PAPEL_COLUMNS } from "@/lib/tipoPapelUtils";
-import { COPIA_COLUMNS, formatCopiaCellValue } from "@/lib/copiaUtils";
+import { COPIA_COLUMNS, SOLICITACAO_COPIA_COLUMNS, formatCopiaCellValue, formatSolicitacaoCopiaCellValue } from "@/lib/copiaUtils";
 import { formatCadastroGeralCellValue } from "@/lib/cadastroGeralUtils";
 import { ADMIN_COLUMNS, formatAdminCellValue } from "@/lib/usuarioUtils";
 import { PERFIL_COLUMNS, formatPerfilCellValue } from "@/lib/perfilUtils";
@@ -105,6 +105,7 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
   CG("tipo_papel", "Tipo de papel", TIPO_PAPEL_COLUMNS),
   CG("vinculo_contratual", "Vínculo contratual", VINCULO_CONTRATUAL_COLUMNS),
   { colecao: "copia", funcao: "Controle de Cópias", dropdown: "Cópias", colunas: proprias(COPIA_COLUMNS.filter((c) => !c.clipe)), formatar: formatCopiaCellValue },
+  { colecao: "solicitacao_copia", funcao: "Controle de Cópias", dropdown: "Solicitações", colunas: proprias(SOLICITACAO_COPIA_COLUMNS.filter((c) => !c.clipe)), formatar: formatSolicitacaoCopiaCellValue },
   { colecao: "aluno", funcao: "Pessoas e Relacionamentos", dropdown: "Alunos", colunas: proprias(ALUNO_COLUMNS), formatar: f(formatAluno) },
   {
     colecao: "aluno_responsavel", funcao: "Pessoas e Relacionamentos", dropdown: "Alunos > Responsáveis",

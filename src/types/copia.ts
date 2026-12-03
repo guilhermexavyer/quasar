@@ -2,24 +2,30 @@
 export interface Copia {
   id?: string;
   nr_sequencia: number;
-  /** Descrição da cópia. */
+  /** Solicitação que originou a cópia ("Assumir" em Solicitações); vazio = adicionada direto em Cópias. */
+  nr_seq_solicitacao?: number;
+  /** Descrição da cópia (a da solicitação, quando gerada por uma). */
   ds_copia?: string;
-  /** Datas do pedido (DD/MM/AAAA). */
+  /**
+   * Datas e horas (ISO), preenchidas pelo sistema: Recebimento (cópia registrada / solicitação
+   * assumida), Em andamento (também ao assumir), Impressão, Entrega e Cancelamento.
+   */
   dt_recebimento?: string;
+  dt_andamento?: string;
   dt_impressao?: string;
   dt_entrega?: string;
-  /** Status: Aguardando (A), Cancelado (C), Entregue (E), Impresso (I). */
+  dt_cancelamento?: string;
+  /** Status: Aguardando (A), Em andamento (EA), Impresso (I), Aguardando confirmação (AC), Entregue (E), Cancelado (C). */
   ie_status?: string;
-  /** Data e motivo da última alteração de status (menu de contexto "Alterar status"). */
-  dt_status?: string;
-  ds_motivo_status?: string;
   /** Colaborador que solicitou a cópia. */
   nr_seq_solicitante?: number;
+  /** Colaborador do usuário que registrou/assumiu a cópia (preenchido pelo sistema). */
+  nr_seq_encarregado?: number;
   /** Turma x Disciplina (Estrutura Acadêmica) da atividade. */
   nr_seq_turma_disciplina?: number;
   /** Quantidade de cópias. */
   qt_copias?: number;
-  /** Quantidade de folhas (do original). */
+  /** Quantidade de folhas gastas na impressão. */
   qt_folhas?: number;
   /** Frente e verso (S/N). */
   ie_frente_verso?: string;
@@ -33,6 +39,7 @@ export interface Copia {
   nr_seq_tipo_papel?: number;
   /** Caminho do arquivo no bucket "copias" (arquivos/<uuid>/<nome>). */
   ie_arquivo?: string;
+  ds_observacao?: string;
   dt_criacao: string;
   dt_alteracao: string;
   ds_usuario_criacao?: string;

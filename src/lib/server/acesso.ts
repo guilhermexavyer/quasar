@@ -8,6 +8,7 @@ import type { Sessao } from "@/lib/server/sessao";
 import { ehImagemProtegida, ehPerfilQuasar, ehUsuarioQuasar } from "@/lib/registrosProtegidos";
 import { PERMISSAO_DOCUMENTO } from "@/lib/documentoUtils";
 import { tipoDoCaminho } from "@/lib/server/storageDocumentos";
+import { prepararEscritaCopia, prepararEscritaSolicitacao } from "@/lib/server/regrasCopia";
 
 /**
  * Regras de acesso aplicadas no servidor nesta etapa (as mesmas que a tela já
@@ -90,6 +91,17 @@ export async function exigirPermissaoDaFuncao(sessao: Sessao, funcao: string, pe
   }
 }
 
+/** Como exigirPermissaoDaFuncao, mas responde em vez de recusar. */
+export async function temPermissaoDaFuncao(sessao: Sessao, funcao: string, permissao: string): Promise<boolean> {
+  try {
+    await exigirPermissaoDaFuncao(sessao, funcao, permissao);
+    return true;
+  } catch (e) {
+    if (e instanceof ErroAcesso) return false;
+    throw e;
+  }
+}
+
 async function exigirPermissao(sessao: Sessao, permissao: string) {
   const config = await permissoesAtivas(sessao);
   if (config !== null && !temPermissao(config, "administracaoSistema", permissao)) {
@@ -98,7 +110,7 @@ async function exigirPermissao(sessao: Sessao, permissao: string) {
 }
 
 /** Tabelas com regra própria de escrita (exigirAcessoEscrita); nas demais, basta a sessão. */
-export const TABELAS_COM_REGRA_DE_ESCRITA = new Set(["usuario", "perfil", "imagem", "relatorio", "relatorio_banda", "relatorio_banda_elemento", "relatorio_parametro", "aluno_documento", "colaborador_documento"]);
+export const TABELAS_COM_REGRA_DE_ESCRITA = new Set(["usuario", "perfil", "imagem", "relatorio", "relatorio_banda", "relatorio_banda_elemento", "relatorio_parametro", "aluno_documento", "colaborador_documento", "copia", "solicitacao_copia"]);
 
 /**
  * Relatório de origem Quasar ('Q'): desenvolvido pela equipe do Quasar, não pode ser
@@ -157,6 +169,11 @@ export async function exigirAcessoEscrita(
     if (operacao !== "excluir" && arquivo !== "" && tipoDoCaminho(arquivo) !== tipo) {
       throw new ErroAcesso("Arquivo do documento inválido. Envie o arquivo novamente.");
     }
+  } else if (tabela === "solicitacao_copia") {
+    // Controle de Cópias > Solicitações: status, datas e solicitante são do sistema (src/lib/server/regrasCopia.ts).
+    await prepararEscritaSolicitacao(sessao, operacao, atual, dados);
+  } else if (tabela === "copia") {
+    await prepararEscritaCopia(sessao, operacao, atual, dados);
   } else if (tabela === "relatorio") {
     await exigirRelatorioAlteravel(tabela, operacao, atual, dados);
   } else if (tabela === "relatorio_banda" || tabela === "relatorio_banda_elemento" || tabela === "relatorio_parametro") {
