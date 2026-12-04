@@ -155,8 +155,8 @@ export default function ColaboradorCoordenadorView({
 
   const columns: ResizableTableColumn<ColaboradorCoordenador>[] = useMemo(() => [
     { key: "nr_sequencia", label: "#", cellClassName: "text-right", render: (r) => <span className="text-sm">{r.nr_sequencia}</span> },
-    { key: "nr_seq_curso", label: "Curso", width: 260, render: (r) => <span className="text-sm text-black">{r.nr_seq_curso != null ? `${r.nr_seq_curso} - ${descricaoCurso(r.nr_seq_curso)}` : ""}</span> },
-    { key: "nr_seq_equipe", label: "Equipe", width: 260, render: (r) => <span className="text-sm text-black">{r.nr_seq_equipe != null ? `${r.nr_seq_equipe} - ${descricaoEquipe(r.nr_seq_equipe)}` : ""}</span> },
+    { key: "nr_seq_curso", label: "Curso", width: 260, render: (r) => <span className="text-sm text-black">{r.nr_seq_curso != null ? descricaoCurso(r.nr_seq_curso) : ""}</span> },
+    { key: "nr_seq_equipe", label: "Equipe", width: 260, render: (r) => <span className="text-sm text-black">{r.nr_seq_equipe != null ? descricaoEquipe(r.nr_seq_equipe) : ""}</span> },
     { key: "dt_criacao", label: "Criação", render: (r) => <span className="text-sm">{formatDate(String(r.dt_criacao ?? ""))}</span> },
     { key: "dt_alteracao", label: "Alteração", render: (r) => <span className="text-sm">{formatDate(String(r.dt_alteracao ?? ""))}</span> },
     { key: "ds_usuario_criacao", label: "Usuário criação", render: (r) => <span className="text-sm">{r.ds_usuario_criacao ?? ""}</span> },
