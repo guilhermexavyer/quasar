@@ -15,8 +15,11 @@ pg.types.setTypeParser(1082, (v) => v); // date
 pg.types.setTypeParser(20, (v) => v); // bigint
 pg.types.setTypeParser(1700, (v) => v); // numeric
 
-/** Tabelas internas que os scripts não copiam nem apagam. */
-export const TABELAS_INTERNAS = new Set(["migracao_esquema", "sessao"]);
+/**
+ * Tabelas internas que os scripts não copiam nem apagam. "servidor" (sem nr_sequencia) registra os
+ * servidores e deploys de cada ambiente: copiá-la da produção misturaria os deploys das duas bases.
+ */
+export const TABELAS_INTERNAS = new Set(["migracao_esquema", "sessao", "servidor"]);
 
 /** Erro antes de abrir conexões: mostra a mensagem e encerra na hora. */
 export function falhar(mensagem) {
