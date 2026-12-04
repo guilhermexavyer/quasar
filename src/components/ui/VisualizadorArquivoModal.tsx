@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import LoadingModal from "@/components/ui/LoadingModal";
 import VisualizadorImagem, { EXTENSOES_VISUALIZADOR_IMAGEM } from "@/components/ui/VisualizadorImagem";
 import { extensaoDoArquivo } from "@/lib/copiaArquivoUtils";
@@ -74,13 +75,18 @@ export default function VisualizadorArquivoModal({ titulo, nome, obterUrlPublica
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
+  // Renderizado em document.body: dentro da tela, o modal virava o último filho de um contêiner com
+  // "space-y-*" e o item anterior (lista/rodapé) ganhava margem inferior, deslocando o rodapé.
+  // O modo escuro (.dark num contêiner do app) é repassado ao portal.
+  const [escuro] = useState(() => typeof document !== "undefined" && !!document.querySelector(".dark"));
+
   function recarregar() {
     setCarregado(false);
     setTentativa((t) => t + 1);
   }
 
-  return (
-    <>
+  return createPortal(
+    <div className={escuro ? "dark" : undefined}>
       {!carregado && <LoadingModal open message="Carregando..." />}
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6" style={carregado ? undefined : { visibility: "hidden" }}>
         <div className="absolute inset-0 bg-black/40" onClick={onClose} />
@@ -133,6 +139,7 @@ export default function VisualizadorArquivoModal({ titulo, nome, obterUrlPublica
           </div>
         </div>
       </div>
-    </>
+    </div>,
+    document.body
   );
 }

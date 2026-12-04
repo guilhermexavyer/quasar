@@ -18,25 +18,26 @@ export const STATUS_COPIA_OPTIONS: { value: string; label: string }[] = STATUS_C
 /** Status da solicitação: muda só pelo menu de contexto (Cancelar, Negar, Assumir, Confirmar recebimento) e pela cópia. */
 export const STATUS_SOLICITACAO_COPIA_OPTIONS: { value: string; label: string }[] = STATUS_SOLICITACAO_COPIA.map(({ value, label }) => ({ value, label }));
 
-/** Cores padrão das bolinhas de status (enquanto não forem configuradas nos parâmetros de Controle de Cópias). */
+/** Cores padrão das bolinhas de status (enquanto não forem configuradas nos parâmetros de Controle de Cópias); as mesmas do seeder. */
 export const CORES_STATUS_COPIA_PADRAO: Record<"A" | "EA" | "I" | "AC" | "E" | "C", string> = {
-  A: "#f59e0b",
-  EA: "#8b5cf6",
-  I: "#3b82f6",
+  A: "#ffab00",
+  EA: "#ea80fc",
+  I: "#2979ff",
   AC: "#06b6d4",
-  E: "#2cc958",
-  C: "#999999",
+  E: "#00c853",
+  C: "#d50000",
 };
 
+/** Mesmas cores do seeder (scripts/seed.mjs). */
 export const CORES_STATUS_SOLICITACAO_COPIA_PADRAO: Record<"S" | "C" | "N" | "A" | "EA" | "I" | "CR" | "R", string> = {
-  S: "#eab308",
-  C: "#999999",
-  N: "#ef4444",
-  A: "#f59e0b",
-  EA: "#8b5cf6",
-  I: "#3b82f6",
+  S: "#a6a6a6",
+  C: "#d50000",
+  N: "#000000",
+  A: "#ffab00",
+  EA: "#ea80fc",
+  I: "#2979ff",
   CR: "#06b6d4",
-  R: "#2cc958",
+  R: "#00c853",
 };
 
 const COLUNAS_PEDIDO: ColDef[] = [

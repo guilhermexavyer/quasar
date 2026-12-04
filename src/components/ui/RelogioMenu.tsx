@@ -24,24 +24,22 @@ function assinarMinuto(aviso: () => void): () => void {
   };
 }
 
-interface Props {
-  /** Menu lateral aberto: alinha à esquerda (como o botão do usuário); fechado, centraliza. */
-  aberto: boolean;
-}
-
 /**
  * Horário atual (HH:MM) exibido no menu lateral, logo acima do botão do usuário.
  * Componente próprio para só ele renderizar a cada minuto.
  */
-export default function RelogioMenu({ aberto }: Props) {
+export default function RelogioMenu() {
   // No servidor não há hora do usuário: fica vazio até hidratar.
   const hora = useSyncExternalStore(assinarMinuto, horaAtual, () => "");
   return (
     <div
-      className={`flex w-full items-center px-1.5 pb-1 ${aberto ? "justify-start" : "justify-center"}`}
+      className="flex w-full items-center justify-start px-1.5 pb-1"
       aria-label={hora ? `Horário atual: ${hora}` : undefined}
     >
-      <span className="text-sm leading-none tabular-nums text-white">{hora}</span>
+      {/* Centralizado na coluna dos ícones (28px), na mesma posição com o menu aberto ou fechado. */}
+      <span className="flex w-7 flex-shrink-0 justify-center">
+        <span className="whitespace-nowrap text-sm leading-none tabular-nums text-white">{hora}</span>
+      </span>
     </div>
   );
 }

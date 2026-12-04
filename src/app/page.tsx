@@ -475,7 +475,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.107.0";
+const SYSTEM_VERSION = "0.107.1";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -16300,6 +16300,8 @@ export default function Home() {
           </div>
         </div>
 
+        {/* Ícones sempre alinhados à esquerda, com o mesmo espaçamento aberto ou fechado: alternar
+            justify-center/gap ao fechar deslocava os botões durante a animação da largura. */}
         <nav className="mt-2 flex flex-col gap-0.5 px-1">
           {menuOrder.filter((section) => allowedSections.includes(section)).map((section, indiceMenu) => {
             const def = SECTION_DEFS[section];
@@ -16328,8 +16330,8 @@ export default function Home() {
                   handleSectionDrop(section);
                 }}
                 onDragEnd={handleSectionDragEnd}
-                className={`relative group flex items-center rounded-[3px] px-1.5 py-1.5 text-blue-200 transition hover:bg-[#004a7a] focus:bg-[#004a7a] outline-none ${
-                  isSidebarOpen ? "justify-start gap-2.5 cursor-grab active:cursor-grabbing" : "justify-center gap-0 cursor-pointer"
+                className={`relative group flex items-center justify-start gap-2.5 rounded-[3px] px-1.5 py-1.5 text-blue-200 transition hover:bg-[#004a7a] focus:bg-[#004a7a] outline-none ${
+                  isSidebarOpen ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
                 } ${isActive ? 'bg-[#004a7a]' : ''} ${isDragging ? 'opacity-50' : ''} ${isDropTarget ? 'ring-2 ring-inset ring-[#2cc958]' : ''} ${classeEntradaMenu}`}
                 style={faseEntrada === 'entrada' ? { animationDelay: `${60 + indiceMenu * 45}ms` } : undefined}
                 onClick={() => {
@@ -16418,7 +16420,7 @@ export default function Home() {
           {/* Regra "Badge de teste": identifica a base de homologação. */}
           {regraSistema?.ie_badge_teste === 'S' && (
             <div
-              className={`group relative mb-1 flex w-full items-center px-1.5 py-1.5 ${isSidebarOpen ? "justify-start" : "justify-center"}`}
+              className="group relative mb-1 flex w-full items-center justify-start px-1.5 py-1.5"
               aria-label="Homologação"
             >
               {/* Triângulo todo amarelo com a exclamação em preto, pulsando (alerta). */}
@@ -16436,7 +16438,7 @@ export default function Home() {
             </div>
           )}
           {/* Horário atual (HH:MM), logo acima do botão do usuário. */}
-          <RelogioMenu aberto={isSidebarOpen} />
+          <RelogioMenu />
           <div className="relative">
             <button
               type="button"
@@ -16452,9 +16454,7 @@ export default function Home() {
                   setIsUserMenuOpen(true);
                 }
               }}
-              className={`flex w-full items-center rounded-[3px] px-1.5 py-1.5 text-blue-200 transition hover:bg-[#004a7a] focus:bg-[#004a7a] cursor-pointer outline-none ${
-                isSidebarOpen ? "justify-start gap-2.5" : "justify-center gap-0"
-              } ${isUserMenuOpen ? "bg-[#004a7a]" : ""}`}
+              className={`flex w-full items-center justify-start gap-2.5 rounded-[3px] px-1.5 py-1.5 text-blue-200 transition hover:bg-[#004a7a] focus:bg-[#004a7a] cursor-pointer outline-none ${isUserMenuOpen ? "bg-[#004a7a]" : ""}`}
             >
               <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-[3px] bg-white/15 text-white">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
