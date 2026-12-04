@@ -8,6 +8,8 @@
  * mudança: o SQL do arquivo é trazido para os nomes novos ao importar.
  */
 export const TABELAS_RENOMEADAS: Readonly<Record<string, string>> = {
+  // Migração 0081: Administração do Sistema > Configurações.
+  regra_sistema: "configuracao_sistema",
   as_param_redefinir_senha_primeiro_login: "usuario_param_redefinir_senha_primeiro_login",
   cc_param_cor_copia_aguardando: "copia_param_cor_aguardando",
   cc_param_cor_copia_cancelado: "copia_param_cor_cancelado",
@@ -63,7 +65,7 @@ const NOMES_ANTIGOS = new RegExp(
  * só são trocadas como tabela: logo depois de from/join/into/update.
  */
 export const TABELAS_SISTEMA_RENOMEADAS: Readonly<Record<string, string>> = {
-  regra: "regra_sistema",
+  regra: "configuracao_sistema",
   auditoria: "log_auditoria",
   exclusao: "log_exclusao",
 };

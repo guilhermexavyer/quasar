@@ -67,7 +67,7 @@ body {
   }
 }
 
-/* Badge de teste (Configurações do sistema): pulsa como alerta, com um halo amarelo. */
+/* Badge de teste (Configurações): pulsa como alerta, com um halo amarelo. */
 @keyframes pulsoBadgeTeste {
   0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(250, 204, 21, 0)); }
   50% { transform: scale(1.18); filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85)); }

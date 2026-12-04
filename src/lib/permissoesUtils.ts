@@ -118,6 +118,7 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "ver_curso", label: "Permite ver" },
 
     { key: "editar_curso", label: "Permite editar" },
+    { key: "horarios_curso", label: "Permite configurar horários" },
     { key: "excluir_curso", label: "Permite excluir" },
     // Série
     { key: "acessar_serie", label: "Permite acessar Série" },
@@ -133,13 +134,6 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
 
     { key: "editar_disciplina", label: "Permite editar" },
     { key: "excluir_disciplina", label: "Permite excluir" },
-    // Horários
-    { key: "acessar_horario", label: "Permite acessar Horários" },
-    { key: "adicionar_horario", label: "Permite adicionar" },
-    { key: "ver_horario", label: "Permite ver" },
-
-    { key: "editar_horario", label: "Permite editar" },
-    { key: "excluir_horario", label: "Permite excluir" },
     // Plano de Aula (sem adicionar/editar: os planos são gerados em Turmas x Disciplinas)
     { key: "acessar_plano_aula", label: "Permite acessar Plano de Aula" },
     { key: "ver_plano_aula", label: "Permite ver" },
@@ -383,7 +377,7 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
       chaves: ['acessar_campos_modais', 'alterar_status_campo_modal'],
     },
     {
-      titulo: 'Configurações do sistema',
+      titulo: 'Configurações',
       chaves: ['acessar_regras'],
     },
     {
@@ -436,7 +430,7 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
   estruturaAcademica: [
     {
       titulo: 'Cursos',
-      chaves: ['acessar_curso', 'adicionar_curso', 'ver_curso', 'editar_curso', 'excluir_curso'],
+      chaves: ['acessar_curso', 'adicionar_curso', 'ver_curso', 'editar_curso', 'horarios_curso', 'excluir_curso'],
     },
     {
       titulo: 'Série',
@@ -457,10 +451,6 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
     {
       titulo: 'Turmas x Disciplinas',
       chaves: ['acessar_turma_disciplina', 'adicionar_turma_disciplina', 'ver_turma_disciplina', 'editar_turma_disciplina', 'professores_turma_disciplina', 'gerar_plano_aula', 'excluir_turma_disciplina'],
-    },
-    {
-      titulo: 'Horários',
-      chaves: ['acessar_horario', 'adicionar_horario', 'ver_horario', 'editar_horario', 'excluir_horario'],
     },
     {
       titulo: 'Plano de Aula',
@@ -590,7 +580,7 @@ export const ADMIN_SUBMODULOS: { value: string; label: string; permissao: string
   { value: 'perfis', label: 'Perfis', permissao: 'acessar_perfis' },
   { value: 'usuarios', label: 'Usuários', permissao: 'acessar_usuarios' },
   { value: 'imagens', label: 'Imagens', permissao: 'acessar_imagens' },
-  { value: 'regras', label: 'Configurações do sistema', permissao: 'acessar_regras' },
+  { value: 'regras', label: 'Configurações', permissao: 'acessar_regras' },
   { value: 'parametros', label: 'Parâmetros', permissao: 'acessar_parametros' },
 ];
 
@@ -624,7 +614,6 @@ export const EA_SUBMODULOS: { value: string; label: string; permissao: string }[
   { value: 'turmas', label: 'Turmas', permissao: 'acessar_turma' },
   { value: 'disciplinas', label: 'Disciplinas', permissao: 'acessar_disciplina' },
   { value: 'turmasDisciplinas', label: 'Turmas x Disciplinas', permissao: 'acessar_turma_disciplina' },
-  { value: 'horarios', label: 'Horários', permissao: 'acessar_horario' },
   { value: 'planosAula', label: 'Plano de Aula', permissao: 'acessar_plano_aula' },
 ];
 
@@ -637,7 +626,7 @@ export type PermissoesConfig = Record<string, string[]>;
  * salvas antes da adição são migradas uma única vez (ver `migrarPermissoesConfig`),
  * concedendo as permissões novas por padrão.
  */
-export const PERMISSOES_CONFIG_VERSION = 42;
+export const PERMISSOES_CONFIG_VERSION = 43;
 
 /**
  * Permissões que mudaram de função (e de chave). Na migração, a nova só é
@@ -672,6 +661,9 @@ export const PERMISSOES_CONFIG_VERSION = 42;
  * Substitui o parâmetro "Exibir somente as próprias solicitações".
  * Versão 42: Estrutura Acadêmica ganhou Série (acessar/adicionar/ver/editar/excluir_serie,
  * novas: concedidas por padrão).
+ * Versão 43: a opção Horários (acessar/adicionar/ver/editar/excluir_horario) foi removida: os
+ * horários passam a ser do curso (Cursos > duplo clique > Horários, horarios_curso, nova:
+ * concedida por padrão). As chaves antigas que ficaram nas configurações salvas são ignoradas.
  */
 const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["cadastrosGerais", "acessar_categoria_ativo"], para: ["patrimonio", "acessar_categoria"] },

@@ -342,10 +342,11 @@ export const DATA_SOURCES: DataSourceDef[] = [
     ],
   },
   {
-    value: 'horario',
-    label: 'Horários',
+    value: 'curso_horario',
+    label: 'Cursos > Horários',
     campos: [
       { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
+      { key: 'nr_seq_curso', label: 'Curso', tipo: 'number', isFK: true, fkColecao: 'curso', fkLabel: 'ds_curso' },
       { key: 'ds_horario', label: 'Descrição', tipo: 'string' },
       { key: 'ie_dia_semana', label: 'Dia da semana', tipo: 'string' },
       { key: 'ie_turno', label: 'Turno', tipo: 'string' },
@@ -364,7 +365,7 @@ export const DATA_SOURCES: DataSourceDef[] = [
       { key: 'nr_seq_turma_disciplina', label: 'Turma x Disciplina', tipo: 'number', isFK: true, fkColecao: 'turma_disciplina', fkLabel: 'nr_sequencia' },
       { key: 'dt_aula', label: 'Data da aula', tipo: 'date' },
       { key: 'ie_dia_semana', label: 'Dia da semana', tipo: 'string' },
-      { key: 'nr_seq_horario', label: 'Descrição horário', tipo: 'number', isFK: true, fkColecao: 'horario', fkLabel: 'ds_horario' },
+      { key: 'nr_seq_horario', label: 'Descrição horário', tipo: 'number', isFK: true, fkColecao: 'curso_horario', fkLabel: 'ds_horario' },
       { key: 'ie_feriado_municipal', label: 'Gerar plano em feriado municipal', tipo: 'string' },
       { key: 'ie_feriado_estadual', label: 'Gerar plano em feriado estadual', tipo: 'string' },
       { key: 'ie_feriado_nacional', label: 'Gerar plano em feriado nacional', tipo: 'string' },

@@ -1,5 +1,8 @@
 import type { Horario } from "@/types/horario";
 
+/** Tabela dos horários (por curso). */
+export const COLECAO_CURSO_HORARIO = "curso_horario";
+
 export interface ColDef {
   key: keyof Horario;
   label: string;
@@ -22,15 +25,15 @@ export const HORARIO_COLUMNS: ColDef[] = [
 ];
 
 export const HORARIO_FIELD_INFOS = {
-  nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "horario" },
-  ds_horario: { type: "string", field: "ds_horario", collection: "horario" },
-  ie_dia_semana: { type: "string", field: "ie_dia_semana", collection: "horario" },
-  ie_turno: { type: "string", field: "ie_turno", collection: "horario" },
-  hr_inicial: { type: "time", field: "hr_inicial", collection: "horario" },
-  hr_final: { type: "time", field: "hr_final", collection: "horario" },
-  ie_status: { type: "string", field: "ie_status", collection: "horario" },
-  dt_criacao: { type: "string", field: "dt_criacao", collection: "horario" },
-  dt_alteracao: { type: "string", field: "dt_alteracao", collection: "horario" },
+  nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "curso_horario" },
+  ds_horario: { type: "string", field: "ds_horario", collection: "curso_horario" },
+  ie_dia_semana: { type: "string", field: "ie_dia_semana", collection: "curso_horario" },
+  ie_turno: { type: "string", field: "ie_turno", collection: "curso_horario" },
+  hr_inicial: { type: "time", field: "hr_inicial", collection: "curso_horario" },
+  hr_final: { type: "time", field: "hr_final", collection: "curso_horario" },
+  ie_status: { type: "string", field: "ie_status", collection: "curso_horario" },
+  dt_criacao: { type: "string", field: "dt_criacao", collection: "curso_horario" },
+  dt_alteracao: { type: "string", field: "dt_alteracao", collection: "curso_horario" },
 } as const;
 
 /** Opções do Turno (valor gravado no banco → rótulo); vazio = "---". */

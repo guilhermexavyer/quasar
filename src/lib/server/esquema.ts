@@ -17,7 +17,7 @@ import { formatCpf, formatPhone } from "@/lib/pessoaFisicaUtils";
 
 /** Tabelas com um único registro (nr_sequencia = 1). */
 export const TABELAS_REGISTRO_UNICO = new Set([
-  "aviso", "regra_sistema",
+  "aviso", "configuracao_sistema",
   "ativo_param_codigo_patrimonio", "ativo_param_cor_descartado", "ativo_param_cor_estoque",
   "ativo_param_cor_manutencao", "ativo_param_cor_operacional", "manutencao_param_cor_andamento",
   "manutencao_param_cor_concluida", "manutencao_param_cor_cancelada", "aluno_param_matricula",
@@ -38,7 +38,7 @@ export const TABELAS_REGISTRO_UNICO = new Set([
 export const TABELAS_DADOS = new Set([
   "sexo", "estado_civil", "cor_raca", "profissao", "orgao_emissor", "logradouro",
   "grau_parentesco", "cargo", "vinculo_contratual", "localizacao", "marca",
-  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "serie", "disciplina", "horario", "plano_aula", "turma", "turma_disciplina",
+  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "serie", "disciplina", "curso_horario", "plano_aula", "turma", "turma_disciplina",
   "pessoa_fisica", "pessoa_fisica_residencial", "pessoa_fisica_comercial", "pessoa_fisica_saude", "pessoa_juridica", "aluno", "aluno_responsavel", "aluno_documento", "colaborador", "colaborador_documento", "fornecedor", "prestador_servico", "equipe", "equipe_membro", "periodo_letivo", "periodo_letivo_feriado", "periodo_letivo_etapa", "turma_disciplina_professor",
   "ativo", "ativo_responsavel", "manutencao",
   "copia", "solicitacao_copia",

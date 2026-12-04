@@ -126,7 +126,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     ds_esqueceu_senha: "Conteúdo exibido ao usuário na tela \"Esqueceu a senha?\" do login.",
     ds_politica_privacidade: "Conteúdo exibido como Política de Privacidade do sistema.",
   },
-  regra_sistema: {
+  configuracao_sistema: {
     ie_logout_dia: "Selecione o dia da semana em que todos os usuários são desconectados automaticamente.",
     hr_logout: "Informe o horário (HH:MM) do logout automático dos usuários.",
     ie_badge_teste: "Marque para exibir a identificação de ambiente de teste no sistema.",
@@ -230,7 +230,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     ds_disciplina: "Informe o nome da disciplina.",
     ds_observacao: "Informações complementares sobre a disciplina (ex.: ementa, carga horária).",
   },
-  horario: {
+  curso_horario: {
     ds_horario: "Informe o nome do horário (ex.: 1º horário, Intervalo).",
     hr_inicial: "Informe o horário de início (HH:MM).",
     hr_final: "Informe o horário de término (HH:MM). Deve ser depois do horário inicial.",

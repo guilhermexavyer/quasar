@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     // Horários escolhidos: precisam existir, estar ativos e ter dia da semana.
     const { rows: linhasHorario } = await query<{ nr_sequencia: number; ds_horario: string | null; ie_dia_semana: string | null; ie_status: string | null; hr_inicial: string | null; hr_final: string | null }>(
       `select nr_sequencia, ds_horario, ie_dia_semana, ie_status, hr_inicial::text as hr_inicial, hr_final::text as hr_final
-         from horario where nr_sequencia = any($1::bigint[])`,
+         from curso_horario where nr_sequencia = any($1::bigint[])`,
       [nrHorarios]
     );
     if (linhasHorario.length !== nrHorarios.length) throw new ErroValidacao("Algum horário selecionado não existe mais.");
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
            from turma_disciplina td
            join turma_disciplina outra on outra.nr_seq_turma = td.nr_seq_turma and outra.nr_sequencia <> td.nr_sequencia
            join plano_aula p on p.nr_seq_turma_disciplina = outra.nr_sequencia
-           join horario h on h.nr_sequencia = p.nr_seq_horario
+           join curso_horario h on h.nr_sequencia = p.nr_seq_horario
           where td.nr_sequencia = any($1::bigint[])`,
         [turmasDisciplinas]
       );

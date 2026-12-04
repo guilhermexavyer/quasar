@@ -115,7 +115,11 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
   { colecao: "curso", funcao: "Estrutura Acadêmica", dropdown: "Cursos", colunas: proprias(CURSO_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "serie", funcao: "Estrutura Acadêmica", dropdown: "Série", colunas: proprias(SERIE_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "disciplina", funcao: "Estrutura Acadêmica", dropdown: "Disciplinas", colunas: proprias(DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
-  { colecao: "horario", funcao: "Estrutura Acadêmica", dropdown: "Horários", colunas: proprias(HORARIO_COLUMNS), formatar: formatDiaSemanaCellValue },
+  {
+    colecao: "curso_horario", funcao: "Estrutura Acadêmica", dropdown: "Cursos > Horários",
+    colunas: [SEQ, { key: "nr_seq_curso", label: "Curso", alinharDireita: true }, ...proprias(HORARIO_COLUMNS).filter((c) => c.key !== "nr_sequencia")],
+    formatar: formatDiaSemanaCellValue,
+  },
   { colecao: "plano_aula", funcao: "Estrutura Acadêmica", dropdown: "Plano de Aula", colunas: proprias(PLANO_AULA_COLUMNS.filter((c) => !(PLANO_AULA_COLUNAS_DO_HORARIO as readonly string[]).includes(c.key))), formatar: formatPlanoAulaCellValue },
   { colecao: "turma", funcao: "Estrutura Acadêmica", dropdown: "Turmas", colunas: proprias(TURMA_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "turma_disciplina", funcao: "Estrutura Acadêmica", dropdown: "Turmas x Disciplinas", colunas: proprias(TURMA_DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },

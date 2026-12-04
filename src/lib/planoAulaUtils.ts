@@ -32,8 +32,8 @@ export const PLANO_AULA_FIELD_INFOS = {
   ie_feriado_estadual: { type: "string", field: "ie_feriado_estadual", collection: "plano_aula" },
   ie_feriado_nacional: { type: "string", field: "ie_feriado_nacional", collection: "plano_aula" },
   // Horário inicial e final vêm do horário vinculado (somente exibição).
-  hr_inicial: { type: "time", field: "hr_inicial", collection: "horario" },
-  hr_final: { type: "time", field: "hr_final", collection: "horario" },
+  hr_inicial: { type: "time", field: "hr_inicial", collection: "curso_horario" },
+  hr_final: { type: "time", field: "hr_final", collection: "curso_horario" },
   dt_criacao: { type: "string", field: "dt_criacao", collection: "plano_aula" },
   dt_alteracao: { type: "string", field: "dt_alteracao", collection: "plano_aula" },
 } as const;

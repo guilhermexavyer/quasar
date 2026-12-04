@@ -1,9 +1,9 @@
 import { atualizarDado, criarDado, listarDados } from "@/lib/apiCliente";
 import type { AuditAutor } from "@/services/auditService";
 
-const COLECAO = "regra_sistema";
+const COLECAO = "configuracao_sistema";
 
-/** Regras do sistema (Administração do Sistema > Configurações do sistema). Um único documento guarda todas. */
+/** Regras do sistema (Administração do Sistema > Configurações). Um único documento guarda todas. */
 export interface Regra {
   id?: string;
   /** Logout automático: dia da semana ("0" = domingo … "6" = sábado) ou "T" (todos os dias). */

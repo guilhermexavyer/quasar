@@ -25,7 +25,8 @@ export interface Usuario {
   config_colunas_curso?: string;
   config_colunas_serie?: string;
   config_colunas_disciplina?: string;
-  config_colunas_horario?: string;
+  /** Cursos > duplo clique > Horários. */
+  config_colunas_curso_horario?: string;
   config_colunas_plano_aula?: string;
   /** Turmas x Disciplinas > duplo clique > Planos de Aula. */
   config_colunas_turma_disciplina_plano_aula?: string;

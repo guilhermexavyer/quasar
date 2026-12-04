@@ -1,7 +1,9 @@
-/** Horário (Estrutura Acadêmica > Horários). */
+/** Horário de um curso (Estrutura Acadêmica > Cursos > duplo clique > Horários; tabela curso_horario). */
 export interface Horario {
   id?: string;
   nr_sequencia: number;
+  /** Curso dono do horário. */
+  nr_seq_curso?: number;
   ds_horario: string;
   /** Dia da semana: DOM, SEG, TER, QUA, QUI, SEX ou SAB. */
   ie_dia_semana?: string | null;

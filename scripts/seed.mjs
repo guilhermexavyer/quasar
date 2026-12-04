@@ -244,7 +244,7 @@ async function semearParametros(db) {
   }
 }
 
-/** Regras do Sistema (registro único de regra_sistema): valores que já vêm com o sistema. */
+/** Regras do Sistema (registro único de configuracao_sistema): valores que já vêm com o sistema. */
 const REGRAS = [{ regra: "tempo_toast", coluna: "qt_segundos_toast", valor: 5, rotulo: "Tempo de duração de toasts (segundos)" }];
 
 /**
@@ -253,7 +253,7 @@ const REGRAS = [{ regra: "tempo_toast", coluna: "qt_segundos_toast", valor: 5, r
  */
 async function semearRegras(db) {
   for (const { regra, coluna, valor, rotulo } of REGRAS) {
-    const { rows } = await db.query("select * from regra_sistema where nr_sequencia = 1");
+    const { rows } = await db.query("select * from configuracao_sistema where nr_sequencia = 1");
     const atual = rows[0];
     if (atual && atual[coluna] !== null && atual[coluna] !== undefined) {
       console.log(`ℹ️  regra: ${rotulo} já configurada (${atual[coluna]})`);
@@ -263,19 +263,19 @@ async function semearRegras(db) {
     if (!atual) {
       const linha = { nr_sequencia: 1, [coluna]: valor, ...controle };
       const nomes = Object.keys(linha);
-      await db.query(`insert into regra_sistema (${nomes.join(", ")}) values (${nomes.map((_, i) => `$${i + 1}`).join(", ")})`, nomes.map((n) => linha[n]));
-      await ajustarSequencia(db, "regra_sistema");
+      await db.query(`insert into configuracao_sistema (${nomes.join(", ")}) values (${nomes.map((_, i) => `$${i + 1}`).join(", ")})`, nomes.map((n) => linha[n]));
+      await ajustarSequencia(db, "configuracao_sistema");
       detalhes = linha;
     } else {
       const { rows: alterado } = await db.query(
-        `update regra_sistema set ${coluna} = $1, dt_alteracao = $2, ds_usuario_alteracao = $3 where nr_sequencia = 1 returning *`,
+        `update configuracao_sistema set ${coluna} = $1, dt_alteracao = $2, ds_usuario_alteracao = $3 where nr_sequencia = 1 returning *`,
         [valor, DATA_IMPLANTACAO, USUARIO_IMPLANTACAO]
       );
       detalhes = alterado[0];
     }
     await db.query(
       `insert into log_auditoria (ds_colecao, nr_seq_registro, nr_seq_usuario, usuario_nome, acao, "timestamp", detalhes, regra)
-       values ('regra_sistema', 1, null, $1, $2, $3, $4::jsonb, $5)`,
+       values ('configuracao_sistema', 1, null, $1, $2, $3, $4::jsonb, $5)`,
       [USUARIO_IMPLANTACAO, atual ? "update" : "create", DATA_IMPLANTACAO, JSON.stringify(detalhes), regra]
     );
     console.log(`✅ regra: ${rotulo} ${fazer("gravada")} (${valor})`);

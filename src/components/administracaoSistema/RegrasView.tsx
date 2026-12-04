@@ -36,10 +36,10 @@ const OPCOES_SIM_NAO = [
 
 type CampoInfo = "ie_logout_dia" | "hr_logout" | "ie_badge_teste" | "qt_segundos_toast";
 const FIELD_INFOS: Record<CampoInfo, { type: string; field: string; collection: string }> = {
-  ie_logout_dia: { type: "string", field: "ie_logout_dia", collection: "regra_sistema" },
-  hr_logout: { type: "string", field: "hr_logout", collection: "regra_sistema" },
-  ie_badge_teste: { type: "string", field: "ie_badge_teste", collection: "regra_sistema" },
-  qt_segundos_toast: { type: "number", field: "qt_segundos_toast", collection: "regra_sistema" },
+  ie_logout_dia: { type: "string", field: "ie_logout_dia", collection: "configuracao_sistema" },
+  hr_logout: { type: "string", field: "hr_logout", collection: "configuracao_sistema" },
+  ie_badge_teste: { type: "string", field: "ie_badge_teste", collection: "configuracao_sistema" },
+  qt_segundos_toast: { type: "number", field: "qt_segundos_toast", collection: "configuracao_sistema" },
 };
 
 interface RegrasViewProps {
@@ -79,7 +79,7 @@ export default function RegrasView({
   const { ordenados: regrasOrdenadas, props: ordenacao } = useOrdenacaoTabela("regras", filtrarPesquisa(REGRAS, pesquisa, (x) => [x.regra]));
   const [selecionada, setSelecionada] = useState<IdRegra | null>(null);
   // Logs da regra selecionada (só aparecem depois que ela for salva pela primeira vez).
-  const logsRegra = useLogsDoItem("regra_sistema", regraDoc?.id, selecionada, filtrarAuditoriaDaRegra, regraDoc?.dt_alteracao);
+  const logsRegra = useLogsDoItem("configuracao_sistema", regraDoc?.id, selecionada, filtrarAuditoriaDaRegra, regraDoc?.dt_alteracao);
   const [rascunho, setRascunho] = useState<Partial<Regra> | null>(null);
   const [saving, setSaving] = useState(false);
   const [infoAberto, setInfoAberto] = useState<CampoInfo | null>(null);
@@ -139,7 +139,7 @@ export default function RegrasView({
       setRegraDoc(atualizado);
       setRascunho(null);
       onRegraSalva?.(atualizado);
-      onSaveSuccess?.("Regra salva com sucesso");
+      onSaveSuccess?.("Configuração salva com sucesso");
     } catch (e) {
       console.error("Erro ao salvar regra", e);
       onSaveSuccess?.("Erro ao salvar regra.");
@@ -218,14 +218,14 @@ export default function RegrasView({
 
       <div className="bg-white flex-1 flex flex-col min-h-0 overflow-hidden">
         <PaineisRedimensionaveis proporcoesPadrao={[1, 2]} config={paineis?.config} onChange={paineis?.onChange}>
-          {/* ── Painel 1: Regras (1/3) ── */}
+          {/* ── Painel 1: Configurações (1/3) ── */}
           <div className="flex min-h-0 flex-col overflow-hidden border p-[5px]" style={bordaPainel}>
             <CampoPesquisa valor={pesquisa} onChange={setPesquisa} />
             <div className="overflow-auto flex-1 min-h-0">
               <ResizableTable
                 {...colunas}
                 {...ordenacao}
-                columns={[{ key: "regra", label: "Regra" }]}
+                columns={[{ key: "regra", label: "Configuração" }]}
                 rows={regrasOrdenadas}
                 rowKey={(r) => r.id}
                 rowClassName={(r) => (r.id === selecionada ? "row-selected" : "")}
@@ -234,11 +234,11 @@ export default function RegrasView({
             </div>
           </div>
 
-          {/* ── Painel 2: Configuração da regra (2/3) ── */}
+          {/* ── Painel 2: valores da configuração (2/3) ── */}
           <div className="flex min-h-0 flex-col overflow-hidden border p-[5px]" style={bordaPainel}>
             {!selecionada ? (
               <div className="flex h-full items-center justify-center p-4 text-center text-sm text-slate-500">
-                Selecione uma regra para configurar.
+                Selecione uma configuração.
               </div>
             ) : (
               <div className="flex flex-col h-full min-h-0">
@@ -282,7 +282,6 @@ export default function RegrasView({
                   {selecionada === "tempo_toast" && (
                     <div className="grid grid-cols-10 gap-[15px]">
                       <div className="col-span-3 min-w-0">
-                        {rotulo("qt_segundos_toast", "Tempo")}
                         <input
                           type="text"
                           inputMode="numeric"
