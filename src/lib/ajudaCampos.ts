@@ -231,6 +231,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     hr_final: "Informe o horário de término (HH:MM). Deve ser depois do horário inicial.",
     ie_status: "Ativo ou Inativo. Também pode ser alterado pelo menu de contexto (Ativar/Inativar).",
     ie_dia_semana: "Selecione o dia da semana do horário. Ao gerar o plano de aula, o horário vira uma aula em cada dia do período que cai neste dia da semana.",
+    ie_turno: "Selecione o turno do horário: Matutino, Vespertino, Noturno ou Integral (--- = sem turno).",
   },
   plano_aula: {
     nr_seq_turma_disciplina: "Turma x Disciplina da aula (gerado em Turmas x Disciplinas > Gerar plano de aula).",

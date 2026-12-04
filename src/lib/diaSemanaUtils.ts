@@ -1,4 +1,5 @@
 import { formatCadastroGeralCellValue } from "@/lib/cadastroGeralUtils";
+import { rotuloTurno } from "@/lib/horarioUtils";
 
 /** Opções do Dia da semana (valor gravado no banco → rótulo), na ordem da semana. */
 export const DIAS_SEMANA_OPCOES = [
@@ -22,8 +23,9 @@ export function ordemDiaSemana(valor: unknown): number {
   return i < 0 ? 99 : i;
 }
 
-/** Célula: Dia da semana pelo rótulo; o resto como nos Cadastros Gerais. */
+/** Célula: Dia da semana e Turno pelo rótulo; o resto como nos Cadastros Gerais. */
 export function formatDiaSemanaCellValue(key: string, value: unknown): string {
   if (key === "ie_dia_semana") return rotuloDiaSemana(value) || String(value ?? "");
+  if (key === "ie_turno") return rotuloTurno(value) || String(value ?? "");
   return formatCadastroGeralCellValue(key, value);
 }

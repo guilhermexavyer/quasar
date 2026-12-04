@@ -375,7 +375,7 @@ import { atualizarCurso, criarCurso, excluirCurso, obterCursos } from "@/service
 import { DISCIPLINA_COLUMNS, DISCIPLINA_FIELD_INFOS } from "@/lib/disciplinaUtils";
 import { atualizarDisciplina, criarDisciplina, excluirDisciplina, obterDisciplinas } from "@/services/disciplinaService";
 import type { Disciplina } from "@/types/disciplina";
-import { HORARIO_COLUMNS, HORARIO_FIELD_INFOS, horarioValido } from "@/lib/horarioUtils";
+import { HORARIO_COLUMNS, HORARIO_FIELD_INFOS, horarioValido, ordemTurno, rotuloTurno, TURNOS_OPCOES } from "@/lib/horarioUtils";
 import { atualizarHorario, criarHorario, excluirHorario, obterHorarios } from "@/services/horarioService";
 import type { Horario } from "@/types/horario";
 import { DIAS_SEMANA_OPCOES, formatDiaSemanaCellValue, ordemDiaSemana, rotuloDiaSemana } from "@/lib/diaSemanaUtils";
@@ -475,7 +475,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.107.2";
+const SYSTEM_VERSION = "0.107.3";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -656,7 +656,7 @@ const TURMA_DISCIPLINA_CAMPOS_VAZIOS: TurmaDisciplinaCamposForm = { nr_seq_turma
 /** Filtro de Turmas x Disciplinas (Período letivo vem da turma). */
 const TURMA_DISCIPLINA_FILTRO_VAZIO = { nr_seq_turma: '', nr_seq_disciplina: '', nr_seq_periodo_letivo: '' };
 /** Filtro extra de Horários: Dia da semana. */
-const HORARIO_FILTRO_VAZIO = { ie_dia_semana: '' };
+const HORARIO_FILTRO_VAZIO = { ie_dia_semana: '', ie_turno: '' };
 /** Filtro extra de Plano de Aula: Turma x Disciplina, Dia da semana, Horário e período da data da aula. */
 const PLANO_AULA_FILTRO_VAZIO = { nr_seq_turma_disciplina: '', ie_dia_semana: '', nr_seq_horario: '', dt_aula_inicio: '', dt_aula_fim: '' };
 
@@ -7524,9 +7524,10 @@ export default function Home() {
   }
 
   /* ── Estrutura Acadêmica > Horários ── */
-  /** Regra do filtro de Horários (Sequência, Descrição, Dia da semana e Status). */
-  function passaFiltroHorario(h: Horario, filtro: typeof appliedHorarioFilterForm, extra: { ie_dia_semana?: string } = HORARIO_FILTRO_VAZIO): boolean {
+  /** Regra do filtro de Horários (Sequência, Descrição, Dia da semana, Turno e Status). */
+  function passaFiltroHorario(h: Horario, filtro: typeof appliedHorarioFilterForm, extra: { ie_dia_semana?: string; ie_turno?: string } = HORARIO_FILTRO_VAZIO): boolean {
     if (extra.ie_dia_semana && String(h.ie_dia_semana ?? '') !== extra.ie_dia_semana) return false;
+    if (extra.ie_turno && String(h.ie_turno ?? '') !== extra.ie_turno) return false;
     if (filtro.nr_sequencia && String(h.nr_sequencia) !== filtro.nr_sequencia.trim()) return false;
     if (filtro.descricao && !String(h.ds_horario ?? '').toLowerCase().includes(filtro.descricao.toLowerCase())) return false;
     if (filtro.ie_status && filtro.ie_status.toUpperCase() !== 'T' && String(h.ie_status ?? 'A').toUpperCase() !== filtro.ie_status.toUpperCase()) return false;
@@ -7540,8 +7541,8 @@ export default function Home() {
       return lista.sort((a, b) => Number(b.nr_sequencia) - Number(a.nr_sequencia));
     }
     const key = HORARIO_COLUMNS[horarioSortColumn].key;
-    // Dia da semana na ordem da semana.
-    const valor = (h: Horario): unknown => (key === 'ie_dia_semana' ? ordemDiaSemana(h.ie_dia_semana) : h[key]);
+    // Dia da semana na ordem da semana; Turno na ordem Matutino, Vespertino, Noturno, Integral.
+    const valor = (h: Horario): unknown => (key === 'ie_dia_semana' ? ordemDiaSemana(h.ie_dia_semana) : key === 'ie_turno' ? ordemTurno(h.ie_turno) : h[key]);
     return lista.sort((a, b) => {
       const valA = valor(a);
       const valB = valor(b);
@@ -7608,6 +7609,7 @@ export default function Home() {
     setHorarioForm({ ...emptyCgForm, descricao: horario.ds_horario ?? '' });
     setHorarioExtra({
       ie_dia_semana: horario.ie_dia_semana ?? '',
+      ie_turno: horario.ie_turno ?? '',
       hr_inicial: horario.hr_inicial ?? '',
       hr_final: horario.hr_final ?? '',
       ie_status: horario.ie_status ?? 'A',
@@ -7687,6 +7689,7 @@ export default function Home() {
     const payload = {
       ds_horario: horarioForm.descricao,
       ie_dia_semana: horarioExtra.ie_dia_semana || null,
+      ie_turno: horarioExtra.ie_turno || null,
       hr_inicial: horarioExtra.hr_inicial,
       hr_final: horarioExtra.hr_final,
       ie_status: horarioExtra.ie_status || 'A',
@@ -12529,9 +12532,9 @@ export default function Home() {
       case 'disciplina':
         return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_disciplina ?? '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: dados.ds_observacao ?? '' }} selectOptions={[]} fieldInfos={DISCIPLINA_FIELD_INFOS} descFieldKey="ds_disciplina" collectionName="disciplina" showObservacao hideStatus />;
       case 'horario':
-        return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_horario ?? '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: '' }} selectOptions={[]} fieldInfos={HORARIO_FIELD_INFOS} descFieldKey="ds_horario" collectionName="horario" hideStatus descricaoColSpan="sm:col-span-5"
+        return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_horario ?? '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: '' }} selectOptions={[]} fieldInfos={HORARIO_FIELD_INFOS} descFieldKey="ds_horario" collectionName="horario" hideStatus descricaoColSpan="sm:col-span-3"
           extraFields={(aux) => (
-            <HorarioCamposForm aux={aux} valores={{ ie_dia_semana: dados.ie_dia_semana ?? '', hr_inicial: dados.hr_inicial ?? '', hr_final: dados.hr_final ?? '', ie_status: dados.ie_status ?? 'A' }} somenteLeitura />
+            <HorarioCamposForm aux={aux} valores={{ ie_dia_semana: dados.ie_dia_semana ?? '', ie_turno: dados.ie_turno ?? '', hr_inicial: dados.hr_inicial ?? '', hr_final: dados.hr_final ?? '', ie_status: dados.ie_status ?? 'A' }} somenteLeitura />
           )}
         />;
       case 'plano_aula':
@@ -13290,6 +13293,7 @@ export default function Home() {
     ...cardsDeFiltro('horario', appliedHorarioFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedHorarioFilterForm, setHorarioFilterForm)),
     ...cardsDeFiltro('horario_extra', horarioFiltroExtraAplicado, [
       { campo: 'ie_dia_semana', rotulo: 'Dia da semana', exibir: (v) => rotuloDiaSemana(v) || v },
+      { campo: 'ie_turno', rotulo: 'Turno', exibir: (v) => rotuloTurno(v) || v },
     ], removedorDeFiltro(setHorarioFiltroExtraAplicado, setHorarioFiltroExtra)),
   ];
   const cardsTurma = [
@@ -15272,7 +15276,7 @@ export default function Home() {
                     descFieldKey="ds_horario"
                     collectionName="horario"
                     hideStatus
-                    descricaoColSpan="sm:col-span-5"
+                    descricaoColSpan="sm:col-span-3"
                     campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'horario')}
                     campoErros={horarioCampoErros}
                     extraFields={(aux) => (
@@ -17996,14 +18000,24 @@ export default function Home() {
           colecao="horario"
           campoDescricao="ds_horario"
           extraFields={(
-            <div className="sm:col-span-6">
-              <RotuloCampo texto="Dia da semana" colecao="horario" campo="ie_dia_semana" />
-              <Select
-                value={horarioFiltroExtra.ie_dia_semana}
-                onChange={(v) => setHorarioFiltroExtra({ ie_dia_semana: v })}
-                options={DIAS_SEMANA_OPCOES.map((o) => ({ value: o.value, label: o.label }))}
-              />
-            </div>
+            <>
+              <div className="sm:col-span-6">
+                <RotuloCampo texto="Dia da semana" colecao="horario" campo="ie_dia_semana" />
+                <Select
+                  value={horarioFiltroExtra.ie_dia_semana}
+                  onChange={(v) => setHorarioFiltroExtra((f) => ({ ...f, ie_dia_semana: v }))}
+                  options={DIAS_SEMANA_OPCOES.map((o) => ({ value: o.value, label: o.label }))}
+                />
+              </div>
+              <div className="sm:col-span-6">
+                <RotuloCampo texto="Turno" colecao="horario" campo="ie_turno" />
+                <Select
+                  value={horarioFiltroExtra.ie_turno}
+                  onChange={(v) => setHorarioFiltroExtra((f) => ({ ...f, ie_turno: v }))}
+                  options={TURNOS_OPCOES.map((o) => ({ value: o.value, label: o.label }))}
+                />
+              </div>
+            </>
           )}
         />
       )}
@@ -20292,6 +20306,7 @@ export default function Home() {
                       dt_entrega: 'Entrega',
                       nr_seq_turma_disciplina: 'Turma x Disciplina',
                       ie_dia_semana: 'Dia da semana',
+                      ie_turno: 'Turno',
                       nr_seq_horario: 'Horário',
                       nr_seq_horario_aula: 'Horário de aula',
                       ie_feriado_municipal: 'Gerar plano em feriado municipal',
@@ -20525,6 +20540,9 @@ export default function Home() {
                       }
                       if (field === 'ie_dia_semana') {
                         return rotuloDiaSemana(normalized) || String(normalized);
+                      }
+                      if (field === 'ie_turno') {
+                        return rotuloTurno(normalized) || String(normalized);
                       }
                       if (field === 'ie_logout_dia') {
                         return rotuloDiaLogout(String(normalized)) || String(normalized);

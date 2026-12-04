@@ -5,6 +5,8 @@ export interface Horario {
   ds_horario: string;
   /** Dia da semana: DOM, SEG, TER, QUA, QUI, SEX ou SAB. */
   ie_dia_semana?: string | null;
+  /** Turno: M = Matutino, V = Vespertino, N = Noturno, I = Integral (vazio = ---). */
+  ie_turno?: string | null;
   /** Horário inicial ('HH:MM'). */
   hr_inicial?: string;
   /** Horário final ('HH:MM'). */

@@ -3,19 +3,21 @@
 import type { CadastroGeralCamposAux } from "@/components/cadastrosGerais/CadastroGeralFormView";
 import Select from "@/components/ui/Select";
 import { DIAS_SEMANA_OPCOES } from "@/lib/diaSemanaUtils";
-import { mascararHorario } from "@/lib/horarioUtils";
+import { mascararHorario, TURNOS_OPCOES } from "@/lib/horarioUtils";
 
 /** Campos próprios do horário no formulário (texto; vazio = sem valor). */
 export interface HorarioCamposValores {
   /** DOM, SEG, TER, QUA, QUI, SEX ou SAB. */
   ie_dia_semana: string;
+  /** M, V, N ou I (vazio = ---). */
+  ie_turno: string;
   hr_inicial: string;
   hr_final: string;
   /** A = Ativo, I = Inativo. */
   ie_status: string;
 }
 
-export const HORARIO_CAMPOS_VAZIOS: HorarioCamposValores = { ie_dia_semana: '', hr_inicial: '', hr_final: '', ie_status: 'A' };
+export const HORARIO_CAMPOS_VAZIOS: HorarioCamposValores = { ie_dia_semana: '', ie_turno: '', hr_inicial: '', hr_final: '', ie_status: 'A' };
 
 interface Props {
   aux: CadastroGeralCamposAux;
@@ -29,7 +31,7 @@ interface Props {
 
 /**
  * Campos de Estrutura Acadêmica > Horários depois da Descrição:
- * Dia da semana, Horário inicial e Horário final (na linha da Descrição) e, na linha de baixo,
+ * Dia da semana, Turno, Horário inicial e Horário final (na linha da Descrição) e, na linha de baixo,
  * Status (radio, como nos Cadastros Gerais).
  */
 export default function HorarioCamposForm({ aux, valores, onChange, campoErros = [], somenteLeitura = false }: Props) {
@@ -39,7 +41,7 @@ export default function HorarioCamposForm({ aux, valores, onChange, campoErros =
 
   return (
     <>
-      {/* Na mesma linha da Sequência (1) e da Descrição (5): 1 + 5 + 2 + 2 + 2 = 12. */}
+      {/* Na mesma linha da Sequência (1) e da Descrição (3): 1 + 3 + 2 + 2 + 2 + 2 = 12. */}
       <div className="sm:col-span-2 group">
         {renderFieldLabel('ie_dia_semana', 'Dia da semana')}
         <Select
@@ -48,6 +50,17 @@ export default function HorarioCamposForm({ aux, valores, onChange, campoErros =
           options={DIAS_SEMANA_OPCOES.map((o) => ({ value: o.value, label: o.label }))}
           disabled={desabilitado('ie_dia_semana')}
           error={campoErros.includes('ie_dia_semana')}
+          showPlaceholder
+        />
+      </div>
+      <div className="sm:col-span-2 group">
+        {renderFieldLabel('ie_turno', 'Turno')}
+        <Select
+          value={valores.ie_turno}
+          onChange={(v) => onChange?.('ie_turno', v)}
+          options={TURNOS_OPCOES.map((o) => ({ value: o.value, label: o.label }))}
+          disabled={desabilitado('ie_turno')}
+          error={campoErros.includes('ie_turno')}
           showPlaceholder
         />
       </div>

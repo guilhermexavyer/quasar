@@ -447,6 +447,7 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
     { key: "turma_disciplina.nr_seq_disciplina", label: "Disciplina", tipo: "Turmas x Disciplinas", colecao: "turma_disciplina" },
     { key: "horario.ds_horario", label: "Descrição", tipo: "Horários", colecao: "horario" },
     { key: "horario.ie_dia_semana", label: "Dia da semana", tipo: "Horários", colecao: "horario" },
+    { key: "horario.ie_turno", label: "Turno", tipo: "Horários", colecao: "horario" },
     { key: "horario.hr_inicial", label: "Horário inicial", tipo: "Horários", colecao: "horario" },
     { key: "horario.hr_final", label: "Horário final", tipo: "Horários", colecao: "horario" },
     { key: "periodo_letivo.nr_ano", label: "Ano", tipo: "Período letivo", colecao: "periodo_letivo" },

@@ -11,6 +11,7 @@ export const HORARIO_COLUMNS: ColDef[] = [
   { key: "nr_sequencia", label: "#", dataClass: "text-right" },
   { key: "ds_horario", label: "Descrição" },
   { key: "ie_dia_semana", label: "Dia da semana" },
+  { key: "ie_turno", label: "Turno" },
   { key: "hr_inicial", label: "Horário inicial" },
   { key: "hr_final", label: "Horário final" },
   { key: "ie_status", label: "Status" },
@@ -24,12 +25,32 @@ export const HORARIO_FIELD_INFOS = {
   nr_sequencia: { type: "int64", field: "nr_sequencia", collection: "horario" },
   ds_horario: { type: "string", field: "ds_horario", collection: "horario" },
   ie_dia_semana: { type: "string", field: "ie_dia_semana", collection: "horario" },
+  ie_turno: { type: "string", field: "ie_turno", collection: "horario" },
   hr_inicial: { type: "time", field: "hr_inicial", collection: "horario" },
   hr_final: { type: "time", field: "hr_final", collection: "horario" },
   ie_status: { type: "string", field: "ie_status", collection: "horario" },
   dt_criacao: { type: "string", field: "dt_criacao", collection: "horario" },
   dt_alteracao: { type: "string", field: "dt_alteracao", collection: "horario" },
 } as const;
+
+/** Opções do Turno (valor gravado no banco → rótulo); vazio = "---". */
+export const TURNOS_OPCOES = [
+  { value: "M", label: "Matutino" },
+  { value: "V", label: "Vespertino" },
+  { value: "N", label: "Noturno" },
+  { value: "I", label: "Integral" },
+] as const;
+
+/** Rótulo do turno ('M' → 'Matutino'); vazio se não reconhecido. */
+export function rotuloTurno(valor: unknown): string {
+  return TURNOS_OPCOES.find((o) => o.value === String(valor ?? ""))?.label ?? "";
+}
+
+/** Posição do turno (Matutino, Vespertino, Noturno, Integral), para ordenar; vazio por último. */
+export function ordemTurno(valor: unknown): number {
+  const i = TURNOS_OPCOES.findIndex((o) => o.value === String(valor ?? ""));
+  return i < 0 ? 99 : i;
+}
 
 /** Máscara de horário enquanto digita: só números, "HH:MM". */
 export function mascararHorario(valor: string): string {

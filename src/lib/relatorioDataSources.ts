@@ -336,6 +336,7 @@ export const DATA_SOURCES: DataSourceDef[] = [
       { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
       { key: 'ds_horario', label: 'Descrição', tipo: 'string' },
       { key: 'ie_dia_semana', label: 'Dia da semana', tipo: 'string' },
+      { key: 'ie_turno', label: 'Turno', tipo: 'string' },
       { key: 'hr_inicial', label: 'Horário inicial', tipo: 'string' },
       { key: 'hr_final', label: 'Horário final', tipo: 'string' },
       { key: 'ie_status', label: 'Status', tipo: 'string' },
