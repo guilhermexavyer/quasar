@@ -475,7 +475,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.107.1";
+const SYSTEM_VERSION = "0.107.2";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -15756,10 +15756,11 @@ export default function Home() {
         />
       )}
 
-      {/* Overlay do sidebar */}
+      {/* Overlay do sidebar: z-[35] fica acima dos cabeçalhos fixos das tabelas (sticky z-30), que
+          assim também ficam escurecidos e inacessíveis, e abaixo do menu (z-40). */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 transition-opacity duration-300"
+          className="fixed inset-0 z-[35] bg-black/40 transition-opacity duration-300"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
