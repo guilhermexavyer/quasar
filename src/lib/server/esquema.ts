@@ -38,7 +38,7 @@ export const TABELAS_REGISTRO_UNICO = new Set([
 export const TABELAS_DADOS = new Set([
   "sexo", "estado_civil", "cor_raca", "profissao", "orgao_emissor", "logradouro",
   "grau_parentesco", "cargo", "vinculo_contratual", "localizacao", "marca",
-  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "disciplina", "horario", "plano_aula", "turma", "turma_disciplina",
+  "sistema_operacional", "combustivel", "modalidade_ensino", "formato_papel", "tipo_papel", "categoria", "curso", "serie", "disciplina", "horario", "plano_aula", "turma", "turma_disciplina",
   "pessoa_fisica", "pessoa_fisica_residencial", "pessoa_fisica_comercial", "pessoa_fisica_saude", "pessoa_juridica", "aluno", "aluno_responsavel", "aluno_documento", "colaborador", "colaborador_documento", "fornecedor", "prestador_servico", "equipe", "equipe_membro", "periodo_letivo", "periodo_letivo_feriado", "periodo_letivo_etapa", "turma_disciplina_professor",
   "ativo", "ativo_responsavel", "manutencao",
   "copia", "solicitacao_copia",

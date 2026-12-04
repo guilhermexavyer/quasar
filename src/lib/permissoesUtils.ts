@@ -119,6 +119,13 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
 
     { key: "editar_curso", label: "Permite editar" },
     { key: "excluir_curso", label: "Permite excluir" },
+    // Série
+    { key: "acessar_serie", label: "Permite acessar Série" },
+    { key: "adicionar_serie", label: "Permite adicionar" },
+    { key: "ver_serie", label: "Permite ver" },
+
+    { key: "editar_serie", label: "Permite editar" },
+    { key: "excluir_serie", label: "Permite excluir" },
     // Disciplinas
     { key: "acessar_disciplina", label: "Permite acessar Disciplinas" },
     { key: "adicionar_disciplina", label: "Permite adicionar" },
@@ -432,6 +439,10 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
       chaves: ['acessar_curso', 'adicionar_curso', 'ver_curso', 'editar_curso', 'excluir_curso'],
     },
     {
+      titulo: 'Série',
+      chaves: ['acessar_serie', 'adicionar_serie', 'ver_serie', 'editar_serie', 'excluir_serie'],
+    },
+    {
       titulo: 'Disciplinas',
       chaves: ['acessar_disciplina', 'adicionar_disciplina', 'ver_disciplina', 'editar_disciplina', 'excluir_disciplina'],
     },
@@ -609,6 +620,7 @@ export const PESSOA_SUBMODULOS: { value: string; label: string; permissao: strin
 export const EA_SUBMODULOS: { value: string; label: string; permissao: string }[] = [
   { value: 'periodoLetivo', label: 'Período letivo', permissao: 'acessar_periodo_letivo' },
   { value: 'cursos', label: 'Cursos', permissao: 'acessar_curso' },
+  { value: 'series', label: 'Série', permissao: 'acessar_serie' },
   { value: 'turmas', label: 'Turmas', permissao: 'acessar_turma' },
   { value: 'disciplinas', label: 'Disciplinas', permissao: 'acessar_disciplina' },
   { value: 'turmasDisciplinas', label: 'Turmas x Disciplinas', permissao: 'acessar_turma_disciplina' },
@@ -625,7 +637,7 @@ export type PermissoesConfig = Record<string, string[]>;
  * salvas antes da adição são migradas uma única vez (ver `migrarPermissoesConfig`),
  * concedendo as permissões novas por padrão.
  */
-export const PERMISSOES_CONFIG_VERSION = 41;
+export const PERMISSOES_CONFIG_VERSION = 42;
 
 /**
  * Permissões que mudaram de função (e de chave). Na migração, a nova só é
@@ -658,6 +670,8 @@ export const PERMISSOES_CONFIG_VERSION = 41;
  * Versão 41: Solicitações ganhou "Permite ver as solicitações de todos os usuários"
  * (ver_todas_solicitacoes, nova: concedida por padrão); sem ela, o usuário vê só as próprias.
  * Substitui o parâmetro "Exibir somente as próprias solicitações".
+ * Versão 42: Estrutura Acadêmica ganhou Série (acessar/adicionar/ver/editar/excluir_serie,
+ * novas: concedidas por padrão).
  */
 const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["cadastrosGerais", "acessar_categoria_ativo"], para: ["patrimonio", "acessar_categoria"] },

@@ -7,6 +7,7 @@ import { ATIVO_COLUMNS, formatCellValue as formatAtivo } from "@/lib/ativoUtils"
 import { MANUTENCAO_COLUMNS, formatCellValue as formatManutencao } from "@/lib/manutencaoUtils";
 import { CATEGORIA_ATIVO_COLUMNS } from "@/lib/categoriaAtivoUtils";
 import { CURSO_COLUMNS } from "@/lib/cursoUtils";
+import { SERIE_COLUMNS } from "@/lib/serieUtils";
 import { DISCIPLINA_COLUMNS } from "@/lib/disciplinaUtils";
 import { HORARIO_COLUMNS } from "@/lib/horarioUtils";
 import { formatDiaSemanaCellValue } from "@/lib/diaSemanaUtils";
@@ -112,6 +113,7 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
     colunas: [SEQ, { key: "nr_seq_aluno", label: "Aluno", alinharDireita: true }, { key: "nr_seq_pessoa_fisica", label: "Pessoa física" }, { key: "nr_seq_grau_parentesco", label: "Grau de parentesco" }],
   },
   { colecao: "curso", funcao: "Estrutura Acadêmica", dropdown: "Cursos", colunas: proprias(CURSO_COLUMNS), formatar: formatCadastroGeralCellValue },
+  { colecao: "serie", funcao: "Estrutura Acadêmica", dropdown: "Série", colunas: proprias(SERIE_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "disciplina", funcao: "Estrutura Acadêmica", dropdown: "Disciplinas", colunas: proprias(DISCIPLINA_COLUMNS), formatar: formatCadastroGeralCellValue },
   { colecao: "horario", funcao: "Estrutura Acadêmica", dropdown: "Horários", colunas: proprias(HORARIO_COLUMNS), formatar: formatDiaSemanaCellValue },
   { colecao: "plano_aula", funcao: "Estrutura Acadêmica", dropdown: "Plano de Aula", colunas: proprias(PLANO_AULA_COLUMNS.filter((c) => !(PLANO_AULA_COLUNAS_DO_HORARIO as readonly string[]).includes(c.key))), formatar: formatPlanoAulaCellValue },

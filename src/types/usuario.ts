@@ -23,6 +23,7 @@ export interface Usuario {
   config_colunas_colaborador?: string;
   config_colunas_periodo_letivo?: string;
   config_colunas_curso?: string;
+  config_colunas_serie?: string;
   config_colunas_disciplina?: string;
   config_colunas_horario?: string;
   config_colunas_plano_aula?: string;
@@ -68,6 +69,7 @@ export interface Usuario {
   config_colunas_lookup_fornecedor?: string;
   config_colunas_lookup_prestador_servico?: string;
   config_colunas_lookup_curso?: string;
+  config_colunas_lookup_serie?: string;
   config_colunas_lookup_disciplina?: string;
   config_colunas_lookup_horario?: string;
   config_colunas_lookup_turma?: string;

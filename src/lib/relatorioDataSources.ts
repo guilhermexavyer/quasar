@@ -263,12 +263,24 @@ export const DATA_SOURCES: DataSourceDef[] = [
     ],
   },
   {
+    value: 'serie',
+    label: 'Séries',
+    campos: [
+      { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
+      { key: 'ds_serie', label: 'Descrição', tipo: 'string' },
+      { key: 'nr_seq_curso', label: 'Curso', tipo: 'number', isFK: true, fkColecao: 'curso', fkLabel: 'ds_curso' },
+      { key: 'ie_status', label: 'Status', tipo: 'string' },
+      { key: 'dt_criacao', label: 'Data de criação', tipo: 'date' },
+      { key: 'dt_alteracao', label: 'Data de alteração', tipo: 'date' },
+    ],
+  },
+  {
     value: 'turma',
     label: 'Turmas',
     campos: [
       { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
       { key: 'ds_turma', label: 'Descrição', tipo: 'string' },
-      { key: 'nr_seq_curso', label: 'Curso', tipo: 'number', isFK: true, fkColecao: 'curso', fkLabel: 'ds_curso' },
+      { key: 'nr_seq_serie', label: 'Série', tipo: 'number', isFK: true, fkColecao: 'serie', fkLabel: 'ds_serie' },
       { key: 'nr_seq_periodo_letivo', label: 'Período letivo', tipo: 'number', isFK: true, fkColecao: 'periodo_letivo', fkLabel: 'ds_periodo_letivo' },
       { key: 'qt_max_alunos', label: 'Máximo de alunos', tipo: 'number' },
       { key: 'nr_seq_localizacao', label: 'Localização', tipo: 'number', isFK: true, fkColecao: 'localizacao', fkLabel: 'ds_localizacao' },

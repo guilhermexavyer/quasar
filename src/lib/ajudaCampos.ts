@@ -221,6 +221,11 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     ds_curso: "Informe o nome do curso.",
     ds_observacao: "Informações complementares sobre o curso.",
   },
+  serie: {
+    ds_serie: "Informe o nome da série (ex.: 1º ano).",
+    nr_seq_curso: "Informe a sequência ou localize o curso da série.",
+    ie_status: "Ativo ou Inativo.",
+  },
   disciplina: {
     ds_disciplina: "Informe o nome da disciplina.",
     ds_observacao: "Informações complementares sobre a disciplina (ex.: ementa, carga horária).",
@@ -248,7 +253,7 @@ const POR_TABELA: Record<string, Record<string, string>> = {
   },
   turma: {
     ds_turma: "Informe o nome da turma (ex.: 1º Ano A).",
-    nr_seq_curso: "Informe a sequência ou localize o curso da turma.",
+    nr_seq_serie: "Informe a sequência ou localize a série da turma. O curso da turma é o da série.",
     nr_seq_periodo_letivo: "Informe a sequência ou localize o período letivo da turma.",
     qt_max_alunos: "Informe a quantidade máxima de alunos da turma.",
     nr_seq_localizacao: "Informe a sequência ou localize a sala/local onde a turma tem aula.",

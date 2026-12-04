@@ -435,10 +435,12 @@ export const CAMPOS_POR_FUNCAO: Record<string, CampoDef[]> = {
   estruturaAcademica: [
     { key: "curso.ds_curso", label: "Descrição", tipo: "Cursos", colecao: "curso" },
     { key: "curso.ds_observacao", label: "Observação", tipo: "Cursos", colecao: "curso" },
+    { key: "serie.ds_serie", label: "Descrição", tipo: "Série", colecao: "serie" },
+    { key: "serie.nr_seq_curso", label: "Curso", tipo: "Série", colecao: "serie" },
     { key: "disciplina.ds_disciplina", label: "Descrição", tipo: "Disciplinas", colecao: "disciplina" },
     { key: "disciplina.ds_observacao", label: "Observação", tipo: "Disciplinas", colecao: "disciplina" },
     { key: "turma.ds_turma", label: "Descrição", tipo: "Turmas", colecao: "turma" },
-    { key: "turma.nr_seq_curso", label: "Curso", tipo: "Turmas", colecao: "turma" },
+    { key: "turma.nr_seq_serie", label: "Série", tipo: "Turmas", colecao: "turma" },
     { key: "turma.nr_seq_periodo_letivo", label: "Período letivo", tipo: "Turmas", colecao: "turma" },
     { key: "turma.qt_max_alunos", label: "Máximo de alunos", tipo: "Turmas", colecao: "turma" },
     { key: "turma.nr_seq_localizacao", label: "Localização", tipo: "Turmas", colecao: "turma" },

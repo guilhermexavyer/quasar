@@ -372,6 +372,8 @@ import { MARCA_COLUMNS, MARCA_FIELD_INFOS } from "@/lib/marcaUtils";
 import { CATEGORIA_ATIVO_COLUMNS, CATEGORIA_ATIVO_FIELD_INFOS } from "@/lib/categoriaAtivoUtils";
 import { CURSO_COLUMNS, CURSO_FIELD_INFOS } from "@/lib/cursoUtils";
 import { atualizarCurso, criarCurso, excluirCurso, obterCursos } from "@/services/cursoService";
+import { SERIE_COLUMNS, SERIE_FIELD_INFOS } from "@/lib/serieUtils";
+import { atualizarSerie, criarSerie, excluirSerie, obterSeries } from "@/services/serieService";
 import { DISCIPLINA_COLUMNS, DISCIPLINA_FIELD_INFOS } from "@/lib/disciplinaUtils";
 import { atualizarDisciplina, criarDisciplina, excluirDisciplina, obterDisciplinas } from "@/services/disciplinaService";
 import type { Disciplina } from "@/types/disciplina";
@@ -414,6 +416,7 @@ import CopiaCamposFormView, { COPIA_CAMPOS_VAZIOS, camposDoRegistroCopia, type C
 import { EXTENSOES_COPIA_PADRAO, extensoesPermitidasCopia } from "@/lib/copiaArquivoUtils";
 import EmptySelectionMessage from "@/components/ui/EmptySelectionMessage";
 import type { Curso } from "@/types/curso";
+import type { Serie } from "@/types/serie";
 import { SISTEMA_OPERACIONAL_COLUMNS, SISTEMA_OPERACIONAL_FIELD_INFOS } from "@/lib/sistemaOperacionalUtils";
 import { COMBUSTIVEL_COLUMNS, COMBUSTIVEL_FIELD_INFOS } from "@/lib/combustivelUtils";
 import { ATIVO_COLUMNS, CORES_STATUS_ATIVO_PADRAO, lerColunasAtivo, serializarColunasAtivo, STATUS_OPTIONS as ATIVO_STATUS_OPTIONS, applyIPv4Mask, formatCellValue as formatAtivoCellValue } from "@/lib/ativoUtils";
@@ -475,7 +478,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.107.3";
+const SYSTEM_VERSION = "0.108.0";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -496,7 +499,7 @@ function getActivePerfilKey(userId?: string | null): string {
 type ViewType = "list" | "form";
 /** Lista do registro cujo formulário é reaberto após o Ctrl+Shift+S. */
 type ListaReabrir =
-  | "imagens" | "relatorios" | "categoriasAtivos" | "cursos" | "disciplinas" | "horarios" | "turmas" | "turmasDisciplinas" | "copias" | "solicitacoes"
+  | "imagens" | "relatorios" | "categoriasAtivos" | "cursos" | "series" | "disciplinas" | "horarios" | "turmas" | "turmasDisciplinas" | "copias" | "solicitacoes"
   | "pessoasFisicas" | "alunos" | "colaboradores" | "periodosLetivos" | "ativos" | "pessoasJuridicas" | "usuarios" | "perfis"
   | "cgItems" | "manutencoes";
 type SectionType = "pessoaFisica" | "administracaoSistema" | "cadastrosGerais" | "estruturaAcademica" | "patrimonio" | "relatorio" | "logs" | "controleCopias";
@@ -507,7 +510,7 @@ type SectionType = "pessoaFisica" | "administracaoSistema" | "cadastrosGerais" |
  */
 type DestinoCadastro =
   | "pessoa_fisica" | "pessoa_juridica" | "colaborador" | "fornecedor" | "prestador_servico" | "ativo"
-  | "curso" | "disciplina" | "horario" | "turma" | "turma_disciplina" | "periodo_letivo" | "localizacao" | "equipe";
+  | "curso" | "serie" | "disciplina" | "horario" | "turma" | "turma_disciplina" | "periodo_letivo" | "localizacao" | "equipe";
 const DESTINOS_CADASTRO: Record<DestinoCadastro, { secao: SectionType; selecao: string; colecao: string }> = {
   pessoa_fisica: { secao: "pessoaFisica", selecao: "pessoasFisicas", colecao: "pessoa_fisica" },
   pessoa_juridica: { secao: "pessoaFisica", selecao: "pessoasJuridicas", colecao: "pessoa_juridica" },
@@ -516,6 +519,7 @@ const DESTINOS_CADASTRO: Record<DestinoCadastro, { secao: SectionType; selecao: 
   prestador_servico: { secao: "pessoaFisica", selecao: "prestadoresServico", colecao: "prestador_servico" },
   ativo: { secao: "patrimonio", selecao: "ativos", colecao: "ativo" },
   curso: { secao: "estruturaAcademica", selecao: "cursos", colecao: "curso" },
+  serie: { secao: "estruturaAcademica", selecao: "series", colecao: "serie" },
   disciplina: { secao: "estruturaAcademica", selecao: "disciplinas", colecao: "disciplina" },
   horario: { secao: "estruturaAcademica", selecao: "horarios", colecao: "horario" },
   turma: { secao: "estruturaAcademica", selecao: "turmas", colecao: "turma" },
@@ -635,7 +639,7 @@ const PJ_SELECT_OPTIONS = [
 /* Opções do dropdown da função Estrutura Acadêmica */
 /** Campos próprios da turma no formulário (texto; vazio = sem valor). */
 interface TurmaCamposForm {
-  nr_seq_curso: string;
+  nr_seq_serie: string;
   nr_seq_periodo_letivo: string;
   qt_max_alunos: string;
   nr_seq_localizacao: string;
@@ -643,7 +647,7 @@ interface TurmaCamposForm {
 }
 
 /** Campos do formulário de Turmas preenchidos por lookup. */
-type TurmaCampoLookup = 'nr_seq_curso' | 'nr_seq_periodo_letivo' | 'nr_seq_localizacao';
+type TurmaCampoLookup = 'nr_seq_serie' | 'nr_seq_periodo_letivo' | 'nr_seq_localizacao';
 
 /** Campos próprios de Turmas x Disciplinas no formulário (texto; vazio = sem valor). */
 interface TurmaDisciplinaCamposForm {
@@ -661,7 +665,7 @@ const HORARIO_FILTRO_VAZIO = { ie_dia_semana: '', ie_turno: '' };
 const PLANO_AULA_FILTRO_VAZIO = { nr_seq_turma_disciplina: '', ie_dia_semana: '', nr_seq_horario: '', dt_aula_inicio: '', dt_aula_fim: '' };
 
 const TURMA_CAMPOS_VAZIOS: TurmaCamposForm = {
-  nr_seq_curso: '',
+  nr_seq_serie: '',
   nr_seq_periodo_letivo: '',
   qt_max_alunos: '',
   nr_seq_localizacao: '',
@@ -684,11 +688,12 @@ function opcoesDeReferencia<T extends { nr_sequencia: number; ie_status?: string
 const EA_SELECT_OPTIONS = [
   { value: 'periodoLetivo', label: '1. Período Letivo' },
   { value: 'cursos', label: '2. Cursos' },
-  { value: 'turmas', label: '3. Turmas' },
-  { value: 'disciplinas', label: '4. Disciplinas' },
-  { value: 'turmasDisciplinas', label: '5. Turmas x Disciplinas' },
-  { value: 'horarios', label: '6. Horários' },
-  { value: 'planosAula', label: '7. Plano de Aula' },
+  { value: 'series', label: '3. Série' },
+  { value: 'turmas', label: '4. Turmas' },
+  { value: 'disciplinas', label: '5. Disciplinas' },
+  { value: 'turmasDisciplinas', label: '6. Turmas x Disciplinas' },
+  { value: 'horarios', label: '7. Horários' },
+  { value: 'planosAula', label: '8. Plano de Aula' },
 ];
 
 /* Opções do dropdown da função Patrimônio */
@@ -726,7 +731,7 @@ const SOLICITACAO_COPIA_FILTRO_VAZIO = { ...COPIA_FILTRO_VAZIO };
 /** Coleções com formulário próprio reaproveitado no "Ver" de Exclusões e no Detalhe da auditoria. */
 const COLECOES_COM_FORMULARIO = new Set([
   'pessoa_fisica', 'pessoa_juridica', 'usuario', 'perfil', 'imagem', 'periodo_letivo', 'aluno', 'colaborador',
-  'categoria', 'disciplina', 'turma', 'turma_disciplina', 'copia', 'solicitacao_copia', 'curso', 'manutencao', 'ativo',
+  'categoria', 'disciplina', 'turma', 'turma_disciplina', 'copia', 'solicitacao_copia', 'curso', 'serie', 'manutencao', 'ativo',
 ]);
 
 /** Evento para chamar um handler de submit fora do formulário ("Salvar filtro", "Salvar e adicionar"). */
@@ -1212,7 +1217,7 @@ export default function Home() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
-  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'periodo_letivo_etapa' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'solicitacao_copia' | 'campo' | 'disciplina' | 'horario' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'turma_disciplina_professor' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento' | 'permissao'>('pessoa_fisica');
+  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'serie' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'periodo_letivo_etapa' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'solicitacao_copia' | 'campo' | 'disciplina' | 'horario' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'turma_disciplina_professor' | 'relatorio' | 'imagem' | 'aviso' | 'regra_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento' | 'permissao'>('pessoa_fisica');
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedAuditIndex, setSelectedAuditIndex] = useState<number | null>(null);
   /** Tipos das colunas do banco (Detalhe da auditoria: datas sem hora exibidas como DD/MM/AAAA). */
@@ -1391,6 +1396,25 @@ export default function Home() {
   const [cursoFilterModalOpen, setCursoFilterModalOpen] = useState(false);
   const [cursoFilterForm, setCursoFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
   const [appliedCursoFilterForm, setAppliedCursoFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+  /* Estrutura Acadêmica > Série (coleção serie): componentes genéricos dos Cadastros Gerais + Curso (lookup). */
+  const [series, setSeries] = useState<Serie[]>([]);
+  const [serieForm, setSerieForm] = useState<CadastroGeralFormData>(emptyCgForm);
+  /** Curso da série no formulário (sequência em texto; vazio = sem curso). */
+  const [serieCurso, setSerieCurso] = useState('');
+  /** Lookup de Curso aberto no formulário de Série. */
+  const [serieLookupCursoAberto, setSerieLookupCursoAberto] = useState(false);
+  const [serieEditingId, setSerieEditingId] = useState<string | null>(null);
+  const [serieSubmitting, setSerieSubmitting] = useState(false);
+  const [serieAuditInfo, setSerieAuditInfo] = useState({ createdAt: '', updatedAt: '', createdBy: '', updatedBy: '' });
+  const auditSerieIdRef = useRef<string | null>(null);
+  const [serieCampoErros, setSerieCampoErros] = useState<string[]>([]);
+  const [serieSortColumn, setSerieSortColumn] = useOrdenacaoPersistida<number | null>("serie.coluna", null, "estruturaAcademica");
+  const [serieSortAsc, setSerieSortAsc] = useOrdenacaoPersistida<boolean | null>("serie.asc", null, "estruturaAcademica");
+  const [serieFilterModalOpen, setSerieFilterModalOpen] = useState(false);
+  const [serieFilterForm, setSerieFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+  const [appliedSerieFilterForm, setAppliedSerieFilterForm] = useState<CadastroGeralFilterForm>({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+  const [serieFiltroExtra, setSerieFiltroExtra] = useState({ nr_seq_curso: '' });
+  const [serieFiltroExtraAplicado, setSerieFiltroExtraAplicado] = useState({ nr_seq_curso: '' });
   /* Estrutura Acadêmica > Disciplinas (coleção disciplina): mesmos componentes genéricos da Categoria. */
   const [disciplinas, setDisciplinas] = useState<Disciplina[]>([]);
   const [disciplinaForm, setDisciplinaForm] = useState<CadastroGeralFormData>(emptyCgForm);
@@ -1485,8 +1509,8 @@ export default function Home() {
   /** Lookup aberto no formulário de Turmas (Curso, Período letivo ou Localização). */
   const [turmaLookupCampo, setTurmaLookupCampo] = useState<TurmaCampoLookup | null>(null);
   /** Filtro extra de Turmas: Curso e Período letivo (rascunho e aplicado). */
-  const [turmaFiltroExtra, setTurmaFiltroExtra] = useState({ nr_seq_curso: '', nr_seq_periodo_letivo: '' });
-  const [turmaFiltroExtraAplicado, setTurmaFiltroExtraAplicado] = useState({ nr_seq_curso: '', nr_seq_periodo_letivo: '' });
+  const [turmaFiltroExtra, setTurmaFiltroExtra] = useState({ nr_seq_serie: '', nr_seq_periodo_letivo: '' });
+  const [turmaFiltroExtraAplicado, setTurmaFiltroExtraAplicado] = useState({ nr_seq_serie: '', nr_seq_periodo_letivo: '' });
   /* Estrutura Acadêmica > Turmas x Disciplinas (coleção turma_disciplina). */
   const [turmasDisciplinas, setTurmasDisciplinas] = useState<TurmaDisciplina[]>([]);
   const [turmaDisciplinaForm, setTurmaDisciplinaForm] = useState<CadastroGeralFormData>(emptyCgForm);
@@ -2502,7 +2526,7 @@ export default function Home() {
   // ao usuário logado conforme as permissões do perfil ativo.
   const allowedAlunoSubmodulos = useMemo(() => {
     // Administrador sem perfis vinculados: acesso total.
-    if (isAdminSemConfig) return ['periodoLetivo', 'cursos', 'turmas', 'disciplinas', 'turmasDisciplinas', 'horarios', 'planosAula'];
+    if (isAdminSemConfig) return ['periodoLetivo', 'cursos', 'series', 'turmas', 'disciplinas', 'turmasDisciplinas', 'horarios', 'planosAula'];
     return eaSubmodulosPermitidos(permissoesAtivas);
   }, [isAdminSemConfig, permissoesAtivas]);
 
@@ -2548,6 +2572,10 @@ export default function Home() {
       verCurso: permitida('ver_curso'),
       editarCurso: permitida('editar_curso'),
       excluirCurso: permitida('excluir_curso'),
+      adicionarSerie: permitida('adicionar_serie'),
+      verSerie: permitida('ver_serie'),
+      editarSerie: permitida('editar_serie'),
+      excluirSerie: permitida('excluir_serie'),
       adicionarDisciplina: permitida('adicionar_disciplina'),
       verDisciplina: permitida('ver_disciplina'),
       editarDisciplina: permitida('editar_disciplina'),
@@ -3548,6 +3576,17 @@ export default function Home() {
     }
   }, []);
 
+  const loadSeries = useCallback(async () => {
+    setLoading(true);
+    try {
+      setSeries(await obterSeries());
+    } catch {
+      setMessage("Erro ao carregar registros.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const loadCategoriasAtivos = useCallback(async () => {
     setLoading(true);
     try {
@@ -3682,6 +3721,7 @@ export default function Home() {
     loadMarcas();
     loadCategoriasAtivos();
     loadCursos();
+    loadSeries();
     loadDisciplinas();
     loadHorarios();
     loadPlanosAula();
@@ -3711,7 +3751,7 @@ export default function Home() {
     loadPermitePeriodoEncerrado();
     loadCoresStatusAtivo();
     loadCoresStatusManutencao();
-  }, [isAuthenticated, loadPessoasFisicas, loadUsuarios, loadPerfis, loadSexos, loadEstadoCivis, loadCoresRacas, loadProfissoes, loadOrgaosEmissores, loadLogradouros, loadGrausParentesco, loadCargos, loadVinculosContratuais, loadLocalizacoes, loadMarcas, loadCategoriasAtivos, loadCursos, loadDisciplinas, loadHorarios, loadPlanosAula, loadTurmas, loadTurmasDisciplinas, loadModalidadesEnsino, loadFormatosPapel, loadTiposPapel, loadCopias, loadSolicitacoesCopia, loadExtensoesCopia, loadCoresStatusCopia, loadCoresStatusSolicitacaoCopia, loadAlterarArquivoCopia, loadPapelPadraoCopia, loadSistemasOperacionais, loadCombustiveis, loadAtivos, loadManutencoes, loadPessoasJuridicas, loadAlunos, loadColaboradores, loadPeriodosLetivos, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadCoresStatusAtivo, loadCoresStatusManutencao]);
+  }, [isAuthenticated, loadPessoasFisicas, loadUsuarios, loadPerfis, loadSexos, loadEstadoCivis, loadCoresRacas, loadProfissoes, loadOrgaosEmissores, loadLogradouros, loadGrausParentesco, loadCargos, loadVinculosContratuais, loadLocalizacoes, loadMarcas, loadCategoriasAtivos, loadCursos, loadSeries, loadDisciplinas, loadHorarios, loadPlanosAula, loadTurmas, loadTurmasDisciplinas, loadModalidadesEnsino, loadFormatosPapel, loadTiposPapel, loadCopias, loadSolicitacoesCopia, loadExtensoesCopia, loadCoresStatusCopia, loadCoresStatusSolicitacaoCopia, loadAlterarArquivoCopia, loadPapelPadraoCopia, loadSistemasOperacionais, loadCombustiveis, loadAtivos, loadManutencoes, loadPessoasJuridicas, loadAlunos, loadColaboradores, loadPeriodosLetivos, loadCoresStatusPeriodoLetivo, loadEncerramentoAutomaticoPeriodoLetivo, loadPermitePeriodoEncerrado, loadCoresStatusAtivo, loadCoresStatusManutencao]);
 
   // Período letivo em tempo real: a lista acompanha qualquer alteração no banco
   // (ex.: encerramento automático feito por este ou por outro usuário).
@@ -3987,7 +4027,7 @@ export default function Home() {
           setPjManageSelection(session.pjManageSelection);
           setPjInteracted(true);
         }
-        if (typeof session.alunoManageSelection === "string" && (session.alunoManageSelection === 'periodoLetivo' || session.alunoManageSelection === 'cursos' || session.alunoManageSelection === 'disciplinas' || session.alunoManageSelection === 'turmas' || session.alunoManageSelection === 'turmasDisciplinas' || session.alunoManageSelection === 'horarios' || session.alunoManageSelection === 'planosAula')) {
+        if (typeof session.alunoManageSelection === "string" && (session.alunoManageSelection === 'periodoLetivo' || session.alunoManageSelection === 'cursos' || session.alunoManageSelection === 'series' || session.alunoManageSelection === 'disciplinas' || session.alunoManageSelection === 'turmas' || session.alunoManageSelection === 'turmasDisciplinas' || session.alunoManageSelection === 'horarios' || session.alunoManageSelection === 'planosAula')) {
           setAlunoManageSelection(session.alunoManageSelection);
           setAlunoInteracted(true);
         }
@@ -4549,6 +4589,7 @@ export default function Home() {
     if (s === 'estruturaAcademica') {
       if (alunoManageSelection === 'periodoLetivo') return permissoesEA.verPeriodoLetivo;
       if (alunoManageSelection === 'cursos') return permissoesEA.verCurso;
+      if (alunoManageSelection === 'series') return permissoesEA.verSerie;
       if (alunoManageSelection === 'disciplinas') return permissoesEA.verDisciplina;
       if (alunoManageSelection === 'turmas') return permissoesEA.verTurma;
       if (alunoManageSelection === 'turmasDisciplinas') {
@@ -4598,6 +4639,7 @@ export default function Home() {
     if (s === 'estruturaAcademica') {
       if (alunoManageSelection === 'periodoLetivo') return permissoesEA.excluirPeriodoLetivo;
       if (alunoManageSelection === 'cursos') return permissoesEA.excluirCurso;
+      if (alunoManageSelection === 'series') return permissoesEA.excluirSerie;
       if (alunoManageSelection === 'disciplinas') return permissoesEA.excluirDisciplina;
       if (alunoManageSelection === 'turmas') return permissoesEA.excluirTurma;
       if (alunoManageSelection === 'turmasDisciplinas') {
@@ -4752,6 +4794,10 @@ export default function Home() {
     setCursoForm(emptyCgForm);
     setCursoEditingId(null);
     setCursoFilterModalOpen(false);
+    setSerieForm(emptyCgForm);
+    setSerieCurso('');
+    setSerieEditingId(null);
+    setSerieFilterModalOpen(false);
     setDisciplinaForm(emptyCgForm);
     setDisciplinaEditingId(null);
     setDisciplinaFilterModalOpen(false);
@@ -5357,6 +5403,7 @@ export default function Home() {
       case 'relatorios': abrir(relatorios, openRelatorioEditForm); break;
       case 'categoriasAtivos': abrir(categoriasAtivos, openCategoriaEditForm); break;
       case 'cursos': abrir(cursos, openCursoEditForm); break;
+      case 'series': abrir(series, openSerieEditForm); break;
       case 'disciplinas': abrir(disciplinas as unknown as { id?: string }[], (r) => openDisciplinaEditForm(r as unknown as Disciplina)); break;
       case 'horarios': abrir(horarios as unknown as { id?: string }[], (r) => openHorarioEditForm(r as unknown as Horario)); break;
       case 'turmas': abrir(turmas as unknown as { id?: string }[], (r) => openTurmaEditForm(r as unknown as Turma)); break;
@@ -5532,6 +5579,8 @@ export default function Home() {
     restaurar(salvo('ativo')?.form, setAppliedAtivoFilterForm, setAtivoFilterForm);
     restaurar(salvo('manutencao')?.form, setAppliedManutencaoFilterForm, setManutencaoFilterForm);
     restaurar(salvo('curso')?.form, setAppliedCursoFilterForm, setCursoFilterForm);
+    restaurar(salvo('serie')?.form, setAppliedSerieFilterForm, setSerieFilterForm);
+    restaurar(salvo('serie')?.extra, setSerieFiltroExtraAplicado, setSerieFiltroExtra);
     restaurar(salvo('disciplina')?.form, setAppliedDisciplinaFilterForm, setDisciplinaFilterForm);
     restaurar(salvo('horario')?.form, setAppliedHorarioFilterForm, setHorarioFilterForm);
     restaurar(salvo('horario')?.extra, setHorarioFiltroExtraAplicado, setHorarioFiltroExtra);
@@ -7320,6 +7369,240 @@ export default function Home() {
     if (view === 'form') goToCursoList();
   }
 
+  /* ── Estrutura Acadêmica > Série ── */
+  /** Descrição do curso da série. */
+  function descricaoCursoPorSeq(valor: unknown): string {
+    if (valor === null || valor === undefined || valor === '') return '';
+    return cursos.find((c) => c.nr_sequencia === Number(valor))?.ds_curso ?? '';
+  }
+
+  /** Célula da lista de Série: Curso pela descrição; o resto como nos Cadastros Gerais. */
+  function formatSerieCellValue(key: string, value: unknown): string {
+    if (key === 'nr_seq_curso') return descricaoCursoPorSeq(value);
+    return formatCadastroGeralCellValue(key, value);
+  }
+
+  /** Regra do filtro de Série (com Curso): a lista e o lookup usam a mesma. */
+  function passaFiltroSerie(c: Serie, filtro: typeof appliedSerieFilterForm, extra: typeof serieFiltroExtraAplicado = { nr_seq_curso: '' }): boolean {
+    if (filtro.nr_sequencia && String(c.nr_sequencia) !== filtro.nr_sequencia.trim()) return false;
+    if (filtro.descricao && !String(c.ds_serie ?? '').toLowerCase().includes(filtro.descricao.toLowerCase())) return false;
+    if (filtro.ie_status && filtro.ie_status.toUpperCase() !== 'T' && String(c.ie_status ?? '').toUpperCase() !== filtro.ie_status.toUpperCase()) return false;
+    if (extra.nr_seq_curso && String(c.nr_seq_curso ?? '') !== extra.nr_seq_curso) return false;
+    return true;
+  }
+
+  const filteredSortedSeries = useMemo(() => {
+    const lista = series.filter((c) => passaFiltroSerie(c, appliedSerieFilterForm, serieFiltroExtraAplicado));
+    if (serieSortColumn === null || serieSortAsc === null) {
+      // Ordem padrão: coluna # decrescente (mais recente primeiro).
+      return lista.sort((a, b) => Number(b.nr_sequencia) - Number(a.nr_sequencia));
+    }
+    const key = SERIE_COLUMNS[serieSortColumn].key;
+    // Curso ordena pela descrição exibida.
+    const valor = (c: Serie): unknown => (key === 'nr_seq_curso' ? descricaoCursoPorSeq(c.nr_seq_curso) : c[key]);
+    return lista.sort((a, b) => {
+      const valA = valor(a);
+      const valB = valor(b);
+      if (typeof valA === 'number' && typeof valB === 'number') return serieSortAsc ? valA - valB : valB - valA;
+      const strA = String(valA ?? '').toLowerCase();
+      const strB = String(valB ?? '').toLowerCase();
+      if (strA < strB) return serieSortAsc ? -1 : 1;
+      if (strA > strB) return serieSortAsc ? 1 : -1;
+      return 0;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [series, cursos, appliedSerieFilterForm, serieFiltroExtraAplicado, serieSortColumn, serieSortAsc]);
+
+  const currentSerieEditIndex = serieEditingId ? filteredSortedSeries.findIndex((c) => c.id === serieEditingId) : -1;
+  const hasPrevSerieRecord = currentSerieEditIndex > 0;
+  const hasNextSerieRecord = currentSerieEditIndex >= 0 && currentSerieEditIndex < filteredSortedSeries.length - 1;
+
+  function handleSerieSortChange(logicalIndex: number) {
+    if (serieSortColumn === logicalIndex) {
+      if (serieSortAsc) {
+        setSerieSortAsc(false);
+      } else {
+        setSerieSortColumn(null);
+        setSerieSortAsc(null);
+      }
+    } else {
+      setSerieSortColumn(logicalIndex);
+      setSerieSortAsc(true);
+    }
+  }
+
+  // Botão "Adicionar": sem a permissão, mostra aviso.
+  function handleSerieNewForm() {
+    if (!permissoesEA.adicionarSerie) {
+      setMessage("Você não tem permissão para adicionar.");
+      return;
+    }
+    setSerieForm(emptyCgForm);
+    setSerieCurso('');
+    setSerieEditingId(null);
+    setSerieAuditInfo({ createdAt: '', updatedAt: '', createdBy: '', updatedBy: '' });
+    setMessage("");
+    setSerieCampoErros([]);
+    setView("form");
+    setActiveSection("estruturaAcademica");
+  }
+
+  async function carregarAutorAuditoriaSerie(id: string) {
+    try {
+      const logs = await fetchAuditByDocumentId('serie', id);
+      if (auditSerieIdRef.current !== id) return;
+      const createLog = logs.find((l) => String(l.acao ?? '').toLowerCase() === 'create');
+      const lastChangeLog = logs.find((l) => String(l.acao ?? '').toLowerCase() === 'update');
+      setSerieAuditInfo((prev) => ({
+        ...prev,
+        createdBy: createLog?.usuarioNome ?? prev.createdBy,
+        updatedBy: lastChangeLog?.usuarioNome ?? prev.updatedBy,
+      }));
+    } catch {
+      // mantém vazio em caso de falha
+    }
+  }
+
+  function openSerieEditForm(serie: Serie) {
+    setSerieForm({
+      descricao: serie.ds_serie ?? '',
+      ie_status: serie.ie_status ?? 'A',
+      nr_cbo: '',
+      sg_sigla: '',
+      ds_observacao: '',
+    });
+    setSerieCurso(serie.nr_seq_curso != null ? String(serie.nr_seq_curso) : '');
+    setSerieEditingId(serie.id ?? null);
+    setSerieAuditInfo({
+      createdAt: serie.dt_criacao ?? '',
+      updatedAt: serie.dt_alteracao ?? '',
+      createdBy: serie.ds_usuario_criacao ?? '',
+      updatedBy: serie.ds_usuario_alteracao ?? '',
+    });
+    auditSerieIdRef.current = serie.id ?? null;
+    setMessage("");
+    setSerieCampoErros([]);
+    setView("form");
+    setActiveSection("estruturaAcademica");
+    if (serie.id) carregarAutorAuditoriaSerie(serie.id);
+  }
+
+  function goToSerieList() {
+    setSerieForm(emptyCgForm);
+    setSerieCurso('');
+    setSerieEditingId(null);
+    setMessage("");
+    setView("list");
+    setActiveSection("estruturaAcademica");
+  }
+
+  function goToPrevSerieRecord() {
+    const anterior = hasPrevSerieRecord ? filteredSortedSeries[currentSerieEditIndex - 1] : undefined;
+    if (anterior) openSerieEditForm(anterior);
+  }
+
+  function goToNextSerieRecord() {
+    const proximo = hasNextSerieRecord ? filteredSortedSeries[currentSerieEditIndex + 1] : undefined;
+    if (proximo) openSerieEditForm(proximo);
+  }
+
+  async function openSerieAuditModal(serieId?: string | null) {
+    if (!serieId) return;
+    setAuditDocumentType('serie');
+    setAuditModalOpen(true);
+    setAuditLoading(true);
+    try {
+      setAuditLogs(await fetchAuditByDocumentId('serie', serieId));
+    } catch {
+      setAuditLogs([]);
+    } finally {
+      setAuditLoading(false);
+    }
+  }
+
+  function openSerieFilterModal() {
+    setSerieFilterForm(appliedSerieFilterForm);
+    setSerieFiltroExtra(serieFiltroExtraAplicado);
+    setSerieFilterModalOpen(true);
+  }
+
+  function clearSerieFilter() {
+    setSerieFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+    setAppliedSerieFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
+    setSerieFiltroExtra({ nr_seq_curso: '' });
+    setSerieFiltroExtraAplicado({ nr_seq_curso: '' });
+  }
+
+  function handleSerieFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAppliedSerieFilterForm({ ...serieFilterForm, ie_status: serieFilterForm.ie_status || 'T' });
+    setSerieFiltroExtraAplicado(serieFiltroExtra);
+    setSerieFilterModalOpen(false);
+  }
+
+  async function handleSerieSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (serieEditingId && bloquearEdicaoSemPermissao(permissoesEA.editarSerie)) return;
+    setMessage("");
+    const payload = {
+      ds_serie: serieForm.descricao,
+      nr_seq_curso: serieCurso.trim() === '' ? null : Number(serieCurso),
+      ie_status: serieForm.ie_status,
+    };
+    // Campos obrigatórios (perfil ativo) precisam estar preenchidos.
+    const faltantes = camposObrigatoriosVazios(payload, campoRegrasDaColecao(campoRegrasAtivas, 'serie'));
+    if (faltantes.length > 0) {
+      setSerieCampoErros(faltantes);
+      setMessage("Preencha os campos obrigatórios.");
+      return;
+    }
+    // Curso digitado precisa existir.
+    if (payload.nr_seq_curso !== null && !cursos.some((c) => c.nr_sequencia === payload.nr_seq_curso)) {
+      setSerieCampoErros(['nr_seq_curso']);
+      setMessage("Curso não encontrado.");
+      return;
+    }
+    setSerieCampoErros([]);
+    setSerieSubmitting(true);
+    try {
+      if (serieEditingId) {
+        const atual = series.find((c) => c.id === serieEditingId);
+        const mudou = !atual || (Object.keys(payload) as (keyof typeof payload)[]).some((k) => String(atual[k] ?? '') !== String(payload[k] ?? ''));
+        if (!mudou) {
+          setMessage("Nenhuma alteração detectada.");
+        } else {
+          await atualizarSerie(serieEditingId, payload, auditAutor);
+          setMessage("Atualizado com sucesso!");
+        }
+      } else {
+        registrarCriado(await criarSerie(payload, auditAutor));
+        setMessage("Cadastrado com sucesso!");
+      }
+      setSerieForm(emptyCgForm);
+      setSerieCurso('');
+      setSerieEditingId(null);
+      await loadSeries();
+      setView("list");
+      abrirNovoAposSalvar({ lista: 'series', id: serieEditingId });
+    } catch {
+      setMessage("Erro ao salvar.");
+    } finally {
+      setSerieSubmitting(false);
+    }
+  }
+
+  async function handleSerieDelete(id: string) {
+    setMessage("");
+    try {
+      await excluirSerie(id);
+      setMessage("Excluído com sucesso!");
+      await loadSeries();
+    } catch {
+      setMessage("Erro ao excluir.");
+    }
+    if (view === 'form') goToSerieList();
+  }
+
   /* ── Estrutura Acadêmica > Disciplinas ── */
   /** Regra do filtro de Disciplinas: a lista e o lookup usam a mesma. */
   function passaFiltroDisciplina(c: Disciplina, filtro: typeof appliedDisciplinaFilterForm): boolean {
@@ -7772,10 +8055,11 @@ export default function Home() {
     if (view === 'form') goToHorarioList();
   }
 
-  /** Descrição de uma referência da turma (Curso, Período letivo, Localização, Modalidade de ensino). */
+  /** Descrição de uma referência da turma (Série, Período letivo, Localização, Modalidade de ensino; Curso vem da série). */
   function descricaoReferenciaTurma(key: string, valor: unknown): string {
     if (valor === null || valor === undefined || valor === '') return '';
     const seq = Number(valor);
+    if (key === 'nr_seq_serie') return series.find((c) => c.nr_sequencia === seq)?.ds_serie ?? '';
     if (key === 'nr_seq_curso') return cursos.find((c) => c.nr_sequencia === seq)?.ds_curso ?? '';
     if (key === 'nr_seq_periodo_letivo') return periodosLetivos.find((p) => p.nr_sequencia === seq)?.ds_periodo_letivo ?? '';
     if (key === 'nr_seq_localizacao') return localizacoes.find((l) => l.nr_sequencia === seq)?.ds_localizacao ?? '';
@@ -7794,7 +8078,7 @@ export default function Home() {
   function passaFiltroTurma(c: Turma, filtro: typeof appliedTurmaFilterForm, extra: typeof turmaFiltroExtraAplicado): boolean {
     if (filtro.nr_sequencia && String(c.nr_sequencia) !== filtro.nr_sequencia.trim()) return false;
     if (filtro.descricao && !String(c.ds_turma ?? '').toLowerCase().includes(filtro.descricao.toLowerCase())) return false;
-    if (extra.nr_seq_curso && String(c.nr_seq_curso ?? '') !== extra.nr_seq_curso) return false;
+    if (extra.nr_seq_serie && String(c.nr_seq_serie ?? '') !== extra.nr_seq_serie) return false;
     if (extra.nr_seq_periodo_letivo && String(c.nr_seq_periodo_letivo ?? '') !== extra.nr_seq_periodo_letivo) return false;
     return true;
   }
@@ -7819,7 +8103,7 @@ export default function Home() {
       return 0;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turmas, appliedTurmaFilterForm, turmaFiltroExtraAplicado, turmaSortColumn, turmaSortAsc, cursos, periodosLetivos, localizacoes, modalidadesEnsino]);
+  }, [turmas, appliedTurmaFilterForm, turmaFiltroExtraAplicado, turmaSortColumn, turmaSortAsc, series, periodosLetivos, localizacoes, modalidadesEnsino]);
 
   const currentTurmaEditIndex = turmaEditingId ? filteredSortedTurmas.findIndex((c) => c.id === turmaEditingId) : -1;
   const hasPrevTurmaRecord = currentTurmaEditIndex > 0;
@@ -7880,7 +8164,7 @@ export default function Home() {
       ds_observacao: '',
     });
     setTurmaExtra({
-      nr_seq_curso: turma.nr_seq_curso != null ? String(turma.nr_seq_curso) : '',
+      nr_seq_serie: turma.nr_seq_serie != null ? String(turma.nr_seq_serie) : '',
       nr_seq_periodo_letivo: turma.nr_seq_periodo_letivo != null ? String(turma.nr_seq_periodo_letivo) : '',
       qt_max_alunos: turma.qt_max_alunos != null ? String(turma.qt_max_alunos) : '',
       nr_seq_localizacao: turma.nr_seq_localizacao != null ? String(turma.nr_seq_localizacao) : '',
@@ -7943,8 +8227,8 @@ export default function Home() {
   function clearTurmaFilter() {
     setTurmaFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
     setAppliedTurmaFilterForm({ nr_sequencia: '', descricao: '', ie_status: 'T' });
-    setTurmaFiltroExtra({ nr_seq_curso: '', nr_seq_periodo_letivo: '' });
-    setTurmaFiltroExtraAplicado({ nr_seq_curso: '', nr_seq_periodo_letivo: '' });
+    setTurmaFiltroExtra({ nr_seq_serie: '', nr_seq_periodo_letivo: '' });
+    setTurmaFiltroExtraAplicado({ nr_seq_serie: '', nr_seq_periodo_letivo: '' });
   }
 
   function handleTurmaFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -7961,7 +8245,7 @@ export default function Home() {
     const numero = (v: string) => (v.trim() === '' ? null : Number(v));
     const payload = {
       ds_turma: turmaForm.descricao,
-      nr_seq_curso: numero(turmaExtra.nr_seq_curso),
+      nr_seq_serie: numero(turmaExtra.nr_seq_serie),
       nr_seq_periodo_letivo: numero(turmaExtra.nr_seq_periodo_letivo),
       qt_max_alunos: numero(turmaExtra.qt_max_alunos),
       nr_seq_localizacao: numero(turmaExtra.nr_seq_localizacao),
@@ -8050,7 +8334,8 @@ export default function Home() {
     const turma = Number.isNaN(seq) ? undefined : turmas.find((t) => t.nr_sequencia === seq);
     return {
       nr_seq_periodo_letivo: turma?.nr_seq_periodo_letivo ?? undefined,
-      nr_seq_curso: turma?.nr_seq_curso ?? undefined,
+      // Curso: o da série da turma.
+      nr_seq_curso: series.find((c) => c.nr_sequencia === turma?.nr_seq_serie)?.nr_seq_curso ?? undefined,
       nr_seq_modalidade_ensino: turma?.nr_seq_modalidade_ensino ?? undefined,
     };
   }
@@ -8094,7 +8379,7 @@ export default function Home() {
       return 0;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turmasDisciplinas, appliedTurmaDisciplinaFilterForm, turmaDisciplinaFiltroExtraAplicado, turmaDisciplinaSortColumn, turmaDisciplinaSortAsc, turmas, disciplinas, cursos, periodosLetivos, modalidadesEnsino]);
+  }, [turmasDisciplinas, appliedTurmaDisciplinaFilterForm, turmaDisciplinaFiltroExtraAplicado, turmaDisciplinaSortColumn, turmaDisciplinaSortAsc, turmas, disciplinas, series, cursos, periodosLetivos, modalidadesEnsino]);
 
   const currentTurmaDisciplinaEditIndex = turmaDisciplinaEditingId ? filteredSortedTurmasDisciplinas.findIndex((td) => td.id === turmaDisciplinaEditingId) : -1;
   const hasPrevTurmaDisciplinaRecord = currentTurmaDisciplinaEditIndex > 0;
@@ -10564,6 +10849,8 @@ export default function Home() {
         item = periodosLetivos.find((p) => p.id === periodoLetivoEditingId) ?? null;
       } else if (alunoManageSelection === 'cursos') {
         item = cursos.find((c) => c.id === cursoEditingId) ?? null;
+      } else if (alunoManageSelection === 'series') {
+        item = series.find((c) => c.id === serieEditingId) ?? null;
       } else if (alunoManageSelection === 'disciplinas') {
         item = disciplinas.find((d) => d.id === disciplinaEditingId) ?? null;
       } else if (alunoManageSelection === 'turmas') {
@@ -12345,7 +12632,7 @@ export default function Home() {
     } else if (secao === 'cadastrosGerais') {
       setCgManageSelection(''); setCgInteracted(false); setCgEditingId(null);
     } else if (secao === 'estruturaAcademica') {
-      setAlunoManageSelection(''); setAlunoInteracted(false); setPeriodoLetivoEditingId(null); setCursoEditingId(null);
+      setAlunoManageSelection(''); setAlunoInteracted(false); setPeriodoLetivoEditingId(null); setCursoEditingId(null); setSerieEditingId(null);
     } else if (secao === 'patrimonio') {
       setAtivoManageSelection(''); setAtivosSelecionados([]); setManutencoesSelecionadas([]); setAtivoInteracted(false); setAtivoEditingId(null); setManutencaoEditingId(null); setCategoriaEditingId(null);
     } else if (secao === 'relatorio') {
@@ -12431,6 +12718,7 @@ export default function Home() {
       nr_seq_ativo: Object.fromEntries(ativos.map((a) => [a.nr_sequencia, a.ds_ativo ?? ''])),
       nr_seq_grau_parentesco: Object.fromEntries(grausParentesco.map((g) => [g.nr_sequencia, g.ds_grau_parentesco ?? ''])),
       nr_seq_curso: Object.fromEntries(cursos.map((c) => [c.nr_sequencia, c.ds_curso ?? ''])),
+      nr_seq_serie: Object.fromEntries(series.map((c) => [c.nr_sequencia, c.ds_serie ?? ''])),
       nr_seq_periodo_letivo: Object.fromEntries(periodosLetivos.map((p) => [p.nr_sequencia, p.ds_periodo_letivo ?? ''])),
       nr_seq_modalidade_ensino: Object.fromEntries(modalidadesEnsino.map((m) => [m.nr_sequencia, m.ds_modalidade_ensino ?? ''])),
       nr_seq_turma: Object.fromEntries(turmas.map((t) => [t.nr_sequencia, t.ds_turma ?? ''])),
@@ -12442,7 +12730,7 @@ export default function Home() {
       nr_seq_horario: Object.fromEntries(horarios.map((h) => [h.nr_sequencia, descricaoHorarioPorSeq(h.nr_sequencia)])),
     } as Record<string, Record<number, string>>;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horarios, turmasDisciplinas, formatosPapel, tiposPapel, turmas, disciplinas, cursos, periodosLetivos, modalidadesEnsino, pfCgLookups, pessoasFisicas, pessoasJuridicas, colaboradores, fornecedores, prestadoresServico, equipes, vinculosContratuais, cargos, categoriasAtivos, localizacoes, marcas, sistemasOperacionais, combustiveis, ativos, grausParentesco]);
+  }, [horarios, turmasDisciplinas, formatosPapel, tiposPapel, turmas, disciplinas, cursos, series, periodosLetivos, modalidadesEnsino, pfCgLookups, pessoasFisicas, pessoasJuridicas, colaboradores, fornecedores, prestadoresServico, equipes, vinculosContratuais, cargos, categoriasAtivos, localizacoes, marcas, sistemasOperacionais, combustiveis, ativos, grausParentesco]);
 
   /** Colunas da lista de registros excluídos: uma configuração por função, salvas juntas no usuário. */
   function colunasExclusoesRegistro(colecao: string) {
@@ -12529,6 +12817,15 @@ export default function Home() {
         return <ColaboradorFormView {...comuns} pessoaFisicaName={nomePf(dados.nr_seq_pessoa_fisica)} onOpenPessoaFisicaLookup={nada} onViewPessoaFisica={nada} pessoaJuridicaName={exclusoesLookups.nr_seq_pessoa_juridica[dados.nr_seq_pessoa_juridica] ?? ''} onOpenPessoaJuridicaLookup={nada} onViewPessoaJuridica={nada} vinculosContratuais={colaboradorVinculosOptions} cargos={colaboradorCargosOptions} selectOptions={[]} />;
       case 'categoria':
         return <CadastroGeralFormView {...comuns} selectOptions={[]} fieldInfos={CATEGORIA_ATIVO_FIELD_INFOS} descFieldKey="ds_categoria" collectionName="categoria" showObservacao />;
+      case 'serie':
+        return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_serie ?? '', ie_status: dados.ie_status ?? 'A', nr_cbo: '', sg_sigla: '', ds_observacao: '' }} selectOptions={[]} fieldInfos={SERIE_FIELD_INFOS} descFieldKey="ds_serie" collectionName="serie" descricaoColSpan="sm:col-span-5"
+          extraFields={({ renderFieldLabel }) => (
+            <div className="sm:col-span-6 group">
+              {renderFieldLabel('nr_seq_curso', 'Curso')}
+              <input disabled readOnly className="w-full rounded-[3px] border border-slate-300 px-2 py-1.5 text-sm" value={descricaoCursoPorSeq(dados.nr_seq_curso)} />
+            </div>
+          )}
+        />;
       case 'disciplina':
         return <CadastroGeralFormView {...comuns} form={{ descricao: dados.ds_disciplina ?? '', ie_status: 'A', nr_cbo: '', sg_sigla: '', ds_observacao: dados.ds_observacao ?? '' }} selectOptions={[]} fieldInfos={DISCIPLINA_FIELD_INFOS} descFieldKey="ds_disciplina" collectionName="disciplina" showObservacao hideStatus />;
       case 'horario':
@@ -12553,7 +12850,7 @@ export default function Home() {
           extraFields={({ renderFieldLabel }) => (
             <>
               {([
-                ['nr_seq_curso', 'Curso', 'sm:col-span-6'],
+                ['nr_seq_serie', 'Série', 'sm:col-span-6'],
                 ['nr_seq_periodo_letivo', 'Período letivo', 'sm:col-span-6'],
                 ['qt_max_alunos', 'Máximo de alunos', 'sm:col-span-2'],
                 ['nr_seq_localizacao', 'Localização', 'sm:col-span-5'],
@@ -13089,6 +13386,7 @@ export default function Home() {
   useFormularioPersistido('administracaoSistema', adminManageSelection, 'imagens', imagemEditingId, imagens, openImagemEditForm, openImagemNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'periodoLetivo', periodoLetivoEditingId, periodosLetivos, openPeriodoLetivoEditForm, openPeriodoLetivoNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'cursos', cursoEditingId, cursos, openCursoEditForm, handleCursoNewForm);
+  useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'series', serieEditingId, series, openSerieEditForm, handleSerieNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'disciplinas', disciplinaEditingId, disciplinas, openDisciplinaEditForm, handleDisciplinaNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'horarios', horarioEditingId, horarios, openHorarioEditForm, handleHorarioNewForm);
   useFormularioPersistido('estruturaAcademica', alunoManageSelection, 'planosAula', planoAulaEditingId, planosAula, openPlanoAulaEditForm, goToPlanoAulaList);
@@ -13136,7 +13434,7 @@ export default function Home() {
     const carga: Record<string, () => unknown> = {
       pessoa_fisica: loadPessoasFisicas, pessoa_juridica: loadPessoasJuridicas, aluno: loadAlunos,
       colaborador: loadColaboradores, usuario: loadUsuarios, perfil: loadPerfis, imagem: loadImagens,
-      periodo_letivo: loadPeriodosLetivos, curso: loadCursos, disciplina: loadDisciplinas, horario: loadHorarios, plano_aula: loadPlanosAula, turma: loadTurmas,
+      periodo_letivo: loadPeriodosLetivos, curso: loadCursos, serie: loadSeries, disciplina: loadDisciplinas, horario: loadHorarios, plano_aula: loadPlanosAula, turma: loadTurmas,
       turma_disciplina: loadTurmasDisciplinas, ativo: loadAtivos, categoria: loadCategoriasAtivos,
       manutencao: loadManutencoes, copia: loadCopias, solicitacao_copia: loadSolicitacoesCopia, relatorio: loadRelatorios, localizacao: loadLocalizacoes,
     };
@@ -13144,7 +13442,7 @@ export default function Home() {
       pessoasFisicas: 'pessoa_fisica', pessoasJuridicas: 'pessoa_juridica', alunos: 'aluno', colaboradores: 'colaborador',
       fornecedores: 'fornecedor', prestadoresServico: 'prestador_servico', equipes: 'equipe',
       usuarios: 'usuario', perfis: 'perfil', imagens: 'imagem',
-      periodoLetivo: 'periodo_letivo', cursos: 'curso', disciplinas: 'disciplina', turmas: 'turma', turmasDisciplinas: 'turma_disciplina',
+      periodoLetivo: 'periodo_letivo', cursos: 'curso', series: 'serie', disciplinas: 'disciplina', turmas: 'turma', turmasDisciplinas: 'turma_disciplina',
       ativos: 'ativo', categoria: 'categoria', manutencoes: 'manutencao', copias: 'copia', solicitacoes: 'solicitacao_copia', relatorio: 'relatorio',
     };
     recarregarParaFiltrarRef.current = (colecaoDoLookup) => {
@@ -13288,6 +13586,12 @@ export default function Home() {
   const cardsCg = cardsDeFiltro('cg', appliedCgFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedCgFilterForm, setCgFilterForm));
   const cardsCategoria = cardsDeFiltro('categoria', appliedCategoriaFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedCategoriaFilterForm, setCategoriaFilterForm));
   const cardsCurso = cardsDeFiltro('curso', appliedCursoFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedCursoFilterForm, setCursoFilterForm));
+  const cardsSerie = [
+    ...cardsDeFiltro('serie', appliedSerieFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedSerieFilterForm, setSerieFilterForm)),
+    ...cardsDeFiltro('serie_extra', serieFiltroExtraAplicado, [
+      { campo: 'nr_seq_curso', rotulo: 'Curso', exibir: (v) => descricaoCursoPorSeq(v) || v },
+    ], removedorDeFiltro(setSerieFiltroExtraAplicado, setSerieFiltroExtra)),
+  ];
   const cardsDisciplina = cardsDeFiltro('disciplina', appliedDisciplinaFilterForm, camposCg(true, false), removedorDeFiltro(setAppliedDisciplinaFilterForm, setDisciplinaFilterForm));
   const cardsHorario = [
     ...cardsDeFiltro('horario', appliedHorarioFilterForm, camposCg(true, true), removedorDeFiltro(setAppliedHorarioFilterForm, setHorarioFilterForm)),
@@ -13299,7 +13603,7 @@ export default function Home() {
   const cardsTurma = [
     ...cardsDeFiltro('turma', appliedTurmaFilterForm, camposCg(true, false), removedorDeFiltro(setAppliedTurmaFilterForm, setTurmaFilterForm)),
     ...cardsDeFiltro('turma_extra', turmaFiltroExtraAplicado, [
-      { campo: 'nr_seq_curso', rotulo: 'Curso', exibir: (v) => descricaoReferenciaTurma('nr_seq_curso', v) || v },
+      { campo: 'nr_seq_serie', rotulo: 'Série', exibir: (v) => descricaoReferenciaTurma('nr_seq_serie', v) || v },
       { campo: 'nr_seq_periodo_letivo', rotulo: 'Período letivo', exibir: (v) => descricaoReferenciaTurma('nr_seq_periodo_letivo', v) || v },
     ], removedorDeFiltro(setTurmaFiltroExtraAplicado, setTurmaFiltroExtra)),
   ];
@@ -13457,6 +13761,7 @@ export default function Home() {
       case 'prestador_servico': return allowedPessoaSubmodulos.includes(def.selecao) && permissoesPessoa.prestadorServico.adicionar;
       case 'ativo': return allowedPatrimonioSubmodulos.includes(def.selecao) && permissoesPatrimonio.adicionarAtivo;
       case 'curso': return allowedAlunoSubmodulos.includes(def.selecao) && permissoesEA.adicionarCurso;
+      case 'serie': return allowedAlunoSubmodulos.includes(def.selecao) && permissoesEA.adicionarSerie;
       case 'disciplina': return allowedAlunoSubmodulos.includes(def.selecao) && permissoesEA.adicionarDisciplina;
       case 'horario': return allowedAlunoSubmodulos.includes(def.selecao) && permissoesEA.adicionarHorario;
       case 'turma': return allowedAlunoSubmodulos.includes(def.selecao) && permissoesEA.adicionarTurma;
@@ -13521,6 +13826,7 @@ export default function Home() {
       case 'fornecedor': case 'prestador_servico': case 'equipe': break; // RelacionamentoView / EquipeView abrem pelo novoAoAbrir
       case 'ativo': openAtivoNewForm(); break;
       case 'curso': handleCursoNewForm(); break;
+      case 'serie': handleSerieNewForm(); break;
       case 'disciplina': handleDisciplinaNewForm(); break;
       case 'horario': handleHorarioNewForm(); break;
       case 'turma': handleTurmaNewForm(); break;
@@ -13787,6 +14093,22 @@ export default function Home() {
           ...colunasPorIndice('config_colunas_lookup_curso'),
           ...filtroDoReferenciaLookup('curso'),
         };
+      case 'serie':
+        return {
+          titulo: 'Série', colecao: 'serie', vazio: { nr_sequencia: '', descricao: '', nr_seq_curso: '', ie_status: 'T' },
+          campos: [
+            { key: 'nr_sequencia', rotulo: 'Sequência', campo: 'nr_sequencia', tipo: 'numero' },
+            { key: 'descricao', rotulo: 'Descrição', campo: 'ds_serie' },
+            { key: 'nr_seq_curso', rotulo: 'Curso', campo: 'nr_seq_curso', tipo: 'opcoes', opcoes: opcoesDeReferencia(cursos, (c) => c.ds_curso, '') },
+            { key: 'ie_status', rotulo: 'Status', campo: 'ie_status', tipo: 'radio', opcoes: STATUS_FILTRO_CG },
+          ],
+          filtrar: (c: Serie, f) => passaFiltroSerie(c, { nr_sequencia: '', descricao: '', ie_status: 'T', ...f } as typeof appliedSerieFilterForm, { nr_seq_curso: f.nr_seq_curso ?? '' }),
+          registros: soAtivos(series),
+          colunas: colunasDaLista(SERIE_COLUMNS),
+          linha: linhaDaLista<Serie>(SERIE_COLUMNS, formatSerieCellValue),
+          ...colunasPorIndice('config_colunas_lookup_serie'),
+          ...filtroDoReferenciaLookup('serie'),
+        };
       case 'disciplina':
         return {
           titulo: 'Disciplina', colecao: 'disciplina', vazio: { nr_sequencia: '', descricao: '' },
@@ -13819,17 +14141,17 @@ export default function Home() {
         };
       case 'turma':
         return {
-          titulo: 'Turma', colecao: 'turma', vazio: { nr_sequencia: '', descricao: '', nr_seq_curso: '', nr_seq_periodo_letivo: '' },
+          titulo: 'Turma', colecao: 'turma', vazio: { nr_sequencia: '', descricao: '', nr_seq_serie: '', nr_seq_periodo_letivo: '' },
           campos: [
             { key: 'nr_sequencia', rotulo: 'Sequência', campo: 'nr_sequencia', tipo: 'numero' },
             { key: 'descricao', rotulo: 'Descrição', campo: 'ds_turma' },
-            { key: 'nr_seq_curso', rotulo: 'Curso', campo: 'nr_seq_curso', tipo: 'opcoes', opcoes: opcoesDeReferencia(cursos, (c) => c.ds_curso, '') },
+            { key: 'nr_seq_serie', rotulo: 'Série', campo: 'nr_seq_serie', tipo: 'opcoes', opcoes: opcoesDeReferencia(series, (c) => c.ds_serie, '') },
             { key: 'nr_seq_periodo_letivo', rotulo: 'Período letivo', campo: 'nr_seq_periodo_letivo', tipo: 'opcoes', opcoes: opcoesDeReferencia(periodosLetivos, (p) => p.ds_periodo_letivo, '') },
           ],
           filtrar: (t: Turma, f) => passaFiltroTurma(
             t,
             { nr_sequencia: f.nr_sequencia ?? '', descricao: f.descricao ?? '', ie_status: 'T' } as typeof appliedTurmaFilterForm,
-            { nr_seq_curso: f.nr_seq_curso ?? '', nr_seq_periodo_letivo: f.nr_seq_periodo_letivo ?? '' } as typeof turmaFiltroExtraAplicado,
+            { nr_seq_serie: f.nr_seq_serie ?? '', nr_seq_periodo_letivo: f.nr_seq_periodo_letivo ?? '' } as typeof turmaFiltroExtraAplicado,
           ),
           registros: semPeriodoEncerrado ? turmas.filter((t) => turmaComPeriodoAberto(t.nr_sequencia)) : turmas,
           colunas: colunasDaLista(TURMA_COLUMNS),
@@ -14293,6 +14615,29 @@ export default function Home() {
                     sortAsc={cursoSortAsc}
                     onSortChange={handleCursoSortChange}
                     {...colunasPorIndice('config_colunas_curso')}
+                  />
+                ) : alunoManageSelection === 'series' ? (
+                  <CadastroGeralListView
+                    filtrosAplicados={cardsSerie}
+                    key="series"
+                    loading={loading}
+                    items={filteredSortedSeries}
+                    columns={SERIE_COLUMNS}
+                    formatCellValue={formatSerieCellValue}
+                    emptyMessage='Clique em "Adicionar" para cadastrar uma série.'
+                    selectOptions={EA_SELECT_OPTIONS}
+                    manageSelection={alunoManageSelection}
+                    onManageSelectionChange={handleAlunoManageSelectionChange}
+                    allowedSubmodulos={allowedAlunoSubmodulos}
+                    openNewForm={handleSerieNewForm}
+                    openEditForm={openSerieEditForm}
+                    openFilter={openSerieFilterModal}
+                    setContextMenu={setContextMenu}
+                    contextMenuSection="estruturaAcademica"
+                    sortColumn={serieSortColumn}
+                    sortAsc={serieSortAsc}
+                    onSortChange={handleSerieSortChange}
+                    {...colunasPorIndice('config_colunas_serie')}
                   />
                 ) : alunoManageSelection === 'disciplinas' ? (
                   <CadastroGeralListView
@@ -15218,6 +15563,50 @@ export default function Home() {
                     campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'curso')}
                     campoErros={cursoCampoErros}
                   />
+                ) : alunoManageSelection === 'series' ? (
+                  <CadastroGeralFormView
+                    editingId={serieEditingId}
+                    sequence={serieEditingId ? (series.find((c) => c.id === serieEditingId)?.nr_sequencia ?? null) : null}
+                    form={serieForm}
+                    setForm={setSerieForm}
+                    submitting={serieSubmitting}
+                    handleSubmit={handleSerieSubmit}
+                    onSalvarEAdicionar={() => { void salvarEAdicionar(handleSerieSubmit, handleSerieNewForm); }}
+                    goToList={goToSerieList}
+                    createdAt={serieAuditInfo.createdAt}
+                    updatedAt={serieAuditInfo.updatedAt}
+                    createdBy={resolverNomeAutorExibicao(serieAuditInfo.createdBy)}
+                    updatedBy={resolverNomeAutorExibicao(serieAuditInfo.updatedBy)}
+                    onPrevRecord={goToPrevSerieRecord}
+                    onNextRecord={goToNextSerieRecord}
+                    hasPrevRecord={hasPrevSerieRecord}
+                    hasNextRecord={hasNextSerieRecord}
+                    onOpenAudit={openSerieAuditModal}
+                    manageSelection={alunoManageSelection}
+                    onManageSelectionChange={handleAlunoManageSelectionChange}
+                    allowedSubmodulos={allowedAlunoSubmodulos}
+                    selectOptions={EA_SELECT_OPTIONS}
+                    fieldInfos={SERIE_FIELD_INFOS}
+                    descFieldKey="ds_serie"
+                    collectionName="serie"
+                    descricaoColSpan="sm:col-span-5"
+                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'serie')}
+                    campoErros={serieCampoErros}
+                    extraFields={({ renderFieldLabel, statusDe, inputClass }) => (
+                      // Na linha da Sequência (1) e da Descrição (5): Curso (6).
+                      <CampoLookupReferencia
+                        className="sm:col-span-6"
+                        rotulo={renderFieldLabel('nr_seq_curso', 'Curso')}
+                        ariaLocalizar="Localizar curso"
+                        inputClass={inputClass('nr_seq_curso')}
+                        valor={serieCurso}
+                        descricao={descricaoCursoPorSeq(serieCurso)}
+                        desabilitado={statusDe('nr_seq_curso') === 'D'}
+                        onChange={(valor) => setSerieCurso(valor)}
+                        onLocalizar={() => setSerieLookupCursoAberto(true)}
+                      />
+                    )}
+                  />
                 ) : alunoManageSelection === 'disciplinas' ? (
                   <CadastroGeralFormView
                     editingId={disciplinaEditingId}
@@ -15384,7 +15773,7 @@ export default function Home() {
                       );
                       return (
                         <>
-                          {lookupTurma('nr_seq_curso', 'Curso', 'sm:col-span-6')}
+                          {lookupTurma('nr_seq_serie', 'Série', 'sm:col-span-6')}
                           {lookupTurma('nr_seq_periodo_letivo', 'Período letivo', 'sm:col-span-6')}
                           <div className="sm:col-span-2 group">
                             {renderFieldLabel('qt_max_alunos', 'Máximo de alunos')}
@@ -15800,6 +16189,8 @@ export default function Home() {
                 openPeriodoLetivoEditForm(contextMenu.item as PeriodoLetivo);
               } else if (alunoManageSelection === 'cursos') {
                 openCursoEditForm(contextMenu.item as Curso);
+              } else if (alunoManageSelection === 'series') {
+                openSerieEditForm(contextMenu.item as unknown as Serie);
               } else if (alunoManageSelection === 'disciplinas') {
                 openDisciplinaEditForm(contextMenu.item as unknown as Disciplina);
               } else if (alunoManageSelection === 'horarios') {
@@ -16167,6 +16558,13 @@ export default function Home() {
                 if (curso.id) {
                   setConfirmDeleteMessage(`Deseja mesmo excluir o registro ${curso.nr_sequencia}?`);
                   setConfirmDeleteAction(() => () => handleCursoDelete(curso.id as string));
+                  setConfirmDeleteOpen(true);
+                }
+              } else if (alunoManageSelection === 'series') {
+                const serie = contextMenu.item as unknown as Serie;
+                if (serie.id) {
+                  setConfirmDeleteMessage(`Deseja mesmo excluir o registro ${serie.nr_sequencia}?`);
+                  setConfirmDeleteAction(() => () => handleSerieDelete(serie.id as string));
                   setConfirmDeleteOpen(true);
                 }
               } else if (alunoManageSelection === 'disciplinas') {
@@ -17959,6 +18357,30 @@ export default function Home() {
         />
       )}
 
+      {serieFilterModalOpen && view === "list" && activeSection === "estruturaAcademica" && alunoManageSelection === 'series' && (
+        <CadastroGeralFilterModal
+          open={serieFilterModalOpen}
+          onClose={() => setSerieFilterModalOpen(false)}
+          filterForm={serieFilterForm}
+          setFilterForm={setSerieFilterForm}
+          onSubmit={handleSerieFilterSubmit}
+          onSalvarFiltro={() => { void salvarFiltroDaTela('serie', { form: serieFilterForm, extra: serieFiltroExtra }, () => handleSerieFilterSubmit(EVENTO_SUBMIT)); }}
+          onClear={clearSerieFilter}
+          colecao="serie"
+          campoDescricao="ds_serie"
+          extraFields={(
+            <div className="sm:col-span-6">
+              <RotuloCampo texto="Curso" colecao="serie" campo="nr_seq_curso" />
+              <Select
+                value={serieFiltroExtra.nr_seq_curso}
+                onChange={(v) => setSerieFiltroExtra({ nr_seq_curso: v })}
+                options={opcoesDeReferencia(cursos, (c) => c.ds_curso, serieFiltroExtra.nr_seq_curso)}
+              />
+            </div>
+          )}
+        />
+      )}
+
       {cursoFilterModalOpen && view === "list" && activeSection === "estruturaAcademica" && alunoManageSelection === 'cursos' && (
         <CadastroGeralFilterModal
           open={cursoFilterModalOpen}
@@ -18238,11 +18660,11 @@ export default function Home() {
           extraFields={(
             <>
               <div className="sm:col-span-6">
-                <RotuloCampo texto="Curso" colecao="turma" campo="nr_seq_curso" />
+                <RotuloCampo texto="Série" colecao="turma" campo="nr_seq_serie" />
                 <Select
-                  value={turmaFiltroExtra.nr_seq_curso}
-                  onChange={(v) => setTurmaFiltroExtra((f) => ({ ...f, nr_seq_curso: v }))}
-                  options={opcoesDeReferencia(cursos, (c) => c.ds_curso, turmaFiltroExtra.nr_seq_curso)}
+                  value={turmaFiltroExtra.nr_seq_serie}
+                  onChange={(v) => setTurmaFiltroExtra((f) => ({ ...f, nr_seq_serie: v }))}
+                  options={opcoesDeReferencia(series, (c) => c.ds_serie, turmaFiltroExtra.nr_seq_serie)}
                 />
               </div>
               <div className="sm:col-span-6">
@@ -19549,13 +19971,23 @@ export default function Home() {
         />
       )}
 
-      {/* ── Lookup: Curso / Período letivo / Localização (formulário de Turmas) ── */}
+      {/* ── Lookup: Curso (formulário de Série) ── */}
+      {serieLookupCursoAberto && (
+        <LookupModal
+          {...configLookup('curso', true)}
+          onAdicionar={botaoAdicionarDoLookup('curso', () => setSerieLookupCursoAberto(false), (nr) => setSerieCurso(String(nr)))}
+          onClose={() => setSerieLookupCursoAberto(false)}
+          onSelect={(r) => { setSerieCurso(String(r.nr_sequencia)); setSerieLookupCursoAberto(false); }}
+        />
+      )}
+
+      {/* ── Lookup: Série / Período letivo / Localização (formulário de Turmas) ── */}
       {turmaLookupCampo && (
         <LookupModal
           key={turmaLookupCampo}
-          {...configLookup(turmaLookupCampo === 'nr_seq_curso' ? 'curso' : turmaLookupCampo === 'nr_seq_periodo_letivo' ? 'periodo_letivo' : 'localizacao', true, !permitePeriodoEncerrado.turma)}
+          {...configLookup(turmaLookupCampo === 'nr_seq_serie' ? 'serie' : turmaLookupCampo === 'nr_seq_periodo_letivo' ? 'periodo_letivo' : 'localizacao', true, !permitePeriodoEncerrado.turma)}
           onAdicionar={botaoAdicionarDoLookup(
-            turmaLookupCampo === 'nr_seq_curso' ? 'curso' : turmaLookupCampo === 'nr_seq_periodo_letivo' ? 'periodo_letivo' : 'localizacao',
+            turmaLookupCampo === 'nr_seq_serie' ? 'serie' : turmaLookupCampo === 'nr_seq_periodo_letivo' ? 'periodo_letivo' : 'localizacao',
             () => setTurmaLookupCampo(null),
             (nr) => { const campo = turmaLookupCampo; setTurmaExtra((t) => ({ ...t, [campo]: String(nr) })); },
           )}
@@ -19994,7 +20426,9 @@ export default function Home() {
           : auditDocumentType === 'plano_aula'
           ? ['nr_sequencia', 'nr_seq_turma_disciplina', 'dt_aula', 'ie_dia_semana', 'nr_seq_horario', 'ie_feriado_municipal', 'ie_feriado_estadual', 'ie_feriado_nacional', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'horario'
-          ? ['nr_sequencia', 'ds_horario', 'hr_inicial', 'hr_final', 'ie_status', 'dt_criacao', 'dt_alteracao']
+          ? ['nr_sequencia', 'ds_horario', 'ie_dia_semana', 'ie_turno', 'hr_inicial', 'hr_final', 'ie_status', 'dt_criacao', 'dt_alteracao']
+          : auditDocumentType === 'serie'
+          ? ['nr_sequencia', 'ds_serie', 'nr_seq_curso', 'ie_status', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'periodo_letivo_etapa'
           ? ['nr_sequencia', 'nr_seq_periodo_letivo', 'ds_etapa', 'dt_inicial', 'dt_final', 'ie_frequencia', 'ie_notas', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'turma_disciplina_professor'
@@ -20006,7 +20440,7 @@ export default function Home() {
           : auditDocumentType === 'solicitacao_copia'
           ? ['nr_sequencia', 'ds_solicitacao', 'ie_status', 'dt_solicitacao', 'dt_cancelamento', 'dt_negado', 'dt_andamento', 'dt_impressao', 'dt_recebimento', 'nr_seq_solicitante', 'nr_seq_encarregado', 'nr_seq_turma_disciplina', 'qt_copias', 'qt_folhas', 'ie_frente_verso', 'ie_grampear', 'ie_guilhotinar', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_arquivo', 'ds_observacao', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'turma'
-          ? ['nr_sequencia', 'ds_turma', 'nr_seq_curso', 'nr_seq_periodo_letivo', 'qt_max_alunos', 'nr_seq_localizacao', 'nr_seq_modalidade_ensino', 'dt_criacao', 'dt_alteracao']
+          ? ['nr_sequencia', 'ds_turma', 'nr_seq_serie', 'nr_seq_periodo_letivo', 'qt_max_alunos', 'nr_seq_localizacao', 'nr_seq_modalidade_ensino', 'dt_criacao', 'dt_alteracao']
           : isAtivoResponsavel
           ? ['nr_sequencia', 'nr_seq_ativo', 'nr_seq_colaborador', 'nr_seq_equipe', 'dt_criacao', 'dt_alteracao']
           : isPfEndereco
@@ -20294,6 +20728,8 @@ export default function Home() {
                       ds_turma: 'Descrição',
                       ds_modalidade_ensino: 'Descrição',
                       nr_seq_curso: 'Curso',
+                      nr_seq_serie: 'Série',
+                      ds_serie: 'Descrição',
                       nr_seq_modalidade_ensino: 'Modalidade de ensino',
                       nr_seq_turma: 'Turma',
                       nr_seq_disciplina: 'Disciplina',
@@ -20499,6 +20935,7 @@ export default function Home() {
                         nr_seq_sistema_operacional: () => sistemasOperacionais.find((s) => s.nr_sequencia === seq)?.ds_sistema_operacional,
                         nr_seq_combustivel: () => combustiveis.find((c) => c.nr_sequencia === seq)?.ds_combustivel,
                         nr_seq_curso: () => cursos.find((c) => c.nr_sequencia === seq)?.ds_curso,
+                        nr_seq_serie: () => series.find((c) => c.nr_sequencia === seq)?.ds_serie,
                         nr_seq_periodo_letivo: () => periodosLetivos.find((p) => p.nr_sequencia === seq)?.ds_periodo_letivo,
                         nr_seq_modalidade_ensino: () => modalidadesEnsino.find((m) => m.nr_sequencia === seq)?.ds_modalidade_ensino,
                         nr_seq_turma: () => turmas.find((t) => t.nr_sequencia === seq)?.ds_turma,
