@@ -209,6 +209,7 @@ import AlunoListView from "@/components/estruturaAcademica/AlunoListView";
 import AlunoDetalheView, { type AlunoDetalheAba } from "@/components/estruturaAcademica/AlunoDetalheView";
 import ColaboradorDetalheView from "@/components/estruturaAcademica/ColaboradorDetalheView";
 import { excluirDocumentosDe } from "@/services/documentoService";
+import { excluirCoordenacoesDoColaborador } from "@/services/colaboradorCoordenadorService";
 import AlunoFormView, { type AlunoFormData } from "@/components/estruturaAcademica/AlunoFormView";
 import ColaboradorListView from "@/components/estruturaAcademica/ColaboradorListView";
 import ColaboradorFormView, { type ColaboradorFormData } from "@/components/estruturaAcademica/ColaboradorFormView";
@@ -480,7 +481,7 @@ const SESSION_NAV_KEY = "quasar_session_nav";
 const DARK_MODE_KEY = "quasar_dark_mode";
 
 /* Versão do sistema exibida na pop-up do usuário (sincronizada com package.json) */
-const SYSTEM_VERSION = "0.109.0";
+const SYSTEM_VERSION = "0.110.0";
 
 /* Siglas das UFs para o filtro de Estado do lookup de cidades (IBGE) */
 const UF_OPTIONS = [
@@ -1227,7 +1228,7 @@ export default function Home() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
-  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'serie' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'periodo_letivo_etapa' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'solicitacao_copia' | 'campo' | 'disciplina' | 'curso_horario' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'turma_disciplina_professor' | 'relatorio' | 'imagem' | 'aviso' | 'configuracao_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_documento' | 'colaborador_documento' | 'permissao'>('pessoa_fisica');
+  const [auditDocumentType, setAuditDocumentType] = useState<'pessoa_fisica' | 'pessoa_fisica_residencial' | 'pessoa_fisica_comercial' | 'pessoa_fisica_saude' | 'pessoa_juridica' | 'usuario' | 'perfil' | 'aluno' | 'colaborador' | 'curso' | 'serie' | 'periodo_letivo' | 'periodo_letivo_feriado' | 'periodo_letivo_etapa' | 'ativo' | 'ativo_responsavel' | 'aluno_responsavel' | 'manutencao' | 'parametro' | 'sexo' | 'estado_civil' | 'cor_raca' | 'profissao' | 'orgao_emissor' | 'logradouro' | 'grau_parentesco' | 'cargo' | 'vinculo_contratual' | 'localizacao' | 'marca' | 'categoria' | 'sistema_operacional' | 'combustivel' | 'modalidade_ensino' | 'formato_papel' | 'tipo_papel' | 'copia' | 'solicitacao_copia' | 'campo' | 'disciplina' | 'curso_horario' | 'plano_aula' | 'turma' | 'turma_disciplina' | 'turma_disciplina_professor' | 'relatorio' | 'imagem' | 'aviso' | 'configuracao_sistema' | 'fornecedor' | 'prestador_servico' | 'equipe' | 'equipe_membro' | 'aluno_anexo' | 'colaborador_anexo' | 'colaborador_coordenador' | 'permissao'>('pessoa_fisica');
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedAuditIndex, setSelectedAuditIndex] = useState<number | null>(null);
   /** Tipos das colunas do banco (Detalhe da auditoria: datas sem hora exibidas como DD/MM/AAAA). */
@@ -1510,8 +1511,8 @@ export default function Home() {
   /** Filtro extra de Turmas: Série, Período letivo, Localização e Modalidade de ensino (rascunho e aplicado). */
   const [turmaFiltroExtra, setTurmaFiltroExtra] = useState(TURMA_FILTRO_VAZIO);
   const [turmaFiltroExtraAplicado, setTurmaFiltroExtraAplicado] = useState(TURMA_FILTRO_VAZIO);
-  /** Lookup aberto num filtro (Turmas, Turmas x Disciplinas, Plano de Aula): tipo de registro e o que fazer com o escolhido. */
-  const [filtroLookup, setFiltroLookup] = useState<{ entidade: EntidadeLookup; aoSelecionar: (nr: number) => void } | null>(null);
+  /** Lookup avulso (filtros de Turmas, Turmas x Disciplinas e Plano de Aula; Colaboradores > Coordenador): tipo de registro e o que fazer com o escolhido. */
+  const [filtroLookup, setFiltroLookup] = useState<{ entidade: EntidadeLookup; aoSelecionar: (nr: number) => void; apenasAtivos?: boolean } | null>(null);
   /* Estrutura Acadêmica > Turmas x Disciplinas (coleção turma_disciplina). */
   const [turmasDisciplinas, setTurmasDisciplinas] = useState<TurmaDisciplina[]>([]);
   const [turmaDisciplinaForm, setTurmaDisciplinaForm] = useState<CadastroGeralFormData>(emptyCgForm);
@@ -2560,6 +2561,7 @@ export default function Home() {
       alterarStatusColaborador: permitidaPessoa('alterar_status_colaborador'),
       assumirAtivosColaborador: permitidaPessoa('assumir_ativos_colaborador'),
       documentosColaborador: permitidaPessoa('documentos_colaborador'),
+      coordenadorColaborador: permitidaPessoa('coordenador_colaborador'),
       excluirColaborador: permitidaPessoa('excluir_colaborador'),
       adicionarPeriodoLetivo: permitida('adicionar_periodo_letivo'),
       verPeriodoLetivo: permitida('ver_periodo_letivo'),
@@ -6541,12 +6543,14 @@ export default function Home() {
     if (alunoDetalheIndex >= 0 && alvo?.id) setAlunoDetalheId(alvo.id);
   }
 
-  // Documentos de um colaborador (duplo clique na lista).
+  // Anexos e Coordenador de um colaborador (duplo clique na lista).
   const [colaboradorDetalheId, setColaboradorDetalheId] = useOrdenacaoPersistida<string | null>("detalhe.colaborador", null, "pessoaFisica");
   const colaboradorDetalhe = colaboradorDetalheId ? colaboradores.find((c) => c.id === colaboradorDetalheId) ?? null : null;
   const colaboradorDetalheIndex = colaboradorDetalheId ? filteredSortedColaboradores.findIndex((c) => c.id === colaboradorDetalheId) : -1;
+  /** Coordenador: a aba só existe para o colaborador com "Coordenador" marcado. */
+  const podeCoordenadorDe = (colaborador: Colaborador) => permissoesEA.coordenadorColaborador && colaborador.ie_coordenador === 'S';
   function abrirDetalheDoColaborador(colaborador: Colaborador) {
-    if (!permissoesEA.documentosColaborador || !colaborador.id) return;
+    if (!(permissoesEA.documentosColaborador || podeCoordenadorDe(colaborador)) || !colaborador.id) return;
     setMessage("");
     setColaboradorDetalheId(colaborador.id);
   }
@@ -10704,7 +10708,11 @@ export default function Home() {
   /** Exclui o colaborador junto com os documentos dele (que vão para Exclusões antes do colaborador). */
   async function excluirColaboradorComDocumentos(id: string) {
     const colaborador = colaboradores.find((c) => c.id === id);
-    if (colaborador) await excluirDocumentosDe('colaborador', colaborador.nr_sequencia);
+    if (colaborador) {
+      await excluirDocumentosDe('colaborador', colaborador.nr_sequencia);
+      // O que ele coordena (cursos e equipes) sai junto.
+      await excluirCoordenacoesDoColaborador(colaborador.nr_sequencia);
+    }
     await excluirColaborador(id);
   }
 
@@ -14073,8 +14081,8 @@ export default function Home() {
                     podeResponsaveis={permissoesEA.detalhesAluno}
                     podeDocumentos={permissoesEA.documentosAluno}
                     onOpenAuditColecao={abrirAuditoriaDaColecao}
-                    colunasDocumentos={colunasPorChave('config_colunas_aluno_documento')}
-                    campoRegrasDocumentos={campoRegrasDaColecao(campoRegrasAtivas, 'aluno_documento')}
+                    colunasDocumentos={colunasPorChave('config_colunas_aluno_anexo')}
+                    campoRegrasDocumentos={campoRegrasDaColecao(campoRegrasAtivas, 'aluno_anexo')}
                   />
                 ) : pjManageSelection === 'alunos' ? (
                   <AlunoListView
@@ -14120,13 +14128,20 @@ export default function Home() {
                     onMessage={setMessage}
                     onSavingChange={setDocumentoSaving}
                     confirmar={(titulo, mensagem, acao) => setConfirmAcao({ titulo, mensagem, acao })}
-                    colunasDocumentos={colunasPorChave('config_colunas_colaborador_documento')}
-                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'colaborador_documento')}
+                    colunasDocumentos={colunasPorChave('config_colunas_colaborador_anexo')}
+                    campoRegras={campoRegrasDaColecao(campoRegrasAtivas, 'colaborador_anexo')}
+                    podeAnexos={permissoesEA.documentosColaborador}
+                    podeCoordenador={podeCoordenadorDe(colaboradorDetalhe)}
+                    colunasCoordenador={colunasPorChave('config_colunas_colaborador_coordenador')}
+                    campoRegrasCoordenador={campoRegrasDaColecao(campoRegrasAtivas, 'colaborador_coordenador')}
+                    descricaoCurso={descricaoCursoPorSeq}
+                    descricaoEquipe={(nr) => (nr === null || nr === undefined || nr === '' ? '' : equipes.find((e) => e.nr_sequencia === Number(nr))?.ds_equipe ?? '')}
+                    abrirLookup={(entidade, aoSelecionar) => setFiltroLookup({ entidade, aoSelecionar, apenasAtivos: true })}
                   />
                 ) : pjManageSelection === 'colaboradores' ? (
                   <ColaboradorListView
                     filtrosAplicados={cardsColaborador}
-                    onOpenDetalhe={permissoesEA.documentosColaborador ? abrirDetalheDoColaborador : undefined}
+                    onOpenDetalhe={permissoesEA.documentosColaborador || permissoesEA.coordenadorColaborador ? abrirDetalheDoColaborador : undefined}
                     message={message}
                     loading={loading}
                     colaboradores={filteredSortedColaboradores}
@@ -19731,7 +19746,7 @@ export default function Home() {
       {filtroLookup && (
         <LookupModal
           key={filtroLookup.entidade}
-          {...configLookup(filtroLookup.entidade)}
+          {...configLookup(filtroLookup.entidade, !!filtroLookup.apenasAtivos)}
           onClose={() => setFiltroLookup(null)}
           onSelect={(item) => {
             filtroLookup.aoSelecionar(Number(item.nr_sequencia));
@@ -20015,7 +20030,7 @@ export default function Home() {
         const before = estadoDoLog(auditLogs[selectedAuditIndex + 1]) ?? null;
         const isPj = auditDocumentType === 'pessoa_juridica';
         const isImagem = auditDocumentType === 'imagem';
-        const isDocumento = auditDocumentType === 'aluno_documento' || auditDocumentType === 'colaborador_documento';
+        const isDocumento = auditDocumentType === 'aluno_anexo' || auditDocumentType === 'colaborador_anexo';
         const isAviso = auditDocumentType === 'aviso';
         const isRegra = auditDocumentType === 'configuracao_sistema';
         const isCampo = auditDocumentType === 'campo';
@@ -20119,7 +20134,7 @@ export default function Home() {
           : isPermissao
           ? ['ds_dropdown', 'ds_permissoes']
           : isDocumento
-          ? ['nr_sequencia', auditDocumentType === 'aluno_documento' ? 'nr_seq_aluno' : 'nr_seq_colaborador', 'ds_documento', 'ie_arquivo', 'dt_criacao', 'dt_alteracao']
+          ? ['nr_sequencia', auditDocumentType === 'aluno_anexo' ? 'nr_seq_aluno' : 'nr_seq_colaborador', 'ds_anexo', 'ie_arquivo', 'dt_criacao', 'dt_alteracao']
           : isImagem
           ? [
               'nr_sequencia',
@@ -20161,6 +20176,8 @@ export default function Home() {
           ? ['nr_sequencia', 'ds_solicitacao', 'ie_status', 'dt_solicitacao', 'dt_cancelamento', 'dt_negado', 'dt_andamento', 'dt_impressao', 'dt_recebimento', 'nr_seq_solicitante', 'nr_seq_encarregado', 'nr_seq_turma_disciplina', 'qt_copias', 'qt_folhas', 'ie_frente_verso', 'ie_grampear', 'ie_guilhotinar', 'nr_seq_formato_papel', 'nr_seq_tipo_papel', 'ie_arquivo', 'ds_observacao', 'dt_criacao', 'dt_alteracao']
           : auditDocumentType === 'turma'
           ? ['nr_sequencia', 'ds_turma', 'nr_seq_serie', 'nr_seq_periodo_letivo', 'qt_max_alunos', 'nr_seq_localizacao', 'nr_seq_modalidade_ensino', 'dt_criacao', 'dt_alteracao']
+          : auditDocumentType === 'colaborador_coordenador'
+          ? ['nr_sequencia', 'nr_seq_colaborador', 'nr_seq_curso', 'nr_seq_equipe', 'dt_criacao', 'dt_alteracao']
           : isAtivoResponsavel
           ? ['nr_sequencia', 'nr_seq_ativo', 'nr_seq_colaborador', 'nr_seq_equipe', 'dt_criacao', 'dt_alteracao']
           : isPfEndereco
@@ -20384,7 +20401,7 @@ export default function Home() {
                       nr_cbo: 'CBO',
                       qt_altura: 'Altura',
                       ds_imagem: 'Descrição',
-                      ds_documento: 'Descrição',
+                      ds_anexo: 'Descrição',
                       ds_copia: 'Descrição',
                       ds_solicitacao: 'Descrição',
                       nr_seq_solicitacao: 'Solicitação',

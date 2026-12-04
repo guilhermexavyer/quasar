@@ -6,9 +6,9 @@ import { EXTENSOES_ARQUIVO_COPIA, extensaoDoArquivo } from "@/lib/copiaArquivoUt
  */
 export type TipoDocumento = "aluno" | "colaborador";
 
-export const COLECAO_DOCUMENTO: Record<TipoDocumento, "aluno_documento" | "colaborador_documento"> = {
-  aluno: "aluno_documento",
-  colaborador: "colaborador_documento",
+export const COLECAO_DOCUMENTO: Record<TipoDocumento, "aluno_anexo" | "colaborador_anexo"> = {
+  aluno: "aluno_anexo",
+  colaborador: "colaborador_anexo",
 };
 
 /** Campo do documento que aponta para o dono. */

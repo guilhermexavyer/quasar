@@ -31,7 +31,7 @@ import { obterParametro } from "@/services/parametroFuncaoService";
 interface FormDocumento {
   /** Registro em edição; ausente = novo documento. */
   id?: string;
-  ds_documento: string;
+  ds_anexo: string;
   /** Caminho do arquivo já salvo (edição) ou nome do arquivo escolhido (novo). */
   ie_arquivo: string;
   arquivo?: File;
@@ -61,7 +61,7 @@ interface DocumentosPessoaProps {
   onSavingChange?: (saving: boolean) => void;
   confirmar: (titulo: string, mensagem: string, acao: () => void) => void;
   colunas?: ConfigColunasTabela;
-  /** Regras de campos do perfil ativo (Campos x Formulários: aluno_documento / colaborador_documento). */
+  /** Regras de campos do perfil ativo (Campos x Formulários: aluno_anexo / colaborador_anexo). */
   campoRegras?: Record<string, CampoStatus>;
 }
 
@@ -85,7 +85,7 @@ export default function DocumentosPessoa({
   colunas,
   campoRegras = {},
 }: DocumentosPessoaProps) {
-  const statusDescricao: CampoStatus = campoRegras.ds_documento ?? "N";
+  const statusDescricao: CampoStatus = campoRegras.ds_anexo ?? "N";
   const statusArquivo: CampoStatus = campoRegras.ie_arquivo ?? "N";
   const colecao = COLECAO_DOCUMENTO[tipo];
   const [documentos, setDocumentos] = useState<Documento[]>([]);
@@ -183,7 +183,7 @@ export default function DocumentosPessoa({
       ) : null
     ) },
     { key: "nr_sequencia", label: "#", cellClassName: "text-right" },
-    { key: "ds_documento", label: "Descrição", width: 250 },
+    { key: "ds_anexo", label: "Descrição", width: 250 },
     { key: "ie_arquivo", label: "Arquivo", width: 200, render: (d) => <span className="truncate">{nomeDoDocumento(d.ie_arquivo)}</span> },
     { key: "dt_criacao", label: "Criação", width: 160, render: (d) => (d.dt_criacao ? formatDate(d.dt_criacao) : "") },
     { key: "dt_alteracao", label: "Alteração", width: 160, render: (d) => (d.dt_alteracao ? formatDate(d.dt_alteracao) : "") },
@@ -194,12 +194,12 @@ export default function DocumentosPessoa({
   function abrir(d: Documento) {
     setSelecionadoId(d.id ?? null);
     setErros([]);
-    setForm({ id: d.id, ds_documento: d.ds_documento ?? "", ie_arquivo: d.ie_arquivo ?? "" });
+    setForm({ id: d.id, ds_anexo: d.ds_anexo ?? "", ie_arquivo: d.ie_arquivo ?? "" });
   }
 
   function novo() {
     setErros([]);
-    setForm({ ds_documento: "", ie_arquivo: "" });
+    setForm({ ds_anexo: "", ie_arquivo: "" });
   }
 
   function fechar() {
@@ -208,7 +208,7 @@ export default function DocumentosPessoa({
   }
 
   function pedirExclusao(d: Documento) {
-    confirmar("Excluir registro", `Deseja mesmo excluir o documento ${d.nr_sequencia ?? ""}?`, async () => {
+    confirmar("Excluir registro", `Deseja mesmo excluir o anexo ${d.nr_sequencia ?? ""}?`, async () => {
       if (!d.id) return;
       try {
         await excluirDocumento(tipo, d.id);
@@ -246,10 +246,10 @@ export default function DocumentosPessoa({
     const continuar = continuarAposSalvarRef.current;
     continuarAposSalvarRef.current = false;
     if (!form || salvando) return;
-    const descricao = form.ds_documento.trim();
+    const descricao = form.ds_anexo.trim();
     // Obrigatoriedade configurada em Administração do Sistema > Campos x Formulários.
     const faltando = [
-      ...(statusDescricao === "O" && !descricao ? ["ds_documento"] : []),
+      ...(statusDescricao === "O" && !descricao ? ["ds_anexo"] : []),
       ...(statusArquivo === "O" && !form.arquivo && !form.ie_arquivo ? ["ie_arquivo"] : []),
     ];
     if (faltando.length > 0) {
@@ -263,14 +263,14 @@ export default function DocumentosPessoa({
       if (form.id) {
         // Documento salvo sem arquivo: o arquivo pode ser escolhido depois.
         const caminhoNovo = form.arquivo ? await enviarArquivoDocumento(tipo, form.arquivo) : undefined;
-        await atualizarDocumento(tipo, form.id, { ds_documento: descricao, ...(caminhoNovo ? { ie_arquivo: caminhoNovo } : {}) });
-        if (caminhoNovo && continuar) setForm({ id: form.id, ds_documento: descricao, ie_arquivo: caminhoNovo });
+        await atualizarDocumento(tipo, form.id, { ds_anexo: descricao, ...(caminhoNovo ? { ie_arquivo: caminhoNovo } : {}) });
+        if (caminhoNovo && continuar) setForm({ id: form.id, ds_anexo: descricao, ie_arquivo: caminhoNovo });
         onMessage("Registro alterado com sucesso!");
       } else {
         const caminho = form.arquivo ? await enviarArquivoDocumento(tipo, form.arquivo) : "";
-        const id = await criarDocumento(tipo, nrDono, { ds_documento: descricao, ie_arquivo: caminho });
+        const id = await criarDocumento(tipo, nrDono, { ds_anexo: descricao, ie_arquivo: caminho });
         setSelecionadoId(id);
-        if (continuar) setForm({ id, ds_documento: descricao, ie_arquivo: caminho });
+        if (continuar) setForm({ id, ds_anexo: descricao, ie_arquivo: caminho });
         onMessage("Registro criado com sucesso!");
       }
       if (novoAposSalvar) novo();
@@ -288,7 +288,7 @@ export default function DocumentosPessoa({
     emFormulario: !!form,
     setas: form ? setasDoDetalhe({ ordenados, emFormulario: true, abertoId: form.id, abrir, pai: semPai }) : undefined,
     navegacao: form
-      ? [{ chave: "documento", texto: aberto ? `Documento: ${aberto.nr_sequencia ?? ""} ${aberto.ds_documento ?? ""}` : "Documento", onClick: fechar }]
+      ? [{ chave: "documento", texto: aberto ? `Anexo: ${aberto.nr_sequencia ?? ""} ${aberto.ds_anexo ?? ""}` : "Anexo", onClick: fechar }]
       : [],
     acoes: form ? (
       <button type="button" onClick={fechar} className={CLASSE_LINK}>Fechar</button>
@@ -322,14 +322,14 @@ export default function DocumentosPessoa({
               <input type="text" disabled value={String(aberto?.nr_sequencia ?? "")} className={`${CLASSE_INPUT} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`} />
             </div>
             <div className="sm:col-span-11">
-              <RotuloCampo texto="Descrição" colecao={colecao} campo="ds_documento" prefixo={statusDescricao === "O" ? <RequiredAsterisk /> : undefined} />
+              <RotuloCampo texto="Descrição" colecao={colecao} campo="ds_anexo" prefixo={statusDescricao === "O" ? <RequiredAsterisk /> : undefined} />
               <input
                 type="text"
                 maxLength={255}
-                value={form.ds_documento}
+                value={form.ds_anexo}
                 disabled={statusDescricao === "D"}
-                onChange={(e) => { setForm({ ...form, ds_documento: e.target.value }); setErros((a) => a.filter((c) => c !== "ds_documento")); }}
-                className={`${CLASSE_INPUT} ${erros.includes("ds_documento") ? "!border-red-500" : ""} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}
+                onChange={(e) => { setForm({ ...form, ds_anexo: e.target.value }); setErros((a) => a.filter((c) => c !== "ds_anexo")); }}
+                className={`${CLASSE_INPUT} ${erros.includes("ds_anexo") ? "!border-red-500" : ""} disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500`}
               />
             </div>
             <div className="sm:col-span-12">
@@ -410,7 +410,7 @@ export default function DocumentosPessoa({
           {!carregando && documentos.length === 0 ? (
             <div className="flex flex-col items-center justify-center flex-1 py-16 text-center">
               <p className="mt-4 font-medium text-slate-500">Nenhum registro encontrado.</p>
-              <p className="mt-1 text-sm text-slate-500">Clique em &quot;Adicionar&quot; para cadastrar um documento.</p>
+              <p className="mt-1 text-sm text-slate-500">Clique em &quot;Adicionar&quot; para cadastrar um anexo.</p>
             </div>
           ) : (
             <>
@@ -449,7 +449,7 @@ export default function DocumentosPessoa({
 
       {preview && preview.ie_arquivo && (
         <VisualizadorArquivoModal
-          titulo={preview.ds_documento || nomeDoDocumento(preview.ie_arquivo)}
+          titulo={preview.ds_anexo || nomeDoDocumento(preview.ie_arquivo)}
           nome={nomeDoDocumento(preview.ie_arquivo)}
           obterUrlPublica={async () => (await api.get<{ url: string }>(urlDeVisualizacaoDoDocumento(preview.ie_arquivo as string))).url}
           urlArquivo={urlDoDocumento(preview.ie_arquivo)}

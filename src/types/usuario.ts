@@ -49,8 +49,10 @@ export interface Usuario {
   config_colunas_equipe_membro?: string;
   /* Pessoas e Relacionamentos > Alunos > duplo clique (Responsáveis) */
   config_colunas_aluno_responsavel?: string;
-  config_colunas_aluno_documento?: string;
-  config_colunas_colaborador_documento?: string;
+  config_colunas_aluno_anexo?: string;
+  config_colunas_colaborador_anexo?: string;
+  /** Colaboradores > duplo clique > Coordenador. */
+  config_colunas_colaborador_coordenador?: string;
   /* Patrimônio > Ativos > duplo clique (Responsáveis / Manutenções) */
   config_colunas_ativo_responsavel?: string;
   config_colunas_ativo_manutencao?: string;

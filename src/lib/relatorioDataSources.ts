@@ -302,6 +302,18 @@ export const DATA_SOURCES: DataSourceDef[] = [
     ],
   },
   {
+    value: 'colaborador_coordenador',
+    label: 'Colaboradores > Coordenador',
+    campos: [
+      { key: 'nr_sequencia', label: 'Sequência', tipo: 'number' },
+      { key: 'nr_seq_colaborador', label: 'Colaborador', tipo: 'number', isFK: true, fkColecao: 'colaborador', fkLabel: 'nr_matricula' },
+      { key: 'nr_seq_curso', label: 'Curso', tipo: 'number', isFK: true, fkColecao: 'curso', fkLabel: 'ds_curso' },
+      { key: 'nr_seq_equipe', label: 'Equipe', tipo: 'number', isFK: true, fkColecao: 'equipe', fkLabel: 'ds_equipe' },
+      { key: 'dt_criacao', label: 'Data de criação', tipo: 'date' },
+      { key: 'dt_alteracao', label: 'Data de alteração', tipo: 'date' },
+    ],
+  },
+  {
     value: 'periodo_letivo_etapa',
     label: 'Período letivo > Etapas',
     campos: [

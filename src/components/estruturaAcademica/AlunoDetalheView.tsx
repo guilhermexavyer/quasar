@@ -74,10 +74,10 @@ interface AlunoDetalheViewProps {
   /** Permissões das abas (Pessoas e Relacionamentos > Alunos). */
   podeResponsaveis?: boolean;
   podeDocumentos?: boolean;
-  /** Auditoria de um documento (coleção aluno_documento). */
+  /** Auditoria de um documento (coleção aluno_anexo). */
   onOpenAuditColecao?: (colecao: string, id: string) => void;
   colunasDocumentos?: ConfigColunasTabela;
-  /** Regras de campos do perfil ativo (coleção aluno_documento). */
+  /** Regras de campos do perfil ativo (coleção aluno_anexo). */
   campoRegrasDocumentos?: Record<string, CampoStatus>;
 }
 
@@ -121,7 +121,7 @@ export default function AlunoDetalheView({
 }: AlunoDetalheViewProps) {
   const abasPermitidas = [
     ...(podeResponsaveis ? [{ valor: 'responsaveis' as Aba, rotulo: 'Responsáveis' }] : []),
-    ...(podeDocumentos ? [{ valor: 'documentos' as Aba, rotulo: 'Documentos' }] : []),
+    ...(podeDocumentos ? [{ valor: 'documentos' as Aba, rotulo: 'Anexos' }] : []),
   ];
   const [aba, setAba] = useState<Aba>(() =>
     abaInicial && abasPermitidas.some((a) => a.valor === abaInicial) ? abaInicial : abasPermitidas[0]?.valor ?? 'responsaveis');

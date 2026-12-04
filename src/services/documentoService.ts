@@ -22,13 +22,13 @@ export function observarDocumentos(
   return observar(`${prefixo(tipo)}${nrDono}`, () => documentosDe(tipo, nrDono), aoMudar, aoFalhar);
 }
 
-export async function criarDocumento(tipo: TipoDocumento, nrDono: number, dados: Partial<Pick<Documento, "ds_documento" | "ie_arquivo">>): Promise<string> {
+export async function criarDocumento(tipo: TipoDocumento, nrDono: number, dados: Partial<Pick<Documento, "ds_anexo" | "ie_arquivo">>): Promise<string> {
   const criado = await criarDado<Documento>(COLECAO_DOCUMENTO[tipo], { [CAMPO_DONO_DOCUMENTO[tipo]]: nrDono, ...dados });
   notificarPrefixo(prefixo(tipo));
   return String(criado.id);
 }
 
-export async function atualizarDocumento(tipo: TipoDocumento, id: string, dados: Partial<Pick<Documento, "ds_documento" | "ie_arquivo">>): Promise<void> {
+export async function atualizarDocumento(tipo: TipoDocumento, id: string, dados: Partial<Pick<Documento, "ds_anexo" | "ie_arquivo">>): Promise<void> {
   await atualizarDado(COLECAO_DOCUMENTO[tipo], id, dados);
   notificarPrefixo(prefixo(tipo));
 }

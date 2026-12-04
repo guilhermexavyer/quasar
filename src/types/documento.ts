@@ -2,11 +2,11 @@
 export interface Documento {
   id?: string;
   nr_sequencia: number;
-  /** Aluno dono do documento (aluno_documento). */
+  /** Aluno dono do documento (aluno_anexo). */
   nr_seq_aluno?: number;
-  /** Colaborador dono do documento (colaborador_documento). */
+  /** Colaborador dono do documento (colaborador_anexo). */
   nr_seq_colaborador?: number;
-  ds_documento?: string;
+  ds_anexo?: string;
   /** Caminho do arquivo no bucket "documentos" do Storage. */
   ie_arquivo?: string;
   dt_criacao?: string;

@@ -176,13 +176,17 @@ const POR_TABELA: Record<string, Record<string, string>> = {
     nr_seq_pessoa_fisica: "Informe a sequência ou localize a pessoa física do responsável pelo aluno.",
     nr_seq_grau_parentesco: "Selecione o grau de parentesco do responsável com o aluno.",
   },
-  aluno_documento: {
-    ds_documento: "Informe a descrição do documento (ex.: RG, Histórico escolar).",
-    ie_arquivo: "Selecione o arquivo do documento (PDF, Word, planilhas, imagens...). Depois de salvo, não pode ser trocado.",
+  aluno_anexo: {
+    ds_anexo: "Informe a descrição do anexo (ex.: RG, Histórico escolar).",
+    ie_arquivo: "Selecione o arquivo do anexo (PDF, Word, planilhas, imagens...). Depois de salvo, não pode ser trocado.",
   },
-  colaborador_documento: {
-    ds_documento: "Informe a descrição do documento (ex.: Contrato, Carteira de trabalho).",
-    ie_arquivo: "Selecione o arquivo do documento (PDF, Word, planilhas, imagens...). Depois de salvo, não pode ser trocado.",
+  colaborador_coordenador: {
+    nr_seq_curso: "Curso que o coordenador lidera. Preenchido o Curso, a Equipe fica desabilitada.",
+    nr_seq_equipe: "Equipe que o coordenador lidera. Preenchida a Equipe, o Curso fica desabilitado.",
+  },
+  colaborador_anexo: {
+    ds_anexo: "Informe a descrição do anexo (ex.: Contrato, Carteira de trabalho).",
+    ie_arquivo: "Selecione o arquivo do anexo (PDF, Word, planilhas, imagens...). Depois de salvo, não pode ser trocado.",
   },
   colaborador: {
     nr_seq_pessoa_fisica: "Informe a sequência ou localize a pessoa física do colaborador.",

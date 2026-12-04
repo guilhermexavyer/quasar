@@ -129,14 +129,14 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
     formatar: (key, value) => (key === "ie_tipo" ? rotuloTipoProfessor(String(value ?? "")) : String(value ?? "")),
   },
   {
-    colecao: "aluno_documento", funcao: "Pessoas e Relacionamentos", dropdown: "Alunos > Documentos",
-    colunas: [SEQ, { key: "nr_seq_aluno", label: "Aluno", alinharDireita: true }, { key: "ds_documento", label: "Descrição" }, { key: "ie_arquivo", label: "Arquivo" }],
+    colecao: "aluno_anexo", funcao: "Pessoas e Relacionamentos", dropdown: "Alunos > Anexos",
+    colunas: [SEQ, { key: "nr_seq_aluno", label: "Aluno", alinharDireita: true }, { key: "ds_anexo", label: "Descrição" }, { key: "ie_arquivo", label: "Arquivo" }],
     formatar: (key, value) => (key === "ie_arquivo" ? String(value ?? "").split("/").pop() ?? "" : String(value ?? "")),
   },
   { colecao: "colaborador", funcao: "Pessoas e Relacionamentos", dropdown: "Colaboradores", colunas: proprias(COLABORADOR_COLUMNS), formatar: f(formatColaborador) },
   {
-    colecao: "colaborador_documento", funcao: "Pessoas e Relacionamentos", dropdown: "Colaboradores > Documentos",
-    colunas: [SEQ, { key: "nr_seq_colaborador", label: "Colaborador", alinharDireita: true }, { key: "ds_documento", label: "Descrição" }, { key: "ie_arquivo", label: "Arquivo" }],
+    colecao: "colaborador_anexo", funcao: "Pessoas e Relacionamentos", dropdown: "Colaboradores > Anexos",
+    colunas: [SEQ, { key: "nr_seq_colaborador", label: "Colaborador", alinharDireita: true }, { key: "ds_anexo", label: "Descrição" }, { key: "ie_arquivo", label: "Arquivo" }],
     formatar: (key, value) => (key === "ie_arquivo" ? String(value ?? "").split("/").pop() ?? "" : String(value ?? "")),
   },
   {
@@ -163,6 +163,10 @@ export const FUNCOES_EXCLUSAO: FuncaoExclusao[] = [
     colecao: "periodo_letivo_feriado", funcao: "Estrutura Acadêmica", dropdown: "Período letivo > Feriados",
     colunas: [SEQ, { key: "nr_seq_periodo_letivo", label: "Período letivo", alinharDireita: true }, { key: "dt_feriado", label: "Data" }, { key: "ds_feriado", label: "Descrição" }, { key: "ie_tipo_feriado", label: "Tipo" }],
     formatar: (key, value) => (key === "ie_tipo_feriado" ? rotuloTipoFeriado(String(value ?? "")) : String(value ?? "")),
+  },
+  {
+    colecao: "colaborador_coordenador", funcao: "Pessoas e Relacionamentos", dropdown: "Colaboradores > Coordenador",
+    colunas: [SEQ, { key: "nr_seq_colaborador", label: "Colaborador", alinharDireita: true }, { key: "nr_seq_curso", label: "Curso", alinharDireita: true }, { key: "nr_seq_equipe", label: "Equipe", alinharDireita: true }],
   },
   {
     colecao: "periodo_letivo_etapa", funcao: "Estrutura Acadêmica", dropdown: "Período letivo > Etapas",
@@ -233,13 +237,16 @@ export const FILHOS_EXCLUSAO: Record<string, { rotulo: string; campoDescricao: s
     campoDescricao: "nr_matricula",
     abas: [
       { aba: "Responsáveis", colecao: "aluno_responsavel", campoPai: "nr_seq_aluno" },
-      { aba: "Documentos", colecao: "aluno_documento", campoPai: "nr_seq_aluno" },
+      { aba: "Anexos", colecao: "aluno_anexo", campoPai: "nr_seq_aluno" },
     ],
   },
   colaborador: {
     rotulo: "Colaborador",
     campoDescricao: "nr_matricula",
-    abas: [{ aba: "Documentos", colecao: "colaborador_documento", campoPai: "nr_seq_colaborador" }],
+    abas: [
+      { aba: "Anexos", colecao: "colaborador_anexo", campoPai: "nr_seq_colaborador" },
+      { aba: "Coordenador", colecao: "colaborador_coordenador", campoPai: "nr_seq_colaborador" },
+    ],
   },
   ativo: {
     rotulo: "Ativo",

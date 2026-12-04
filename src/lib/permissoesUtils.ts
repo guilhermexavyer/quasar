@@ -73,7 +73,7 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "alterar_data_ingresso_aluno", label: "Permite alterar data de ingresso" },
     { key: "alterar_status_aluno", label: "Permite alterar status" },
     { key: "detalhes_aluno", label: "Permite acessar responsáveis do aluno" },
-    { key: "documentos_aluno", label: "Permite acessar documentos do aluno" },
+    { key: "documentos_aluno", label: "Permite acessar anexos do aluno" },
     { key: "excluir_aluno", label: "Permite excluir" },
     // Colaboradores
     { key: "acessar_colaborador", label: "Permite acessar Colaboradores" },
@@ -85,7 +85,8 @@ export const PERMISSOES_POR_FUNCAO: Record<string, PermissaoDef[]> = {
     { key: "alterar_data_admissao_colaborador", label: "Permite alterar data de admissão" },
     { key: "alterar_status_colaborador", label: "Permite alterar status" },
     { key: "assumir_ativos_colaborador", label: "Permite assumir ativos de outro colaborador" },
-    { key: "documentos_colaborador", label: "Permite acessar documentos do colaborador" },
+    { key: "documentos_colaborador", label: "Permite acessar anexos do colaborador" },
+    { key: "coordenador_colaborador", label: "Permite configurar o que o coordenador lidera" },
     { key: "excluir_colaborador", label: "Permite excluir" },
     // Fornecedores
     { key: "acessar_fornecedor", label: "Permite acessar Fornecedores" },
@@ -412,7 +413,7 @@ export const PERMISSOES_GRUPOS: Record<string, { titulo: string; chaves: string[
     },
     {
       titulo: 'Colaboradores',
-      chaves: ['acessar_colaborador', 'adicionar_colaborador', 'ver_colaborador', 'editar_colaborador', 'gerar_matricula_colaborador', 'alterar_data_admissao_colaborador', 'alterar_status_colaborador', 'assumir_ativos_colaborador', 'documentos_colaborador', 'excluir_colaborador'],
+      chaves: ['acessar_colaborador', 'adicionar_colaborador', 'ver_colaborador', 'editar_colaborador', 'gerar_matricula_colaborador', 'alterar_data_admissao_colaborador', 'alterar_status_colaborador', 'assumir_ativos_colaborador', 'documentos_colaborador', 'coordenador_colaborador', 'excluir_colaborador'],
     },
     {
       titulo: 'Fornecedores',
@@ -626,7 +627,7 @@ export type PermissoesConfig = Record<string, string[]>;
  * salvas antes da adição são migradas uma única vez (ver `migrarPermissoesConfig`),
  * concedendo as permissões novas por padrão.
  */
-export const PERMISSOES_CONFIG_VERSION = 43;
+export const PERMISSOES_CONFIG_VERSION = 44;
 
 /**
  * Permissões que mudaram de função (e de chave). Na migração, a nova só é
@@ -664,6 +665,8 @@ export const PERMISSOES_CONFIG_VERSION = 43;
  * Versão 43: a opção Horários (acessar/adicionar/ver/editar/excluir_horario) foi removida: os
  * horários passam a ser do curso (Cursos > duplo clique > Horários, horarios_curso, nova:
  * concedida por padrão). As chaves antigas que ficaram nas configurações salvas são ignoradas.
+ * Versão 44: Colaboradores ganharam a aba Coordenador (coordenador_colaborador, nova:
+ * concedida por padrão).
  */
 const PERMISSOES_MOVIDAS: { de: [string, string]; para: [string, string] }[] = [
   { de: ["cadastrosGerais", "acessar_categoria_ativo"], para: ["patrimonio", "acessar_categoria"] },

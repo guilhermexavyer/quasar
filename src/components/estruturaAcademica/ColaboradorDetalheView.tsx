@@ -7,10 +7,12 @@ import type { ConfigColunasTabela } from "@/components/ui/ResizableTable";
 import NavegacaoRegistros, { type ItemNavegacao } from "@/components/ui/NavegacaoRegistros";
 import AbasRegistros from "@/components/ui/AbasRegistros";
 import DocumentosPessoa from "@/components/pessoasRelacionamentos/DocumentosPessoa";
+import ColaboradorCoordenadorView from "@/components/pessoasRelacionamentos/ColaboradorCoordenadorView";
+import { useOrdenacaoPersistida } from "@/lib/ordenacaoPersistida";
 import type { SetasDetalhe } from "@/lib/setasDetalhe";
 import type { CampoStatus } from "@/lib/camposConfigUtils";
 
-export type ColaboradorDetalheAba = "documentos";
+export type ColaboradorDetalheAba = "documentos" | "coordenador";
 
 interface ColaboradorDetalheViewProps {
   colaborador: Colaborador;
@@ -33,13 +35,24 @@ interface ColaboradorDetalheViewProps {
   onSavingChange?: (saving: boolean) => void;
   confirmar: (titulo: string, mensagem: string, acao: () => void) => void;
   colunasDocumentos?: ConfigColunasTabela;
-  /** Regras de campos do perfil ativo (coleção colaborador_documento). */
+  /** Regras de campos do perfil ativo (coleção colaborador_anexo). */
   campoRegras?: Record<string, CampoStatus>;
+  /** Permissão da aba Anexos. */
+  podeAnexos?: boolean;
+  /** Aba Coordenador: só com "Coordenador" marcado no colaborador e a permissão. */
+  podeCoordenador?: boolean;
+  colunasCoordenador?: ConfigColunasTabela;
+  /** Regras de campos do perfil ativo (coleção colaborador_coordenador). */
+  campoRegrasCoordenador?: Record<string, CampoStatus>;
+  descricaoCurso: (nr: unknown) => string;
+  descricaoEquipe: (nr: unknown) => string;
+  abrirLookup: (entidade: "curso" | "equipe", aoSelecionar: (nr: number) => void) => void;
 }
 
 /**
  * Duplo clique no colaborador: mesmo molde dos responsáveis de um aluno (dropdown pai,
- * setas entre os colaboradores, navegação "Colaborador: N ..." e abas), com a aba Documentos.
+ * setas entre os colaboradores, navegação "Colaborador: N ..." e abas), com as abas Anexos e
+ * Coordenador (só para o colaborador com "Coordenador" marcado).
  */
 export default function ColaboradorDetalheView({
   colaborador,
@@ -60,7 +73,22 @@ export default function ColaboradorDetalheView({
   confirmar,
   colunasDocumentos,
   campoRegras,
+  podeAnexos = true,
+  podeCoordenador = false,
+  colunasCoordenador,
+  campoRegrasCoordenador,
+  descricaoCurso,
+  descricaoEquipe,
+  abrirLookup,
 }: ColaboradorDetalheViewProps) {
+  const abas = [
+    ...(podeAnexos ? [{ valor: "documentos" as ColaboradorDetalheAba, rotulo: "Anexos" }] : []),
+    ...(podeCoordenador ? [{ valor: "coordenador" as ColaboradorDetalheAba, rotulo: "Coordenador" }] : []),
+  ];
+  // Aba escolhida (mantida ao trocar de colaborador pelas setas); sem ela permitida, a primeira.
+  const [abaEscolhida, setAbaEscolhida] = useOrdenacaoPersistida<ColaboradorDetalheAba>("detalhe.colaborador.aba", "documentos", "pessoaFisica");
+  const aba: ColaboradorDetalheAba = abas.find((a) => a.valor === abaEscolhida)?.valor ?? abas[0]?.valor ?? "documentos";
+
   const classeSeta = (ativa: boolean) =>
     `inline-flex items-center justify-center rounded-[3px] border border-slate-300 bg-[#ddd] px-[5px] py-[5px] text-sm text-black cursor-pointer ${ativa ? "hover:bg-slate-300" : "opacity-40"}`;
 
@@ -92,10 +120,30 @@ export default function ColaboradorDetalheView({
           />
         </div>
         <div className="flex items-center gap-3">
-          {!emFormulario && <AbasRegistros abas={[{ valor: "documentos" as ColaboradorDetalheAba, rotulo: "Documentos" }]} ativa="documentos" />}
+          {!emFormulario && abas.length > 0 && <AbasRegistros abas={abas} ativa={aba} onChange={setAbaEscolhida} />}
           {acoes}
         </div>
       </div>
+    );
+  }
+
+  if (aba === "coordenador") {
+    return (
+      <ColaboradorCoordenadorView
+        key={`coordenador-${colaborador.nr_sequencia}`}
+        nrColaborador={colaborador.nr_sequencia}
+        barra={({ navegacao, acoes, emFormulario, setas }) => barraSuperior(navegacao, acoes, emFormulario, setas)}
+        descricaoCurso={descricaoCurso}
+        descricaoEquipe={descricaoEquipe}
+        abrirLookup={abrirLookup}
+        campoRegras={campoRegrasCoordenador}
+        onOpenAudit={onOpenAudit}
+        resolverNomeAutor={resolverNomeAutor}
+        onMessage={onMessage}
+        onSavingChange={onSavingChange}
+        confirmar={confirmar}
+        colunas={colunasCoordenador}
+      />
     );
   }
 
